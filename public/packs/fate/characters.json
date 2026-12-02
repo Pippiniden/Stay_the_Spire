@@ -1,5 +1,25 @@
 [
   {
+    "id": "warrior",
+    "$patch": true,
+    "locked": true
+  },
+  {
+    "id": "thief",
+    "$patch": true,
+    "locked": true
+  },
+  {
+    "id": "monk",
+    "$patch": true,
+    "locked": true
+  },
+  {
+    "id": "mercenary",
+    "$patch": true,
+    "locked": true
+  },
+  {
     "id": "aethelstan",
     "name": "エゼルスタン",
     "title": "セイバー／全イングランド王",
