@@ -49,6 +49,7 @@
       "pinch": "portrait.aethelstan.pinch",
       "happy": "portrait.aethelstan.happy"
     },
+    "selectArt": "select.aethelstan",
     "cardPools": [
       "aethelstan",
       "colorless"
@@ -86,6 +87,7 @@
       "pinch": "portrait.raikou.pinch",
       "happy": "portrait.raikou.happy"
     },
+    "selectArt": "select.raikou",
     "cardPools": [
       "raikou",
       "colorless"
@@ -124,6 +126,7 @@
       "pinch": "portrait.connla.pinch",
       "happy": "portrait.connla.happy"
     },
+    "selectArt": "select.connla",
     "cardPools": [
       "connla",
       "colorless"
