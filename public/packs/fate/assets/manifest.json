@@ -38,5 +38,21 @@
   "orb.mercia": "icon/orb_mercia.svg",
   "orb.northumbria": "icon/orb_northumbria.svg",
   "orb.east_anglia": "icon/orb_east_anglia.svg",
-  "status.progress": "icon/status_progress.svg"
+  "status.progress": "icon/status_progress.svg",
+  "portrait.connla.normal": "portrait/connla_normal.svg",
+  "portrait.connla.hurt": "portrait/connla_hurt.svg",
+  "portrait.connla.pinch": "portrait/connla_pinch.svg",
+  "portrait.connla.happy": "portrait/connla_happy.svg",
+  "status.stones_thrown": "icon/status_stones_thrown.svg",
+  "status.burst_shot": "icon/status_burst_shot.svg",
+  "status.mystic_boat": "icon/status_mystic_boat.svg",
+  "status.geis": "icon/status_geis.svg",
+  "status.geis_path": "icon/status_geis_path.svg",
+  "status.geis_challenge": "icon/status_geis_challenge.svg",
+  "status.mind_eye": "icon/status_mind_eye.svg",
+  "relic.aife_ring": "icon/relic_aife_ring.svg",
+  "relic.golden_oar": "icon/relic_golden_oar.svg",
+  "relic.sling_pouch": "icon/relic_sling_pouch.svg",
+  "relic.bluebell": "icon/relic_bluebell.svg",
+  "relic.shadow_vow": "icon/relic_shadow_vow.svg"
 }
