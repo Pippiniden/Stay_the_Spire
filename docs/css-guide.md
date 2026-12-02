@@ -329,13 +329,13 @@ z-index は 100 以下。重ね表示は 40、知らせの帯は 45、演出の�
 
 `.map-node`
 
-丸いノード。種類で .n-battle .n-elite .n-rest .n-treasure .n-shop .n-event .n-boss、進める所は .reach、通った所は .visited、今いる所は .current。
+四角いアイコンのノード。種類で .n-battle .n-elite .n-rest .n-treasure .n-shop .n-event .n-boss、進める所は .reach、通った所は .visited、今いる所は .current。
 
 ```css
 .map-node {
-  border: 2px solid #4a4434;
-  background: #1b1d25;
-  /* .reach */ border-color: var(--c-parchment);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.6));
+  /* :disabled img */ filter: grayscale(.75) brightness(.8);
+  /* .current */ box-shadow: 0 0 0 3px var(--c-ember);
 }
 ```
 
