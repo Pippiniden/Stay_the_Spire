@@ -1,6 +1,13 @@
 {
   "ui": {
     "game.title": "Stay the Spire 試験版",
-    "game.subtitle": ""
+    "game.subtitle": "",
+    "codex.tab.relics": "礼装",
+    "charselect.relics": "最初の礼装: {relics}",
+    "shop.tab.other": "礼装・サービス",
+    "shop.relicsTitle": "礼装",
+    "reward.bossRelic": "ボスの礼装を1つ選ぶ",
+    "run.gainRelic.random": "ランダムな{rarity}礼装を得る",
+    "run.loseRelic": "礼装を1つ失う"
   }
 }

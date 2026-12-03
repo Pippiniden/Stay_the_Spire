@@ -8,7 +8,11 @@
     "relics": "relics.json",
     "characters": "characters.json",
     "orbs": "orbs.json",
-    "text": "text.ja.json"
+    "text": "text.ja.json",
+    "theme": "theme.json"
   },
-  "assets": "assets/manifest.json"
+  "assets": "assets/manifest.json",
+  "styles": [
+    "styles/cyber.css"
+  ]
 }

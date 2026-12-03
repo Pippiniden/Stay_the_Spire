@@ -1,0 +1,38 @@
+{
+  "fonts": {
+    "display": "'Rajdhani', 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif",
+    "body": "'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif",
+    "googleFonts": "https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+  },
+  "colors": {
+    "bg": "#0a1a3c",
+    "bgDeep": "#050d22",
+    "stone": "#0e2c68",
+    "line": "#2b5f96",
+    "ink": "#e8f7ff",
+    "muted": "#8daed4",
+    "parchment": "#e8f7ff",
+    "parchmentInk": "#e8f7ff",
+    "ember": "#3ee6ff",
+    "emberDeep": "#1a7fa8",
+    "hp": "#4fd2ff",
+    "block": "#ffd84a",
+    "energy": "#4ef0c0",
+    "good": "#4ef0c0",
+    "bad": "#ff4f72"
+  },
+  "cardTypeColors": {
+    "attack": "#ff5a6e",
+    "skill": "#4fa8ff",
+    "power": "#b28cff",
+    "status": "#5a6a86",
+    "curse": "#7a3a8a"
+  },
+  "rarityColors": {
+    "starter": "#8daed4",
+    "common": "#8daed4",
+    "uncommon": "#3ee6ff",
+    "rare": "#ffd84a",
+    "special": "#8daed4"
+  }
+}
