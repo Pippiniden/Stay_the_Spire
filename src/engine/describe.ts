@@ -164,7 +164,15 @@ export function describeCard(c: Content, card: CardDef, cb?: Combat, target?: Co
       const k = e.op === 'damage' && e.kind !== 'raw' ? 'attack' : e.op === 'block' && !e.raw ? 'block' : 'plain';
       const key = e.amount !== undefined ? 'amount' : e.stacks !== undefined ? 'stacks' : e.count !== undefined ? 'count' : e.times !== undefined ? 'times' : 'value';
       vals[String(i)] = fmtNum(e, key, k, cb, target, true);
-      for (const p of Object.keys(e)) if (p !== 'op') vals[`${i}.${p}`] = fmtNum(e, p, p === 'amount' ? k : 'plain', cb, target, true);
+      for (const p of Object.keys(e)) {
+        if (p === 'op') continue;
+        // only number params are expressions; text such as a choice prompt ("手札に戻す…") is shown as it is.
+        // params the op doesn't declare (condText, plugin extras) are tried as numbers and fall back to text
+        const type = EFFECTS[e.op]?.params?.[p]?.type;
+        const asText = { t: typeof e[p] === 'string' || typeof e[p] === 'number' ? String(e[p]) : '' };
+        if (type && type !== 'num') vals[`${i}.${p}`] = asText;
+        else try { vals[`${i}.${p}`] = fmtNum(e, p, p === 'amount' ? k : 'plain', cb, target, true); } catch (err) { if (type) throw err; vals[`${i}.${p}`] = asText; }
+      }
     });
     card.text.split('\n').forEach(l => lines.push(fill(l, vals)));
   } else {

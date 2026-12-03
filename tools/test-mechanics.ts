@@ -434,5 +434,19 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('CSSのルール: 大きさ・外部ファイル', bad.map(i => [i.line, i.rule]), [[1, 'layout'], [2, 'external']]);
 }
 
+// every card's text must render during combat too (text params such as a choice prompt are not expressions)
+{
+  const cb = battle(['strike']);
+  const broken: string[] = [];
+  for (const d of c.cards.values()) {
+    for (const def of [d, { ...d, ...(d.upgrade ?? {}) }]) {
+      try { describeCard(c, def, cb, cb.enemies[0]); } catch (e) { broken.push(`${d.id}: ${(e as Error).message}`); }
+    }
+  }
+  expect('戦闘中に全カードの説明文が作れる', broken, []);
+  const t = describeCard(c, c.cards.get('ae_aldhelm_prayer')!, cb).map(l => l.map(p => p.t).join('')).join(' / ');
+  expect('案内文つきのカードの説明文', t, '捨て札のアタックを1枚手札に戻す / 光の剣を1枚手札に加える');
+}
+
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);
 process.exit(fails ? 1 : 0);
