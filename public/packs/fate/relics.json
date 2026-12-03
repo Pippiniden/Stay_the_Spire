@@ -1,5 +1,5 @@
 [
-  {"id":"heptarchy_crown","name":"七王国の王冠","icon":"relic.heptarchy_crown","rarity":"starter","pools":["aethelstan"],"desc":"戦闘開始時、エセックスのサクスを1つ招来する","triggers":[{"on":"battleStart","effects":[{"op":"channel","orb":"essex"}]}]},
+  {"id":"heptarchy_crown","name":"七王国の王冠","icon":"relic.heptarchy_crown","rarity":"starter","pools":["aethelstan"],"desc":"戦闘開始時、ウェセックスの竜を1つ招来する","triggers":[{"on":"battleStart","effects":[{"op":"channel","orb":"wessex"}]}]},
   {"id":"aldhelm_scabbard","name":"聖アルドヘルムの鞘","icon":"relic.aldhelm_scabbard","rarity":"common","pools":["aethelstan"],"desc":"戦闘開始時、光の剣を2枚手札に加える","triggers":[{"on":"battleStart","effects":[{"op":"addCard","card":"light_sword","pile":"hand","count":2}]}]},
   {"id":"wessex_dragon_banner","name":"ウェセックスの竜旗","icon":"relic.wessex_dragon_banner","rarity":"uncommon","pools":["aethelstan"],"desc":"戦闘開始時、ウェセックスの竜を1つ招来する","triggers":[{"on":"battleStart","effects":[{"op":"channel","orb":"wessex"}]}]},
   {"id":"alfred_jewel","name":"アルフレッドの宝珠","icon":"relic.alfred_jewel","rarity":"rare","pools":["aethelstan"],"desc":"戦闘開始時、紋章の枠が1つ増え、王威を1得る","triggers":[{"on":"battleStart","effects":[{"op":"orbSlots","amount":1},{"op":"applyStatus","status":"royal_authority","stacks":1}]}]},
