@@ -3,6 +3,7 @@ import type { Frame } from '../engine/combat.ts';
 import { startCombat, finishCombat } from '../engine/run.ts';
 import type { CombatEvent } from '../engine/types.ts';
 import { scaled } from './settings.ts';
+import { reportError } from './error-report.ts';
 
 /* ===== Battle flow on screen: play the engine's frames with effects and sound, handle input ===== */
 
@@ -23,17 +24,24 @@ const targetEl = (app: App, uid: number) => uid === 1 ? playerEl(app) : enemyEl(
 
 let chain: Promise<void> = Promise.resolve();
 export function playFrames(app: App, frames: Frame[]): Promise<void> {
-  chain = chain.then(() => run(app, frames));
+  // an error must not break the chain: a rejected chain would skip every later frame and leave input locked
+  chain = chain.then(() => run(app, frames)).catch(e => reportError(e, 'battle'));
   return chain;
 }
 
 async function run(app: App, frames: Frame[]) {
   app.ui.busy = true;
   app.refreshBinds('battle.endTurn', 'hand');
-  for (const f of frames) await playFrame(app, f);
-  app.ui.busy = false;
+  try {
+    for (const f of frames) {
+      try { await playFrame(app, f); }
+      catch (e) { reportError(e, 'battle frame'); app.view = f.view; } // skip the effect, keep the state
+    }
+  } finally {
+    app.ui.busy = false;
+  }
   if (app.view?.choice) app.ui.picked = new Set();
-  app.refresh();
+  try { app.refresh(); } catch (e) { reportError(e, 'battle refresh'); }
   if (app.combat?.over) await endBattle(app);
 }
 

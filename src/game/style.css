@@ -366,3 +366,10 @@ span.codex-icon { border-radius: 50%; background: #2a2c35; }
 .codex-meta { margin: 0; font-size: 13px; color: var(--c-muted); text-align: center; }
 .codex-detail h4 { margin: 0; font-size: 13px; color: var(--c-muted); letter-spacing: .1em; }
 .codex-detail .info-hp { text-align: center; margin: 0; }
+
+/* on-screen error report (error-report.ts) */
+.error-report { position: fixed; left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); z-index: 2000; max-height: 50vh; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px; background: rgba(40,12,16,.96); border: 1px solid #e05a5a; color: #fdd; font-size: 12px; user-select: text; -webkit-user-select: text; }
+.error-report p { margin: 0; }
+.error-report pre { margin: 0; overflow: auto; white-space: pre-wrap; word-break: break-all; font-size: 11px; color: #fee; }
+.error-report-row { display: flex; gap: 8px; justify-content: flex-end; }
+.error-report-row button { padding: 6px 12px; border-radius: 6px; border: 1px solid #e05a5a; background: #2a1014; color: #fdd; }

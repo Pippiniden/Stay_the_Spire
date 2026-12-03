@@ -15,6 +15,7 @@ import { registerWidget, type Widget } from './widgets.ts';
 import { registerAction, type Action } from './actions.ts';
 import { beginBattle } from './battle.ts';
 import type { ScreenId } from './registry-names.ts';
+import { installErrorReporter } from './error-report.ts';
 
 /* Boot: load packs (fetched at run time, so swapping JSON/images needs no rebuild), plugins and theme,
    read the layout (or a pasted override), fit the 390×844 stage to the screen, open the title.
@@ -33,6 +34,7 @@ export interface PlayStart {
 interface LoadMsg { type: 'rlce:load'; files: Record<string, string>; urls: Record<string, string>; start?: PlayStart }
 
 const embedded = location.hash.includes('embed') || new URLSearchParams(location.search).has('embed');
+installErrorReporter();
 
 function waitForFiles(): Promise<LoadMsg> {
   return new Promise(resolve => {
