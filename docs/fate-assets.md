@@ -386,7 +386,7 @@
 | 区分 | キー | 規格 |
 | --- | --- | --- |
 | 敵（15体） | `enemy.slime`（SPAM・高さ256）、`enemy.rat`（BITRAT・高さ256）、`enemy.mushroom`（WORM・高さ384）、`enemy.cultist`（DAEMON・高さ384）、`enemy.golem`（FIREWALL・高さ384）、`enemy.bandit`（PHISHER・高さ384）、`enemy.knight`（BLACK ICE・高さ448）、`enemy.witch`（HEXDUMP・高さ448）、`enemy.dragon`（INFERNO・高さ576）、`enemy.rust_golem`（LEGACY・高さ384）、`enemy.shade`（LEECH・高さ256）、`enemy.bone_archer`（TRACER・高さ384）、`enemy.mire_slug`（BLOATWARE・高さ448）、`enemy.lantern_wraith`（ZOMBIE・高さ448）、`enemy.abyss_warden`（ROOT・高さ576） | 透過、足元を下端中央、影なし |
-| イベント（6） | `event.shrine`（古びた祠）、`event.spring`（澄んだ泉）、`event.smith`（亡霊の鍛冶師）、`event.gambler`（骸骨の賭博師）、`event.ambush`（物陰の気配）、`event.library`（崩れた書庫） | 780×440 不透明、下20%は文章側へ溶ける |
+| イベント（15） | `event.grave`（敗者の墓標）、`event.infirmary`（保健室）、`event.hacker`（霊子ハッカーの残留思念）、`event.glitch_npc`（バグったNPC）、`event.alert`（不正アクセス検知）、`event.library`（月の図書室）、`event.store`（購買部の特売）、`event.rift`（空間の裂け目）、`event.lost_ai`（消去寸前のAI）、`event.rooftop`（屋上の偽りの星空）、`event.broker`（闇の礼装ブローカー）、`event.infected`（感染した礼装）、`event.ghost_servant`（彷徨うサーヴァントの残骸）、`event.moon_terminal`（ムーンセルの観測端末）、`event.cache`（誰かの隠しキャッシュ） | 780×440 不透明、下20%は文章側へ溶ける |
 | 場面 | `scene.campfire`（焚き火）、`scene.merchant`（店主） | 400×400 透過 |
 | マップのノード | `node.battle` `node.elite` `node.rest` `node.treasure` `node.shop` `node.event` `node.boss` | 128×128 透過 |
 | 敵の行動予告 | `intent.attack` `intent.defend` `intent.buff` `intent.debuff` `intent.unknown` | 128×128 透過 |
