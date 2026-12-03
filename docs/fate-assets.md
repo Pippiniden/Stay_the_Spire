@@ -385,7 +385,7 @@
 
 | 区分 | キー | 規格 |
 | --- | --- | --- |
-| 敵（15体） | `enemy.slime`（小スライム・高さ256）、`enemy.rat`（角ネズミ・高さ256）、`enemy.mushroom`（胞子茸・高さ384）、`enemy.cultist`（灰の信徒・高さ384）、`enemy.golem`（石像兵・高さ384）、`enemy.bandit`（盗賊・高さ384）、`enemy.knight`（鎧の騎士・高さ448）、`enemy.witch`（呪い師・高さ448）、`enemy.dragon`（灰燼の竜・高さ576）、`enemy.rust_golem`（錆びた番人・高さ384）、`enemy.shade`（影喰い・高さ256）、`enemy.bone_archer`（骨の射手・高さ384）、`enemy.mire_slug`（沼の大なめくじ・高さ448）、`enemy.lantern_wraith`（灯喰いの亡霊・高さ448）、`enemy.abyss_warden`（深淵の守り手・高さ576） | 透過、足元を下端中央、影なし |
+| 敵（15体） | `enemy.slime`（SPAM・高さ256）、`enemy.rat`（BITRAT・高さ256）、`enemy.mushroom`（WORM・高さ384）、`enemy.cultist`（DAEMON・高さ384）、`enemy.golem`（FIREWALL・高さ384）、`enemy.bandit`（PHISHER・高さ384）、`enemy.knight`（BLACK ICE・高さ448）、`enemy.witch`（HEXDUMP・高さ448）、`enemy.dragon`（INFERNO・高さ576）、`enemy.rust_golem`（LEGACY・高さ384）、`enemy.shade`（LEECH・高さ256）、`enemy.bone_archer`（TRACER・高さ384）、`enemy.mire_slug`（BLOATWARE・高さ448）、`enemy.lantern_wraith`（ZOMBIE・高さ448）、`enemy.abyss_warden`（ROOT・高さ576） | 透過、足元を下端中央、影なし |
 | イベント（6） | `event.shrine`（古びた祠）、`event.spring`（澄んだ泉）、`event.smith`（亡霊の鍛冶師）、`event.gambler`（骸骨の賭博師）、`event.ambush`（物陰の気配）、`event.library`（崩れた書庫） | 780×440 不透明、下20%は文章側へ溶ける |
 | 場面 | `scene.campfire`（焚き火）、`scene.merchant`（店主） | 400×400 透過 |
 | マップのノード | `node.battle` `node.elite` `node.rest` `node.treasure` `node.shop` `node.event` `node.boss` | 128×128 透過 |
