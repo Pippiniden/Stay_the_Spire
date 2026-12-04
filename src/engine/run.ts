@@ -64,8 +64,12 @@ export function generateMap(c: Content, rng: Rng, act = 0): MapData {
   const edges: [number, number, number][] = []; // floor, from col, to col
   const crosses = (f: number, a: number, b: number) => edges.some(([ef, ea, eb]) => ef === f && ((ea < a && eb > b) || (ea > a && eb < b)));
   const starts: number[] = [];
+  const mid = (W - 1) / 2;
   for (let p = 0; p < R.paths; p++) {
-    let col = rng.int(0, W - 1);
+    // the first two paths start on opposite halves so the map never begins on one side only
+    let col = p === 0 && W > 2 ? rng.int(0, Math.floor(mid - 0.5))
+      : p === 1 && W > 2 ? rng.int(Math.ceil(mid + 0.5), W - 1)
+      : rng.int(0, W - 1);
     if (p === 1) { let tries = 0; while (starts.includes(col) && tries++ < 10) col = rng.int(0, W - 1); }
     starts.push(col);
     for (let f = 0; f < F; f++) {
@@ -98,6 +102,16 @@ export function generateMap(c: Content, rng: Rng, act = 0): MapData {
       return k !== 'boss' && k !== 'treasure';
     });
     n.type = rng.weighted(allowed, ([, w]) => w)?.[0] ?? 'battle';
+  }
+  // draw the map centred: shift every node sideways so their average sits in the middle,
+  // without pushing any node past the edge columns
+  const xs = grid.flat().filter((n): n is MapNode => !!n).map(n => n.x);
+  if (xs.length) {
+    const lo = 0.5 / W, hi = 1 - 0.5 / W;
+    const want = 0.5 - xs.reduce((a, b) => a + b, 0) / xs.length;
+    const left = Math.min(0, lo - Math.min(...xs)), right = Math.max(0, hi - Math.max(...xs));
+    const shift = Math.max(left, Math.min(right, want));
+    if (shift) for (const n of grid.flat()) if (n) n.x += shift;
   }
   return { floors: grid, boss: { floor: F, col: Math.floor(W / 2), type: 'boss', next: [], x: 0.5 } };
 }

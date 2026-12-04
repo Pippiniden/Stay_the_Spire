@@ -1,5 +1,6 @@
 import type { App } from './app.ts';
-import type { CardDef, CodexTab } from '../engine/types.ts';
+import type { CardDef, CodexTab, PotionDef, RelicDef } from '../engine/types.ts';
+import type { Content } from '../engine/content.ts';
 import { storageKey } from '../engine/content.ts';
 import { glossary } from '../engine/describe.ts';
 import { potionText } from '../engine/run-effects.ts';
@@ -18,6 +19,26 @@ const emptySeen = (): Seen => ({ cards: {}, relics: {}, potions: {}, enemies: {}
 const TYPE_ORDER = ['attack', 'skill', 'power', 'status', 'curse'];
 const RARITY_ORDER = ['starter', 'common', 'uncommon', 'rare', 'special'];
 const RELIC_ORDER = ['starter', 'common', 'uncommon', 'rare', 'boss', 'shop', 'special'];
+
+/** What the codex lists: only things a playable character can meet. Cards, relics and potions that
+    belong only to locked characters (their pools, their starting relics, the tokens only they make) are left out. */
+export function codexFilter(c: Content) {
+  const chars = [...c.characters.values()].filter(ch => !ch.locked);
+  const pools = new Set(chars.flatMap(ch => ch.cardPools));
+  const starters = new Set(chars.flatMap(ch => ch.relics));
+  const inPools = (ps?: string[]) => !ps?.length || ps.some(p => pools.has(p));
+  const relic = (d: RelicDef) => d.codex !== false && inPools(d.pools) && (d.rarity !== 'starter' || starters.has(d.id) || !!d.pools?.length);
+  const potion = (d: PotionDef) => d.codex !== false && inPools(d.pools);
+  // a card with no pool (a token such as "knife") is listed only when something listed can make it
+  const sources = JSON.stringify([
+    ...[...c.cards.values()].filter(d => d.pools?.length && inPools(d.pools)),
+    ...[...c.relics.values()].filter(relic), ...[...c.potions.values()].filter(potion),
+    ...c.events.values(), ...chars,
+  ]);
+  const card = (d: CardDef) => d.codex !== false && (d.pools?.length ? inPools(d.pools)
+    : d.type === 'status' || d.type === 'curse' || sources.includes(`"${d.id}"`));
+  return { card, relic, potion };
+}
 
 export class SysUi {
   private app: App;
@@ -218,7 +239,7 @@ export class SysUi {
 
   private cardsTab(box: HTMLElement, body: HTMLElement) {
     const c = this.app.content;
-    const all = [...c.cards.values()].filter(d => d.codex !== false);
+    const all = [...c.cards.values()].filter(codexFilter(c).card);
     // pool chips: the playable characters' pools first, then the rest
     const order: string[] = [];
     for (const ch of c.characters.values()) for (const p of ch.cardPools) if (!order.includes(p)) order.push(p);
@@ -288,7 +309,8 @@ export class SysUi {
   private iconTab(body: HTMLElement, tab: 'relics' | 'potions') {
     const c = this.app.content;
     const order = tab === 'relics' ? RELIC_ORDER : RARITY_ORDER;
-    const defs = [...(tab === 'relics' ? c.relics.values() : c.potions.values())].filter(d => d.codex !== false)
+    const f = codexFilter(c);
+    const defs = (tab === 'relics' ? [...c.relics.values()].filter(f.relic) : [...c.potions.values()].filter(f.potion))
       .sort((x, y) => order.indexOf(x.rarity) - order.indexOf(y.rarity) || x.name.localeCompare(y.name, 'ja'));
     this.count(body, tab, defs.map(d => d.id));
     const ul = document.createElement('ul'); ul.className = 'codex-list';
