@@ -1,0 +1,16 @@
+{
+  "$comment": "幕の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している",
+  "acts": [
+    {
+      "name": "第一幕 灯火の回廊"
+    },
+    {
+      "name": "第二幕 沈んだ大書庫",
+      "healPercent": 75,
+      "backgrounds": {
+        "BATTLE": "bg.battle_act2",
+        "REWARD": "bg.battle_act2"
+      }
+    }
+  ]
+}

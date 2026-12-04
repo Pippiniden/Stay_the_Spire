@@ -57,5 +57,14 @@
   "relic.golden_oar": "icon/relic_golden_oar.svg",
   "relic.sling_pouch": "icon/relic_sling_pouch.svg",
   "relic.bluebell": "icon/relic_bluebell.svg",
-  "relic.shadow_vow": "icon/relic_shadow_vow.svg"
+  "relic.shadow_vow": "icon/relic_shadow_vow.svg",
+  "bg.title": "bg/title.webp",
+  "bg.map": "bg/map.webp",
+  "bg.battle": "bg/battle.webp",
+  "bg.battle_act2": "bg/battle_act2.webp",
+  "bg.boss": "bg/boss.webp",
+  "bg.rest": "bg/rest.webp",
+  "bg.shop": "bg/shop.webp",
+  "bg.event": "bg/event.webp",
+  "bg.result": "bg/result.webp"
 }

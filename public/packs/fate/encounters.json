@@ -1,0 +1,12 @@
+[
+  {
+   "id": "b_dragon",
+   "$patch": true,
+   "bg": "bg.boss"
+  },
+  {
+   "id": "b2_warden",
+   "$patch": true,
+   "bg": "bg.boss"
+  }
+]

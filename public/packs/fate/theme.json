@@ -5,34 +5,45 @@
     "googleFonts": "https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
   },
   "colors": {
-    "bg": "#0a1a3c",
-    "bgDeep": "#050d22",
-    "stone": "#0e2c68",
-    "line": "#2b5f96",
-    "ink": "#e8f7ff",
-    "muted": "#8daed4",
-    "parchment": "#e8f7ff",
-    "parchmentInk": "#e8f7ff",
-    "ember": "#3ee6ff",
-    "emberDeep": "#1a7fa8",
-    "hp": "#4fd2ff",
-    "block": "#ffd84a",
-    "energy": "#4ef0c0",
-    "good": "#4ef0c0",
-    "bad": "#ff4f72"
+    "bg": "#0a2f8f",
+    "bgDeep": "#030b2e",
+    "stone": "#08286e",
+    "line": "#2f6fd0",
+    "ink": "#f2f8ff",
+    "muted": "#8fb0dc",
+    "parchment": "#f2f8ff",
+    "parchmentInk": "#f2f8ff",
+    "ember": "#5fe6ff",
+    "emberDeep": "#1a6fd0",
+    "hp": "#5fe6ff",
+    "block": "#ffd24a",
+    "energy": "#5fe6ff",
+    "good": "#5fe6ff",
+    "bad": "#e8344a"
   },
   "cardTypeColors": {
-    "attack": "#ff5a6e",
-    "skill": "#4fa8ff",
-    "power": "#b28cff",
-    "status": "#5a6a86",
-    "curse": "#7a3a8a"
+    "attack": "#e8344a",
+    "skill": "#2f8cff",
+    "power": "#9a74e8",
+    "status": "#56657e",
+    "curse": "#6e3480"
   },
   "rarityColors": {
-    "starter": "#8daed4",
-    "common": "#8daed4",
-    "uncommon": "#3ee6ff",
-    "rare": "#ffd84a",
-    "special": "#8daed4"
+    "starter": "#8fb0dc",
+    "common": "#8fb0dc",
+    "uncommon": "#5fe6ff",
+    "rare": "#ffd24a",
+    "special": "#8fb0dc"
+  },
+  "backgrounds": {
+    "TITLE": "bg.title",
+    "CHARSELECT": "bg.title",
+    "MAP": "bg.map",
+    "BATTLE": "bg.battle",
+    "REWARD": "bg.battle",
+    "REST": "bg.rest",
+    "SHOP": "bg.shop",
+    "EVENT": "bg.event",
+    "RESULT": "bg.result"
   }
 }

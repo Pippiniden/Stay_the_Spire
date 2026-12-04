@@ -1,116 +1,178 @@
-/* ムーンセル風（電脳空間）の見た目。1in7HGW の css/extella.css の意匠に倣う。
-   色は theme.json、ここは模様・光・枠だけ。位置と大きさには触らない。 */
+/* fate パックの見た目「蒼の電子海」。
+   深い瑠璃色の海、上から差す光の筋、泡、水平線を走る光の線、回路の走る黒い塔、タイトルの上空の立方体。
+   板は濃紺の半透明に水色の細線、斜めに切った形。主ボタンは水色、攻撃と危険は赤、コストは金の菱形。 */
 
 #stage {
-  --cy: #3ee6ff; --cy2: #8ff4ff; --gold: #ffd84a; --seal: #ff4f72;
-  --cy-line: rgba(80, 196, 255, .30);
-  --panel-a: rgba(14, 44, 104, .80); --panel-b: rgba(6, 22, 58, .92);
-  --fx-tiles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' fill='%233ee6ff'%3E%3Crect width='8' height='8' fill-opacity='.9'/%3E%3Crect x='10' width='8' height='8' fill-opacity='.45'/%3E%3Crect x='10' y='10' width='8' height='8' fill-opacity='.3'/%3E%3Crect x='20' y='10' width='8' height='8' fill-opacity='.8'/%3E%3Crect x='30' y='10' width='8' height='8' fill-opacity='.5'/%3E%3Crect y='20' width='8' height='8' fill-opacity='.2'/%3E%3Crect x='20' y='20' width='8' height='8' fill-opacity='.9'/%3E%3Crect x='30' y='20' width='8' height='8' fill-opacity='.35'/%3E%3Crect x='40' y='20' width='8' height='8' fill-opacity='.6'/%3E%3Crect x='40' y='30' width='8' height='8' fill-opacity='.25'/%3E%3Crect x='50' y='30' width='8' height='8' fill-opacity='.5'/%3E%3C/svg%3E");
-  --fx-bits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='54' font-family='monospace' font-size='11' fill='%233ee6ff'%3E%3Ctext y='12' fill-opacity='.55'%3E0110100101 1100010110 0101101001 0011%3C/text%3E%3Ctext x='-40' y='30' fill-opacity='.3'%3E1001011010 0011101001 1010010110 1100 0101%3C/text%3E%3Ctext x='24' y='48' fill-opacity='.42'%3E0101100011 1010010101 0110100110 01%3C/text%3E%3C/svg%3E");
+  --c-ink: #f2f8ff; --c-muted: #8fb0dc; --c-parchment: #f2f8ff; --c-parchmentInk: #f2f8ff;
+  --c-ember: #5fe6ff; --c-emberDeep: #1a6fd0; --c-hp: #5fe6ff; --c-block: #ffd24a; --c-energy: #5fe6ff;
+  --cy: #5fe6ff; --cy2: #c8f6ff; --cy-dim: rgba(95, 230, 255, .35); --cy-faint: rgba(95, 230, 255, .08);
+  --red: #e8344a; --gold: #ffd24a;
+  --navy: rgba(6, 18, 56, .84); --navy-deep: rgba(3, 10, 34, .92);
+  --slant: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  --slant-sm: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  --diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+
+  /* 瑠璃色の海：上が深く、水平線のあたりが明るい */
+  --sea: linear-gradient(180deg, #030b2e 0%, #06217a 30%, #0f46b8 52%, #3b8ff0 60%, #0d3ea6 63%, #08286e 80%, #041338 100%);
+  --sea-dark: linear-gradient(180deg, #020822 0%, #051a62 34%, #0c3ca6 54%, #3383e6 60%, #0b3696 63%, #072462 80%, #031030 100%);
+  /* 上から差す光の筋 */
+  --shafts: repeating-conic-gradient(from 168deg at 35% -30%, rgba(170, 225, 255, 0) 0deg, rgba(170, 225, 255, .07) 1.5deg, rgba(170, 225, 255, 0) 4deg 7deg);
+  /* 泡：大きさの違う輪を、割り切れない間隔で重ねる */
+  --bubbles:
+    radial-gradient(circle, transparent 0 2px, rgba(150, 235, 255, .75) 2.6px 3.3px, transparent 3.9px) 13px 41px / 113px 197px,
+    radial-gradient(circle, transparent 0 1px, rgba(150, 235, 255, .5) 1.4px 2px, transparent 2.5px) 37px 7px / 89px 151px,
+    radial-gradient(circle, transparent 0 3.5px, rgba(150, 235, 255, .45) 4px 4.8px, transparent 5.4px) 61px 120px / 223px 283px;
+  /* 水平線を走る光の線 */
+  --flare:
+    linear-gradient(90deg, transparent, rgba(220, 245, 255, .95) 30% 70%, transparent) left 0 top 60% / 100% 2px no-repeat,
+    radial-gradient(60% 4% at 50% 60%, rgba(160, 225, 255, .55), transparent);
+  /* 水面のような床の格子 */
+  --floor:
+    repeating-linear-gradient(90deg, rgba(95, 230, 255, .12) 0 1px, transparent 1px 39px) left 0 bottom 0 / 100% 37% no-repeat,
+    repeating-linear-gradient(180deg, rgba(95, 230, 255, .14) 0 1px, transparent 1px 23px) left 0 bottom 0 / 100% 37% no-repeat;
+  /* 回路の走る黒い塔 */
+  --obelisk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='600' viewBox='0 0 60 600'%3E%3Cpolygon points='30,0 47,70 52,600 8,600 13,70' fill='%23050f33' stroke='%232f6fd0' stroke-opacity='.6'/%3E%3Cpath d='M22 110v130h10v90h-8v150M38 160v170h-9v70M19 420v170M41 380v210M30 70v30' fill='none' stroke='%235fe6ff' stroke-width='1.6' stroke-opacity='.85'/%3E%3C/svg%3E");
+  --obelisks:
+    var(--obelisk) left 5% bottom 28% / 30px 300px no-repeat,
+    var(--obelisk) right 7% bottom 32% / 24px 230px no-repeat,
+    var(--obelisk) right 24% bottom 38% / 10px 100px no-repeat,
+    var(--obelisk) left 22% bottom 39% / 8px 70px no-repeat;
+  /* 上空の立方体（月の中枢）と、その芯の光 */
+  --cube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='110' viewBox='0 0 100 110'%3E%3Cpolygon points='50,2 96,28 96,82 50,108 4,82 4,28' fill='%23040b26' stroke='%232f6fd0' stroke-width='1.5'/%3E%3Cpath d='M50 55L96 28M50 55L4 28M50 55v53M27 15l46 26M73 15L27 41M27 41v54M73 41v54' fill='none' stroke='%235fe6ff' stroke-opacity='.35'/%3E%3C/svg%3E");
 }
 
-/* 霊子の海：格子と斜めの光 */
+/* ===== 背景 =====
+   theme.json の backgrounds に絵があればそれが優先される。ここは絵が無いときの代わり。 */
 .q-screen {
   background:
-    linear-gradient(112deg, transparent 0 58%, rgba(62, 230, 255, .05) 58% 58.6%, transparent 58.6% 61%, rgba(62, 230, 255, .035) 61% 61.4%, transparent 61.4%),
-    repeating-linear-gradient(0deg, rgba(62, 230, 255, .045) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, rgba(62, 230, 255, .045) 0 1px, transparent 1px 40px),
-    radial-gradient(120% 70% at 50% 15%, #0e2c68 0%, #0a1a3c 50%, #050d22 100%);
+    var(--bubbles), var(--shafts), var(--flare), var(--obelisks), var(--floor), var(--sea);
 }
+[data-screen="BATTLE"] { background: var(--bubbles), var(--shafts), var(--flare), var(--obelisks), var(--floor), var(--sea-dark); }
+/* タイトルは背景の絵（bg.title）が画面に敷かれるので、この部品は下を少し暗くするだけ */
+.title-bg { background: linear-gradient(180deg, transparent 55%, rgba(3, 10, 46, .55)); }
 
-/* 上部バー：下に金とシアンの光の線 */
+/* ===== 上部バー ===== */
 [data-qid="A"].t-frame {
-  background: linear-gradient(rgba(5, 13, 34, .92), rgba(5, 13, 34, .6));
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(90deg, var(--gold) 0 72px, var(--cy) 72px 55%, rgba(62, 230, 255, .2)) 1;
+  background: linear-gradient(90deg, var(--cy) 0 30%, var(--cy-dim) 30%) left 0 bottom 0 / 100% 1px no-repeat, linear-gradient(180deg, rgba(3, 10, 34, .92), rgba(6, 18, 56, .7));
+  border-bottom: 0;
 }
+[data-bind="run.floor"], [data-bind="run.gold"], [data-bind="player.name"] { color: var(--cy2); }
 
-/* ボタン：角を切ったパネル、シアンの縁 */
+/* ===== ボタン：斜めに切った濃紺の板、左に水色の帯 ===== */
 .t-button {
   border-radius: 0;
-  border: 1px solid var(--cy-line);
-  background: linear-gradient(var(--panel-a), var(--panel-b));
-  color: #e8f7ff;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  box-shadow: inset 0 0 0 1px rgba(62, 230, 255, .12), inset 0 1px 0 rgba(143, 244, 255, .25);
+  border: 0;
+  clip-path: var(--slant);
+  background: linear-gradient(90deg, var(--cy) 0 4px, transparent 4px) 12px 0 / 100% 100% no-repeat, linear-gradient(180deg, rgba(20, 50, 120, .9), var(--navy-deep));
+  color: var(--c-ink);
+  font-family: 'Rajdhani', var(--f-body);
+  letter-spacing: .14em;
+  box-shadow: inset 0 1px 0 rgba(150, 220, 255, .35), inset 0 -1px 0 rgba(95, 230, 255, .5);
 }
 .t-button:disabled { opacity: .4; }
-/* 主ボタン（ターン終了・タイトルの開始）：斜めの細い光 */
 [data-bind="battle.endTurn"], [data-screen="TITLE"] [data-qid="F"] {
-  background-image: repeating-linear-gradient(-60deg, transparent 0 7px, rgba(255, 255, 255, .14) 7px 8px), linear-gradient(90deg, #3ee6ff, #1a9fd0);
-  border-color: var(--cy2);
-  color: #04152e;
-  box-shadow: 0 0 18px rgba(62, 230, 255, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 55%), linear-gradient(90deg, #2a8cff, var(--cy));
+  color: #04143a; font-weight: 800;
+  box-shadow: 0 0 22px rgba(95, 230, 255, .55);
 }
+/* 小さな四角いボタンは、斜めの切り落としが中身（数字や三本線）を削らないよう浅くする */
+[data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"] {
+  clip-path: var(--slant-sm);
+  letter-spacing: 0;
+  background: linear-gradient(90deg, var(--cy) 0 3px, transparent 3px) 6px 0 / 100% 100% no-repeat, linear-gradient(180deg, rgba(20, 50, 120, .9), var(--navy-deep));
+}
+[data-screen="TITLE"] [data-qid="H"] { background: none; box-shadow: none; clip-path: none; }
+[data-bind="pile.draw"], [data-bind="pile.discard"] { clip-path: var(--slant-sm); letter-spacing: .04em; background: var(--navy-deep); box-shadow: inset 0 0 0 1px var(--cy-dim); }
+[data-bind="shop.tab.cards"], [data-bind="shop.tab.other"] { background: var(--navy-deep); color: var(--c-muted); box-shadow: none; }
+[data-bind="shop.tab.cards"].on, [data-bind="shop.tab.other"].on { background: linear-gradient(90deg, var(--red), #a81c34); color: #fff; }
 
-/* 見出し：シアンの光 */
-[data-bind="title.name"] { font-size: 32px; letter-spacing: .06em; text-shadow: 0 0 22px rgba(62, 230, 255, .6), 0 2px 0 #000; }
-/* タイトルの右上に四角の群れ（タイトル画面だけ。ボタンに重ならない所） */
-.title-bg { background: radial-gradient(60% 30% at 50% 36%, rgba(62, 230, 255, .22), transparent 70%), var(--fx-tiles) right 16px top 500px / 90px 60px no-repeat, var(--fx-bits) left 0 bottom 24px / 300px 54px repeat-x, repeating-linear-gradient(0deg, rgba(62, 230, 255, .045) 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, rgba(62, 230, 255, .045) 0 1px, transparent 1px 40px), radial-gradient(120% 70% at 50% 15%, #0e2c68 0%, #0a1a3c 50%, #050d22 100%); }
-[data-bind="reward.title"], [data-bind="rest.title"], [data-bind="result.title"] { text-shadow: 0 0 18px rgba(62, 230, 255, .5); }
+/* ===== 見出し ===== */
+[data-bind="title.name"] { font-size: 30px; color: #fff; letter-spacing: .1em; text-shadow: 0 0 16px rgba(95, 230, 255, .9), 0 2px 0 #031030; }
+[data-bind="title.sub"] { color: var(--cy2); }
+[data-bind="reward.title"], [data-bind="rest.title"], [data-bind="result.title"], [data-bind="charselect.title"] {
+  color: #fff; text-shadow: 0 0 14px rgba(95, 230, 255, .8);
+  background: linear-gradient(90deg, transparent, var(--cy) 50%, transparent) center bottom 0 / 100% 1px no-repeat;
+}
+[data-bind="shop.title"], [data-bind="event.name"], [data-bind="deck.title"], [data-bind="pile.title"], [data-bind="upgrade.title"], [data-bind="deckpick.title"] {
+  color: #fff; padding-left: 18px;
+  /* 「//」の印 */
+  background: linear-gradient(115deg, transparent 0 30%, var(--cy) 30% 45%, transparent 45% 60%, var(--cy) 60% 75%, transparent 75%) left 0 center / 12px 12px no-repeat;
+}
 [data-bind="battle.banner"] {
-  background: linear-gradient(90deg, transparent, rgba(5, 13, 34, .9) 20%, rgba(5, 13, 34, .9) 80%, transparent);
-  border-top: 1px solid transparent; border-bottom: 1px solid transparent;
-  border-image: linear-gradient(90deg, transparent, var(--cy) 30% 70%, transparent) 1;
-  text-shadow: 0 0 14px rgba(62, 230, 255, .7);
+  color: #fff;
+  background: linear-gradient(90deg, transparent, var(--cy) 20% 80%, transparent) left 0 bottom 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgba(4, 16, 52, .92) 12% 88%, transparent);
+  text-shadow: 0 0 14px rgba(95, 230, 255, .9);
 }
 
-/* ゲージ：十等分の目盛り */
-.gauge-bar { border-radius: 0; background: #06163a; box-shadow: inset 0 0 0 1px var(--cy-line); }
-.gauge-bar i { background: linear-gradient(90deg, #1a7fa8, var(--c-hp)); }
-.gauge-bar::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(3, 10, 28, .8) calc(10% - 1px) 10%); }
+/* ===== 肖像 ===== */
+.portrait { border-radius: 50%; border: 2px solid var(--cy); box-shadow: 0 0 0 3px #041338, 0 0 14px rgba(95, 230, 255, .5); }
+.portrait-lg { border: 2px solid var(--cy); box-shadow: 0 0 0 6px rgba(4, 19, 56, .8), 0 0 0 7px var(--cy-dim), 0 0 50px rgba(95, 230, 255, .45); }
+.portrait[data-face="hurt"] { border-color: var(--red); }
+.cs-pick.on { border-color: var(--cy); box-shadow: 0 0 16px rgba(95, 230, 255, .7); }
 
-/* エネルギー：菱形の光 */
+/* ===== ゲージ：細い水色の線 ===== */
+.gauge-bar { border-radius: 999px; background: rgba(3, 10, 34, .9); box-shadow: inset 0 0 0 1px rgba(95, 230, 255, .25); }
+.gauge-bar i { border-radius: 999px; background: linear-gradient(180deg, #e8fcff, var(--cy) 50%, #1a8fd0); box-shadow: 0 0 8px rgba(95, 230, 255, .8); }
+.gauge-num { color: #fff; }
+
+/* ===== エネルギー：水色の菱形 ===== */
 .energy {
   border-radius: 0;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: radial-gradient(circle at 50% 40%, #c8fff0, var(--c-energy) 45%, #0f6b5a 100%);
-  color: #04152e;
+  clip-path: var(--diamond);
+  background: linear-gradient(135deg, #e8fcff, var(--cy) 40%, #1a6fd0);
+  color: #04143a;
+  box-shadow: none;
 }
+.energy.empty { background: linear-gradient(135deg, #2a4a80, #0a1c48); color: var(--c-muted); }
 
-/* カード：暗いパネルに種類の色の縁 */
-.card { border-radius: 4px; box-shadow: 0 0 0 1px rgba(62, 230, 255, .5), 0 0 12px rgba(62, 230, 255, .18), 0 6px 14px rgba(0, 0, 0, .6); }
-.card-in { border-radius: 2px; background: linear-gradient(var(--panel-a), var(--panel-b)); }
-.card-name { background: linear-gradient(90deg, rgba(62, 230, 255, .22), rgba(62, 230, 255, .04)); color: #e8f7ff; }
-.cr-rare .card-name { background: linear-gradient(90deg, rgba(255, 216, 74, .35), rgba(255, 216, 74, .06)); }
-.card.up .card-name { color: #4ef0c0; }
-.card-art { background: #06163a; }
-.card-type { background: #04152e; color: var(--cy2); box-shadow: 0 0 0 1px var(--cy-line); }
-.card-text b.p-num { color: #ffffff; }
-.card-text b.p-up { color: #4ef0c0; }
-.card-text b.p-down { color: var(--seal); }
+/* ===== カード：濃紺の板、上に種類の色、金の菱形のコスト ===== */
+.card { border-radius: 4px; box-shadow: 0 0 0 1px rgba(150, 220, 255, .5), 0 8px 16px rgba(0, 4, 20, .7); }
+.card-in { border-radius: 2px; background: linear-gradient(180deg, #0c2a6e, #061646 50%, #040f34); color: var(--c-ink); }
+.card-name { background: linear-gradient(180deg, rgba(4, 12, 40, .95), rgba(10, 30, 80, .95)); color: #fff; }
+.cr-rare .card-name { color: var(--gold); }
+.card.up .card-name { color: #7dffc4; }
+.card-art { background: #041338; }
+.card-type { border-radius: 0; background: rgba(3, 10, 34, .95); color: var(--cy2); box-shadow: 0 0 0 1px var(--cy-dim); }
+.card-text b.p-num { color: #fff; }
+.card-text b.p-up { color: #7dffc4; }
+.card-text b.p-down { color: #ff7a8a; }
 .card-text b.p-kw { color: var(--gold); }
-.card-cost {
-  background: radial-gradient(circle at 50% 40%, #c8fff0, var(--c-energy) 50%, #0f6b5a);
-  color: #04152e;
-  box-shadow: 0 0 0 2px #04152e, 0 0 8px rgba(78, 240, 192, .6);
-}
-[data-bind="hand"] .card.selected { filter: drop-shadow(0 0 10px rgba(62, 230, 255, .9)); }
+.card-cost { border-radius: 0; clip-path: var(--diamond); background: linear-gradient(135deg, #fff3b0, var(--gold) 45%, #c08a10); color: #2a1800; box-shadow: none; }
+[data-bind="hand"] .card.selected { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(95, 230, 255, .9)); }
+.st b, .orb b { background: #041338; color: #fff; }
 
-/* 状態アイコンの数字 */
-.st b { background: #04152e; color: #e8f7ff; }
+/* ===== マップ ===== */
+[data-bind="map"] { background: none; }
+.map-lines line { stroke: rgba(150, 220, 255, .45); stroke-dasharray: 2 5; }
+.map-lines line.walked { stroke: var(--cy); stroke-dasharray: none; }
+.map-node { border-radius: 50%; }
+.map-node img { border-radius: 50%; }
+.map-node.current { box-shadow: 0 0 0 2px #fff, 0 0 18px var(--cy); }
 
-/* マップ */
-.map-lines line { stroke: rgba(80, 196, 255, .45); }
-.map-lines line.walked { stroke: var(--cy); }
-
-/* 報酬・ショップ・イベントの行：角を切ったパネル */
-.reward-item, .event-option, .potion-slot {
+/* ===== 行・選択肢：斜めの濃紺の板、左に帯 ===== */
+.reward-item, .event-option {
   border-radius: 0;
-  border: 1px solid var(--cy-line);
-  background: linear-gradient(90deg, rgba(62, 230, 255, .12), rgba(6, 22, 58, .9) 60%);
-  box-shadow: inset 2px 0 0 var(--cy);
+  border: 0;
+  clip-path: var(--slant);
+  /* 左の帯と斜めの切り落としに文字がかからないよう、左右を広めに空ける */
+  padding-left: 22px; padding-right: 18px;
+  background: linear-gradient(90deg, var(--cy) 0 4px, transparent 4px) 12px 0 / 100% 100% no-repeat, linear-gradient(90deg, rgba(20, 60, 140, .92), var(--navy) 70%);
+  box-shadow: inset 0 -1px 0 var(--cy-dim);
 }
-.potion-slot.empty { box-shadow: none; border-style: dashed; background: rgba(6, 22, 58, .6); }
-.event-option small.why { color: var(--seal); }
-.price.short { color: var(--seal); }
-[data-bind="shop.say"] { background: rgba(6, 22, 58, .92); border: 1px solid var(--cy-line); }
+.event-option b { color: #fff; }
+[data-bind="shop.removal"] { padding-left: 22px; padding-right: 18px; }
+.event-option small.why, .price.short { color: #ff7a8a; }
+.potion-slot { border: 1px solid var(--cy-dim); background: var(--navy-deep); }
+[data-bind="shop.say"] { border-radius: 0; background: var(--navy); border: 0; box-shadow: inset 3px 0 0 var(--cy); }
 
-/* ダイアログ：周りを光らせ、上にシアンの線 */
+/* ===== ダイアログ：濃紺の半透明、上に水色の線 ===== */
 .t-dialog {
-  border-radius: 0;
-  background: linear-gradient(var(--panel-a), var(--panel-b));
-  border-top: 2px solid var(--cy);
-  box-shadow: 0 0 0 1px var(--cy-line), 0 0 50px rgba(62, 230, 255, .2), 0 24px 60px rgba(0, 0, 0, .6);
+  border-radius: 4px;
+  border: 1px solid rgba(150, 220, 255, .35);
+  background: linear-gradient(90deg, var(--cy) 0 30%, transparent 30%) left 0 top 0 / 100% 2px no-repeat, linear-gradient(180deg, rgba(10, 34, 92, .96), rgba(3, 10, 34, .97));
+  box-shadow: 0 0 40px rgba(60, 160, 255, .25), 0 24px 60px rgba(0, 4, 20, .7);
 }
-.q-scrim { background: rgba(3, 10, 28, .7); }
+.q-scrim { background: rgba(2, 8, 30, .7); }
+.sys-panel { border-color: var(--cy-dim); background: linear-gradient(180deg, #0a2260, #040f34); }
+.sys-btn { border-color: var(--cy-dim); background: var(--navy-deep); color: var(--c-ink); }
+.sys-btn.on { border-color: var(--cy); background: rgba(95, 230, 255, .25); }
