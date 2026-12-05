@@ -23,13 +23,20 @@
     "reward.nextAct": "次の層へ",
     "result.statsAct": "第{act}層 {floor}階まで到達 · 撃破 {kills} · エリート {elites}",
     "history.where": "第{act}層 通算{floor}階",
-    "log.enchant": "{name}に{ench}が刻まれた"
+    "log.enchant": "{name}に{ench}が刻まれた",
+    "codex.tab.potions": "コードキャスト",
+    "potion.full": "コードキャストがいっぱい（どれかを捨てる）",
+    "shop.potionsTitle": "コードキャスト",
+    "log.potionFull": "コードキャストがいっぱいで{name}を受け取れなかった"
   },
   "effects": {
     "gainGold": "{amount}QPを得る",
     "run.gainGold": "{amount}QPを得る",
     "run.loseGold": "{amount}QPを失う",
     "run.loseRelic": "礼装を1つ失う",
-    "run.loseRelic.starter": "最初の礼装を失う"
+    "run.loseRelic.starter": "最初の礼装を失う",
+    "gainPotion": "コードキャストを{count}つ得る",
+    "run.gainPotion.random": "ランダムな{rarity}コードキャストを{count}つ得る",
+    "run.addPotionSlots": "コードキャストの枠が{count}つ増える"
   }
 }
