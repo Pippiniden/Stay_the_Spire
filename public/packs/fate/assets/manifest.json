@@ -66,5 +66,15 @@
   "bg.rest": "bg/rest.webp",
   "bg.shop": "bg/shop.webp",
   "bg.event": "bg/event.webp",
-  "bg.result": "bg/result.webp"
+  "bg.result": "bg/result.webp",
+  "enemy.x3_trojan": "enemy/x3_trojan.webp",
+  "enemy.x3_botnet": "enemy/x3_botnet.webp",
+  "enemy.x3_ransom": "enemy/x3_ransom.webp",
+  "enemy.x3_glitch": "enemy/x3_glitch.webp",
+  "enemy.x3_sentinel": "enemy/x3_sentinel.webp",
+  "enemy.x3_cracker": "enemy/x3_cracker.webp",
+  "enemy.x3_polymorph": "enemy/x3_polymorph.webp",
+  "enemy.x3_kernel": "enemy/x3_kernel.webp",
+  "bg.battle_act3": "bg/battle_act3.webp",
+  "bg.boss_act3": "bg/boss_act3.webp"
 }

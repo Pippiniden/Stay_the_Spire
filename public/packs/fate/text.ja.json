@@ -14,7 +14,9 @@
     "shop.buy": "{price}QPで買う",
     "shop.cantBuy": "QPが足りない（{price}）",
     "deckpick.confirmPrice": "{price}QPで取り除く",
-    "log.gold": "{n}QP"
+    "log.gold": "{n}QP",
+    "reward.nextAct": "次の層へ",
+    "result.statsAct": "第{act}層 {floor}階まで到達 · 撃破 {kills} · エリート {elites}"
   },
   "effects": {
     "gainGold": "{amount}QPを得る",

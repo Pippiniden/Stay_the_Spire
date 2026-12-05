@@ -6,6 +6,7 @@
     "cards": "cards.json",
     "statuses": "statuses.json",
     "relics": "relics.json",
+    "enemies": "enemies.json",
     "characters": "characters.json",
     "orbs": "orbs.json",
     "text": "text.ja.json",

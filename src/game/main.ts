@@ -174,7 +174,7 @@ function start(app: App, s?: PlayStart) {
 
 boot().catch(e => {
   const b = document.getElementById('boot');
-  if (b) b.textContent = `起動できませんでした: ${(e as Error).message}`;
+  if (b) { b.classList.add('boot-error'); const sub = b.querySelector('.boot-sub'); (sub ?? b).textContent = `起動できませんでした: ${(e as Error).message}`; }
   console.error(e);
   if (embedded) parent.postMessage({ type: 'rlce:error', message: (e as Error).message }, '*');
 });

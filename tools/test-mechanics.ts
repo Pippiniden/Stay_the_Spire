@@ -262,7 +262,11 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   expect('幕の間で失ったHPの75%回復', run.hp, 40 + Math.ceil((run.maxHp - 40) * 0.75));
   const node = run.map.floors[0].find(Boolean)!; enterNode(c, run, node);
   expect('第2幕の遭遇', c.encounters.get(run.encounter!)?.acts, [2]);
-  run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = 'b2_warden';
+  // packs can add more acts: skip to the last one and fight its boss
+  const lastAct = (c.rules.acts?.length ?? 1) - 1;
+  if (run.act !== lastAct) startAct(c, run, lastAct);
+  const lastBoss = [...c.encounters.values()].find(e => e.pool === 'boss' && e.acts?.includes(lastAct + 1))?.id ?? 'b2_warden';
+  run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = lastBoss;
   const cb2 = startCombat(c, run); cb2.start(); cb2.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb2 as unknown as { phase: string }).phase = 'won';
   finishCombat(c, run, cb2);
   expect('最後の幕のボスでクリア', run.phase, 'won');
