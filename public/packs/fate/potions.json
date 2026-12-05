@@ -1,0 +1,14 @@
+[
+  {"id":"fire_potion","$patch":true,"name":"shock(16)"},
+  {"id":"explosive_potion","$patch":true,"name":"release_mgi(c)"},
+  {"id":"block_potion","$patch":true,"name":"gain_con(16)"},
+  {"id":"dexterity_potion","$patch":true,"name":"gain_agi(16)"},
+  {"id":"weak_potion","$patch":true,"name":"down_str(16)"},
+  {"id":"fear_potion","$patch":true,"name":"down_con(16)"},
+  {"id":"energy_potion","$patch":true,"name":"mp_heal(16)"},
+  {"id":"swift_potion","$patch":true,"name":"move_speed()"},
+  {"id":"strength_potion","$patch":true,"name":"gain_str(32)"},
+  {"id":"poison_potion","$patch":true,"name":"add_poison(32)"},
+  {"id":"healing_potion","$patch":true,"name":"heal(32)"},
+  {"id":"fruit_juice","$patch":true,"name":"boost_hp(5);"}
+]
