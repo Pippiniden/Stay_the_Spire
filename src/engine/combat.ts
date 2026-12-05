@@ -237,7 +237,7 @@ export class Combat {
 
   /* ===== read helpers ===== */
 
-  view(c: Pick<CardInst, 'id' | 'up'>): CardDef { return cardView(this.content, c); }
+  view(c: Pick<CardInst, 'id' | 'up' | 'ench'>): CardDef { return cardView(this.content, c); }
   text(key: string): string { return this.content.text.ui[key] ?? key; }
 
   snapshot(): CombatView {

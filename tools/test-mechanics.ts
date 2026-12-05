@@ -4,8 +4,9 @@ import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap } from '../src/engine/run.ts';
-import { usePotionOutside, buyPotion, givePotion, pickEvent } from '../src/engine/run-effects.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction } from '../src/engine/run.ts';
+import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic } from '../src/engine/run-effects.ts';
+import { cardView } from '../src/engine/content.ts';
 import { lintCss, cssStarter } from '../src/engine/css-guide.ts';
 import { registerRunEffect, runRunEffects, makeShop, buyCard, startRemoval, resolveChoice, removalPrice, shopPrice, startEvent, eventOptions, chooseEventOption, applyPick, makeCtx } from '../src/engine/run-effects.ts';
 import { Rng } from '../src/engine/rng.ts';
@@ -258,11 +259,17 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   const ch = run.pending?.relicChoices ?? [];
   expect('第1幕のボス: 報酬と次の幕', [run.phase, run.pending?.nextAct, ch.length, ch.every(id => c.relics.get(id)?.rarity === 'boss')], ['reward', true, 3, true]);
   leaveNode(run, c);
+  expect('第2幕へ: 幕の始まりのイベント（古代の存在）', [run.act, run.phase, run.event?.id], [1, 'event', 'ev_ancient_archive']);
+  leaveEvent(run);
   expect('第2幕へ: 新しい地図・階の通し番号', [run.act, run.phase, run.at, run.floorBase], [1, 'map', null, actMap(c, 0).floors + 1]);
   expect('幕の間で失ったHPの75%回復', run.hp, 40 + Math.ceil((run.maxHp - 40) * 0.75));
   const node = run.map.floors[0].find(Boolean)!; enterNode(c, run, node);
   expect('第2幕の遭遇', c.encounters.get(run.encounter!)?.acts, [2]);
-  run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = 'b2_warden';
+  // packs can add more acts: skip to the last one and fight its boss
+  const lastAct = (c.rules.acts?.length ?? 1) - 1;
+  if (run.act !== lastAct) startAct(c, run, lastAct);
+  const lastBoss = [...c.encounters.values()].find(e => e.pool === 'boss' && e.acts?.includes(lastAct + 1))?.id ?? 'b2_warden';
+  run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = lastBoss;
   const cb2 = startCombat(c, run); cb2.start(); cb2.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb2 as unknown as { phase: string }).phase = 'won';
   finishCombat(c, run, cb2);
   expect('最後の幕のボスでクリア', run.phase, 'won');
@@ -446,6 +453,95 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('戦闘中に全カードの説明文が作れる', broken, []);
   const t = describeCard(c, c.cards.get('ae_aldhelm_prayer')!, cb).map(l => l.map(p => p.t).join('')).join(' / ');
   expect('案内文つきのカードの説明文', t, '捨て札のアタックを1枚手札に戻す / 光の剣を1枚手札に加える');
+}
+
+/* ----- Slay the Spire-like run rules ----- */
+{
+  // the start event (Neow): one option of each kind, plus the boss-relic swap
+  const run = newRun(c, char, 11);
+  expect('冒険は起動シーケンスから始まる', [run.phase, run.event?.id], ['event', 'ev_boot']);
+  expect('起動シーケンスは種類ごとに1つ＋交換', eventOptions(c, run).length, 4);
+  const swap = eventOptions(c, run).find(o => o.option.label.includes('最初の礼装'))!;
+  const starter = run.relics.find(r => c.relics.get(r)?.rarity === 'starter');
+  chooseEventOption(c, run, swap.index, false);
+  expect('初期レリックを失いボスのレリックを得る', [run.relics.includes(starter!), run.relics.some(r => c.relics.get(r)?.rarity === 'boss')], [false, true]);
+  leaveEvent(run);
+  expect('イベントの後はマップ', run.phase, 'map');
+  expect('? マスの出るイベントに開始専用は出ない', [...Array(30)].some(() => pickEvent(c, run, new Rng(Math.random() * 1e9 >>> 0))?.startOnly), false);
+}
+{
+  // the boss is chosen with the map and fought at the boss node
+  const run = newRun(c, char, 21); leaveEvent(run);
+  const boss = run.map.bossEncounter;
+  expect('ボスはマップと一緒に決まる', c.encounters.get(boss ?? '')?.pool, 'boss');
+  run.at = { floor: run.map.floors.length - 1, col: run.map.floors[run.map.floors.length - 1].findIndex(Boolean) };
+  enterNode(c, run, run.map.boss);
+  expect('ボスのマスでは予告どおりのボス', run.encounter, boss);
+  const seen = new Set([...Array(40)].map((_, i) => newRun(c, char, 100 + i).map.bossEncounter));
+  expect('第1幕のボスは複数から選ばれる', seen.size >= 2, true);
+}
+{
+  // rare-card pity
+  const w = withRareOffset({ common: 60, uncommon: 37, rare: 3 }, -5);
+  expect('レアの補正: 負ならレアが0まで下がる', [w.rare, w.common], [0, 63]);
+  const w2 = withRareOffset({ common: 60, uncommon: 37, rare: 3 }, 10);
+  expect('レアの補正: 正ならコモンから移る', [w2.rare, w2.common, w2.uncommon], [13, 50, 37]);
+  const run = newRun(c, char, 31); leaveEvent(run);
+  expect('補正は -5 から', run.rareOffset, -5);
+}
+{
+  // "?" rooms: missed outcomes ramp up, a hit resets
+  const run = newRun(c, char, 41); leaveEvent(run);
+  const w0 = Object.fromEntries(unknownWeights(c, run));
+  expect('? マスの最初の重み', [w0.battle, w0.shop, w0.treasure, w0.event], [10, 3, 2, 85]);
+  run.unknownBonus = { battle: 10, shop: 3, treasure: 2 };
+  const w1 = Object.fromEntries(unknownWeights(c, run));
+  expect('外れが続くと上がり、イベントは残り', [w1.battle, w1.shop, w1.treasure, w1.event], [20, 6, 4, 70]);
+}
+{
+  // relic rarity: rarity first, then a relic of that rarity
+  const run = newRun(c, char, 51); leaveEvent(run);
+  const n: Record<string, number> = {};
+  const rng = new Rng(5);
+  for (let i = 0; i < 3000; i++) { const id = pickRelic(c, run, rng)!; const r = c.relics.get(id)!.rarity; n[r] = (n[r] ?? 0) + 1; }
+  expect('レリックのレア度は設定の比に近い（レア 17%前後）', Math.abs(n.rare / 3000 - 0.17) < 0.03, true);
+}
+{
+  // treasure chests
+  const run = newRun(c, char, 61); leaveEvent(run);
+  const t = run.map.floors.flat().find(x => x?.type === 'treasure')!;
+  run.at = { floor: t.floor - 1, col: t.col };
+  enterNode(c, run, t);
+  expect('宝箱には大きさがある', ['small', 'medium', 'large'].includes(run.pending?.chest ?? ''), true);
+  expect('宝箱のレリック', !!run.pending?.relic, true);
+}
+{
+  // enchantments
+  const inst: CardInst = { uid: 9001, id: 'strike', up: false };
+  const base = cardView(c, inst);
+  const en = cardView(c, { ...inst, ench: 'overclock' });
+  expect('過負荷: 効果が前後に増える', [en.effects.length, en.effects[0].op, en.effects[en.effects.length - 1].op], [base.effects.length + 2, 'loseHp', 'damage']);
+  const lw = cardView(c, { ...inst, ench: 'lightweight' });
+  expect('軽量化: コスト-1と廃棄', [lw.cost, lw.keywords?.includes('exhaust')], [Math.max(0, (base.cost as number) - 1), true]);
+  expect('アタック用はスキルに付かない', canEnchant(c, { uid: 1, id: 'defend', up: false }, 'overclock'), false);
+  const cb = new Combat(c, { charId: char, hp: 70, maxHp: 70, deck: [{ ...inst, ench: 'overclock' }], relics: [], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+  cb.start();
+  const hp = cb.enemies[0].hp; play(cb, 'strike');
+  expect('過負荷の打撃: HP2を失い追加4ダメージ', [cb.player.hp, hp - cb.enemies[0].hp], [68, (base.effects[0].amount as number) + 4]);
+  const run = newRun(c, char, 71); leaveEvent(run);
+  const ctx = makeCtx(c, run, 'event', false);
+  runRunEffects(ctx, [{ op: 'enchantCards', ench: 'resident', count: 1 }]);
+  expect('イベントでカードにエンチャント', run.deck.filter(x => x.ench === 'resident').length, 1);
+}
+{
+  // rest-site actions from relics
+  const run = newRun(c, char, 81); leaveEvent(run);
+  expect('レリックが無ければ追加の行動は無い', restActions(c, run).length, 0);
+  run.relics.push('training_log');
+  const hp = run.maxHp;
+  expect('訓練ログで「鍛錬する」', restActions(c, run).map(a => a.id), ['train']);
+  doRestAction(c, run, 'train', false);
+  expect('鍛錬で最大HP+3', run.maxHp, hp + 3);
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

@@ -1,12 +1,19 @@
 [
-  {
-   "id": "b_dragon",
-   "$patch": true,
-   "bg": "bg.boss"
-  },
-  {
-   "id": "b2_warden",
-   "$patch": true,
-   "bg": "bg.boss"
-  }
+  {"id":"b_dragon","$patch":true,"bg":"bg.boss"},
+  {"id":"b2_warden","$patch":true,"bg":"bg.boss"},
+  {"id":"n3_trojan","pool":"normal","enemies":["x3_trojan"],"maxFloor":4,"acts":[3]},
+  {"id":"n3_botnet","pool":"normal","enemies":["x3_botnet","x3_botnet","x3_botnet"],"maxFloor":4,"acts":[3]},
+  {"id":"n3_ransom","pool":"normal","enemies":["x3_ransom"],"minFloor":2,"acts":[3]},
+  {"id":"n3_glitch_bot","pool":"normal","enemies":["x3_glitch","x3_botnet"],"minFloor":3,"acts":[3]},
+  {"id":"n3_sentinel","pool":"normal","enemies":["x3_sentinel"],"minFloor":4,"acts":[3]},
+  {"id":"n3_trojan_glitch","pool":"normal","enemies":["x3_trojan","x3_glitch"],"minFloor":6,"acts":[3]},
+  {"id":"e3_cracker","pool":"elite","enemies":["x3_cracker"],"acts":[3]},
+  {"id":"e3_polymorph","pool":"elite","enemies":["x3_polymorph"],"acts":[3]},
+  {"id":"b3_kernel","pool":"boss","enemies":["x3_kernel"],"acts":[3],"bg":"bg.boss_act3"},
+  {"id":"b3_overlord","pool":"boss","enemies":["x3_overlord"],"acts":[3],"bg":"bg.boss_act3"},
+  {"id":"b3_ransom_lord","pool":"boss","enemies":["x3_botnet","x3_ransom_lord","x3_botnet"],"acts":[3],"bg":"bg.boss_act3"},
+  {"id":"b_fork_bomb","$patch":true,"bg":"bg.boss"},
+  {"id":"b_aegis","$patch":true,"bg":"bg.boss"},
+  {"id":"b2_hex_queen","$patch":true,"bg":"bg.boss"},
+  {"id":"b2_wraith_king","$patch":true,"bg":"bg.boss"}
 ]

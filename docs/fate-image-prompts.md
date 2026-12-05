@@ -58,13 +58,31 @@ Scene: looking up through a deep, endless underwater abyss. The bottom of the im
 Scene: an underwater battle arena on the floor of a digital sea. Submerged rock cliffs and sunken ruins of glowing blocky structures in the background, god rays from above, bubbles. The ground is a wide flat area of large hexagonal or square tiles with thin glowing cyan seams, slightly reflective like a wet surface, stretching toward a bright horizon at about 55% height. The upper half of the image is noticeably darker deep blue so that enemies standing in the middle stay readable. The center of the floor is empty.
 ```
 
-### `bg.battle_act2`：戦闘・第二幕「沈んだ大書庫」
+### `bg.battle_act2`：戦闘・第二層「沈んだ霊子書庫」
 
 第一幕より緑がかった色にして、幕が変わったことが分かるようにします。
 
 ```
 Scene: a grand library sunken in a digital sea. Enormous bookshelves rise into the dark water on both sides, some books drifting loose, pages glowing faintly. The water is tinted teal-green (#0b4a5a to #1fb5a8) instead of pure blue, with hazy light rays from above. The floor is a flat area of glowing cyan-green tiles, slightly reflective, empty in the center. The upper half of the image is darker so that enemies stay readable.
 ```
+
+### `bg.battle_act3`：戦闘・第三層「虚数の深海」
+
+今は第二幕の背景を紫に色変えした仮の絵です。第二幕よりさらに深く、紫がかった色にします。
+
+```
+Scene: the deepest trench of a digital sea where the data itself starts to break apart. The water is tinted deep violet and indigo (#14062e to #5a1fb5), almost black at the top. Shattered fragments of glowing structures and floating cubes of broken data drift in the water, some edges dissolving into pixels. The floor is a flat area of dark tiles with glowing violet seams, slightly reflective, empty in the center. The upper half of the image is darker so that enemies stay readable.
+```
+
+### `bg.boss_act3`：第三層のボス戦
+
+今はボス戦の背景を紫に色変えした仮の絵です。
+
+```
+Scene: the core chamber at the bottom of a violet digital abyss. A colossal dark crystalline polyhedron hangs in the background, cracked open, a cold magenta light leaking from inside; rings of broken code orbit it. The water is very dark indigo, nearly black at the top. A wide circular platform of glowing violet tiles in the lower half, empty in the center. Ominous, final atmosphere.
+```
+
+第三層の敵（`enemy.x3_*`、`assets/enemy/`）も、今は基本パックの敵の絵を紫に色変えした仮の絵です。差し替えるときは同じファイル名で上書きするか、`assets/manifest.json` のパスを変えてください。
 
 ### `bg.boss`：ボス戦
 

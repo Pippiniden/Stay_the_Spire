@@ -21,11 +21,12 @@ export function renderCard(c: Content, card: CardInst | CardDef, opts: CardOpts 
   const d = inst ? cardView(c, inst) : (card as CardDef);
   const el = document.createElement('div');
   const len = [...d.name].length;
-  el.className = `card ct-${d.type} cr-${d.rarity} ${skinClass(`card.frame.${d.type}`)}${inst?.up ? ' up' : ''}${len > 6 ? ' name-xl' : len > 4 ? ' name-l' : ''}`;
+  const ench = inst?.ench ? c.rules.enchantments?.[inst.ench] : undefined;
+  el.className = `card ct-${d.type} cr-${d.rarity} ${skinClass(`card.frame.${d.type}`)}${inst?.up ? ' up' : ''}${ench ? ' ench' : ''}${len > 8 ? ' name-2l' : len > 6 ? ' name-xl' : len > 4 ? ' name-l' : ''}`;
   if (inst) el.dataset.uid = String(inst.uid);
   el.innerHTML = `
     <div class="card-in ${skinClass('card.panel')}">
-      <div class="card-art"></div>
+      <div class="card-art">${ench ? `<span class="card-ench">${esc(ench.name)}</span>` : ''}</div>
       <div class="card-name"><span>${esc(d.name)}</span></div>
       <div class="card-type">${esc(c.text.cardTypes[d.type] ?? d.type)}</div>
       <div class="card-text"></div>

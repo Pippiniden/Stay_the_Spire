@@ -1,16 +1,29 @@
 {
-  "$comment": "幕の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している",
+  "$comment": "幕（層）の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している",
   "acts": [
     {
-      "name": "第一幕 灯火の回廊"
+      "name": "第一層 電子の浅瀬",
+      "upgradedChance": 0
     },
     {
-      "name": "第二幕 沈んだ大書庫",
+      "name": "第二層 沈んだ霊子書庫",
       "healPercent": 75,
       "backgrounds": {
         "BATTLE": "bg.battle_act2",
         "REWARD": "bg.battle_act2"
-      }
+      },
+      "upgradedChance": 0.25,
+      "startEvent": "ev_ancient_archive"
+    },
+    {
+      "name": "第三層 虚数の深海",
+      "healPercent": 75,
+      "backgrounds": {
+        "BATTLE": "bg.battle_act3",
+        "REWARD": "bg.battle_act3"
+      },
+      "upgradedChance": 0.5,
+      "startEvent": "ev_ancient_void"
     }
   ]
 }

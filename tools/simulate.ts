@@ -85,11 +85,14 @@ for (let r = 0; r < RUNS; r++) {
   const run = newRun(c, charId, 1000 + r);
   const pick = new Rng(77 + r);
   while (run.phase !== 'won' && run.phase !== 'lost') {
-    const next = reachable(run);
-    if (!next.length) throw new Error('行き止まりのマップ');
-    enterNode(c, run, pick.pick(next));
+    // the run can also be in an event without entering a node: the start event (Neow) and each act's start event
+    if (run.phase === 'map') {
+      const next = reachable(run);
+      if (!next.length) throw new Error('行き止まりのマップ');
+      enterNode(c, run, pick.pick(next));
+    }
     if (run.phase === 'event') {
-      stat.events++;
+      if (run.at) stat.events++;
       for (let g = 0; g < 10 && run.phase === 'event'; g++) {
         const opts = eventOptions(c, run).filter(o => o.enabled);
         if (!opts.length) { leaveNode(run, c); break; }

@@ -1,10 +1,11 @@
 import type { Content } from './content.ts';
 import { canUpgrade } from './content.ts';
-import type { CardInst, MapData, MapNode, NodeType, RunState, Rarity, EncounterDef, Effect, UnknownOutcome, ActDef, Rules } from './types.ts';
+import type { CardInst, MapData, MapNode, NodeType, RunState, Rarity, EncounterDef, Effect, UnknownOutcome, ActDef, ActRegion, Rules, RelicDef, RestAction } from './types.ts';
 import { deepMerge } from './content.ts';
 import { Rng, deriveSeed } from './rng.ts';
 import { Combat } from './combat.ts';
-import { makeCtx, runRunEffects, saveRng, pickRelic, makeShop, pickEvent, startEvent, runRng, potionRules, pickPotion, givePotion } from './run-effects.ts';
+import { makeCtx, runRunEffects, saveRng, pickRelic, makeShop, pickEvent, startEvent, runRng, potionRules, pickPotion, givePotion, runVars, type RunLog } from './run-effects.ts';
+import { evalCond } from './expr.ts';
 
 /* ----- acts ----- */
 export const actCount = (c: Content) => Math.max(1, c.rules.acts?.length ?? 1);
@@ -12,6 +13,22 @@ export const actDef = (c: Content, i: number): ActDef => c.rules.acts?.[i] ?? { 
 /** rules.map with this act's overrides */
 export const actMap = (c: Content, i: number): Rules['map'] => deepMerge(c.rules.map, actDef(c, i).map ?? {});
 export const isLastAct = (c: Content, run: RunState) => (run.act ?? 0) >= actCount(c) - 1;
+/** the region the run is in now (ActDef.regions), if the act has regions */
+export const actRegion = (c: Content, run: RunState): ActRegion | undefined => run.region ? actDef(c, run.act ?? 0).regions?.find(r => r.id === run.region) : undefined;
+/** the act's name, with its region's name when it has one */
+export const actName = (c: Content, run: RunState): string => actRegion(c, run)?.name ?? actDef(c, run.act ?? 0).name;
+function pickRegion(c: Content, rng: Rng, act: number): string | undefined {
+  const list = actDef(c, act).regions ?? [];
+  return list.length ? (rng.weighted(list, r => r.weight ?? 1) ?? list[0]).id : undefined;
+}
+/** the act's start event (Neow / Ancients): starts it and returns true when there is one */
+function beginActEvent(c: Content, run: RunState, act: number): boolean {
+  const id = actDef(c, act).startEvent ?? (act === 0 ? c.rules.startEvent : undefined);
+  const ev = id ? c.events.get(id) : undefined;
+  if (!ev?.pages?.start) return false;
+  startEvent(c, run, ev);
+  return true;
+}
 
 /* ===== One run: map, nodes, rewards. Pure data in, pure data out (RunState is saved as JSON). ===== */
 
@@ -37,9 +54,12 @@ export function newRun(c: Content, charId: string, seed = (Math.random() * 2 ** 
   run.potionChance = P.dropChance;
   for (const id of ch.potions ?? []) if (c.potions.has(id)) givePotion(run, id);
   for (const r of run.relics) applyRunEffects(c, run, c.relics.get(r)?.onPickup, false);
+  run.rareOffset = c.rules.rewards.rareOffset?.start;
   const rng = new Rng(run.rng.map);
-  run.map = generateMap(c, rng, 0);
+  run.region = pickRegion(c, rng, 0);
+  run.map = generateMap(c, rng, 0, run.region);
   run.rng.map = rng.state;
+  beginActEvent(c, run, 0);
   return run;
 }
 
@@ -49,16 +69,18 @@ export function startAct(c: Content, run: RunState, act: number) {
   run.floorBase = (run.floorBase ?? 0) + actMap(c, prev).floors + 1;
   run.act = act;
   const rng = new Rng(run.rng.map);
-  run.map = generateMap(c, rng, act);
+  run.region = pickRegion(c, rng, act);
+  run.map = generateMap(c, rng, act, run.region);
   run.rng.map = rng.state;
   run.at = null; run.path = []; run.stats.floors = 0;
   const pct = actDef(c, act).healPercent ?? 100;
   run.hp = Math.min(run.maxHp, run.hp + Math.ceil((run.maxHp - run.hp) * pct / 100));
   run.phase = 'map';
+  beginActEvent(c, run, act);
 }
 
 /* ----- map ----- */
-export function generateMap(c: Content, rng: Rng, act = 0): MapData {
+export function generateMap(c: Content, rng: Rng, act = 0, region?: string): MapData {
   const R = actMap(c, act), F = R.floors, W = R.width;
   const grid: (MapNode | null)[][] = Array.from({ length: F }, () => Array(W).fill(null));
   const edges: [number, number, number][] = []; // floor, from col, to col
@@ -113,7 +135,9 @@ export function generateMap(c: Content, rng: Rng, act = 0): MapData {
     const shift = Math.max(left, Math.min(right, want));
     if (shift) for (const n of grid.flat()) if (n) n.x += shift;
   }
-  return { floors: grid, boss: { floor: F, col: Math.floor(W / 2), type: 'boss', next: [], x: 0.5 } };
+  // the boss is chosen now (after the layout, so maps of old seeds stay the same) and shown at the top of the map
+  const boss = [...c.encounters.values()].some(e => e.pool === 'boss') ? pickEncounter(c, rng, 'boss', F, act + 1, region).id : undefined;
+  return { floors: grid, boss: { floor: F, col: Math.floor(W / 2), type: 'boss', next: [], x: 0.5 }, bossEncounter: boss };
 }
 
 export function currentNode(run: RunState): MapNode | null {
@@ -142,11 +166,12 @@ export function enterNode(c: Content, run: RunState, node: MapNode): void {
   if (type === 'event') {
     // a "?" node: usually an event, sometimes something else (rules.unknown)
     const rng = runRng(run);
-    let out = rng.weighted(Object.entries(c.rules.unknown ?? { event: 1 }) as [UnknownOutcome, number][], ([, w]) => w)?.[0] ?? 'event';
+    let out = rng.weighted(unknownWeights(c, run), ([, w]) => w)?.[0] ?? 'event';
     if (out === 'event') {
       const ev = pickEvent(c, run, rng);
-      if (ev) startEvent(c, run, ev); else out = 'battle';
+      if (ev) startEvent(c, run, ev, rng); else out = 'battle';
     }
+    rampUnknown(c, run, out);
     saveRng(run, rng);
     run.resolved = out;
     if (out === 'event') return;
@@ -162,23 +187,64 @@ export function enterNode(c: Content, run: RunState, node: MapNode): void {
   if (type === 'battle' || type === 'elite' || type === 'boss') {
     const pool = type === 'battle' ? 'normal' : type;
     const rng = new Rng(run.rng.reward);
-    const enc = pickEncounter(c, rng, pool, node.floor, (run.act ?? 0) + 1);
+    const enc = pool === 'boss' ? bossEncounter(c, run, rng, node.floor) : pickEncounter(c, rng, pool, node.floor, (run.act ?? 0) + 1, run.region);
     run.rng.reward = rng.state;
     run.encounter = enc.id;
     run.phase = 'battle';
   } else if (type === 'rest') run.phase = 'rest';
   else if (type === 'treasure') {
     const rng = new Rng(run.rng.reward);
-    const relic = pickRelic(c, run, rng);
+    run.pending = openChest(c, run, rng);
     run.rng.reward = rng.state;
-    run.pending = { gold: 0, cards: [], relic };
     run.phase = 'treasure';
   }
 }
 
-function pickEncounter(c: Content, rng: Rng, pool: EncounterDef['pool'], floor: number, act: number): EncounterDef {
+/** the boss encounter of this act: the one shown on the map (old saves: picked now) */
+function bossEncounter(c: Content, run: RunState, rng: Rng, floor: number): EncounterDef {
+  const id = run.map.bossEncounter;
+  const e = id ? c.encounters.get(id) : undefined;
+  return e ?? pickEncounter(c, rng, 'boss', floor, (run.act ?? 0) + 1, run.region);
+}
+
+/* ----- "?" nodes ----- */
+/** weights of what a "?" node turns into now. With rules.unknownRamp, outcomes that keep missing get likelier
+ *  and the event takes what is left of the total (Slay the Spire: monster 10 / shop 3 / treasure 2, event the rest) */
+export function unknownWeights(c: Content, run: RunState): [UnknownOutcome, number][] {
+  const base = Object.entries(c.rules.unknown ?? { event: 1 }) as [UnknownOutcome, number][];
+  if (!c.rules.unknownRamp) return base;
+  const total = base.reduce((a, [, w]) => a + w, 0);
+  const others = base.filter(([k]) => k !== 'event').map(([k, w]) => [k, w + (run.unknownBonus?.[k] ?? 0)] as [UnknownOutcome, number]);
+  const used = others.reduce((a, [, w]) => a + w, 0);
+  return [...others, ['event', Math.max(0, total - used)]];
+}
+function rampUnknown(c: Content, run: RunState, out: UnknownOutcome) {
+  if (!c.rules.unknownRamp) return;
+  const bonus = run.unknownBonus ??= {};
+  for (const [k, w] of Object.entries(c.rules.unknown ?? {}) as [UnknownOutcome, number][]) {
+    if (k === 'event') continue;
+    bonus[k] = k === out ? 0 : (bonus[k] ?? 0) + w;
+  }
+}
+
+/* ----- treasure ----- */
+/** a treasure room: a chest size (rules.chests) decides the relic's rarity and maybe some gold */
+function openChest(c: Content, run: RunState, rng: Rng): NonNullable<RunState['pending']> {
+  const chests = c.rules.chests ?? [];
+  const chest = chests.length ? rng.weighted(chests, ch => ch.weight) ?? chests[0] : undefined;
+  if (!chest) return { gold: 0, cards: [], relic: pickRelic(c, run, rng) };
+  const rar = rng.weighted(Object.entries(chest.relic) as [RelicDef['rarity'], number][], ([, w]) => w)?.[0];
+  const relic = (rar && pickRelic(c, run, rng, { rarity: rar })) || pickRelic(c, run, rng);
+  // Slay the Spire: gold only comes with the chest's lowest relic rarity; here simply goldChance
+  const gold = chest.gold && rng.next() * 100 < (chest.goldChance ?? 0) ? rng.int(chest.gold[0], chest.gold[1]) : 0;
+  return { gold, cards: [], relic, chest: chest.id };
+}
+
+function pickEncounter(c: Content, rng: Rng, pool: EncounterDef['pool'], floor: number, act: number, region?: string): EncounterDef {
   const inPool = [...c.encounters.values()].filter(e => e.pool === pool);
-  const inAct = inPool.filter(e => !e.acts?.length || e.acts.includes(act));
+  const inActAll = inPool.filter(e => !e.acts?.length || e.acts.includes(act));
+  const inRegion = inActAll.filter(e => !e.regions?.length || (!!region && e.regions.includes(region)));
+  const inAct = inRegion.length ? inRegion : inActAll;
   const all = inAct.length ? inAct : inPool;
   const fit = all.filter(e => (e.minFloor ?? 0) <= floor && floor <= (e.maxFloor ?? 999));
   const list = fit.length ? fit : all;
@@ -246,17 +312,38 @@ function rollPotion(c: Content, run: RunState, rng: Rng) {
 function rollCards(c: Content, run: RunState, rng: Rng, kind: 'normal' | 'elite' | 'boss'): CardInst[] {
   const pools = c.characters.get(run.char)!.cardPools;
   const inPool = (d: { pools?: string[] }) => !!d.pools?.some(p => pools.includes(p));
-  const weights = c.rules.rewards.rarity[kind];
+  const pity = c.rules.rewards.rareOffset;
+  const upChance = actDef(c, run.act ?? 0).upgradedChance ?? c.rules.rewards.upgradedChance;
   const out: CardInst[] = [];
   const taken = new Set<string>();
   for (let i = 0; i < c.rules.rewards.cardChoices; i++) {
+    // boss rewards are always rare, so the pity offset leaves them alone (as in Slay the Spire)
+    const weights = pity && kind !== 'boss' ? withRareOffset(c.rules.rewards.rarity[kind], run.rareOffset ?? pity.start) : c.rules.rewards.rarity[kind];
     const rar = rng.weighted(Object.entries(weights) as [Rarity, number][], ([, w]) => w)?.[0] ?? 'common';
     let cands = [...c.cards.values()].filter(d => inPool(d) && d.rarity === rar && !taken.has(d.id));
     if (!cands.length) cands = [...c.cards.values()].filter(d => inPool(d) && !['starter', 'special'].includes(d.rarity) && !taken.has(d.id));
     if (!cands.length) break;
     const d = rng.pick(cands);
     taken.add(d.id);
-    out.push({ uid: run.nextUid++, id: d.id, up: !!d.upgrade && rng.chance(c.rules.rewards.upgradedChance) });
+    if (pity && kind !== 'boss') {
+      if (d.rarity === 'rare') run.rareOffset = pity.start;
+      else if (d.rarity === 'common') run.rareOffset = Math.min(pity.max ?? 40, (run.rareOffset ?? pity.start) + pity.step);
+    }
+    // rare cards are never upgraded by chance (Slay the Spire)
+    out.push({ uid: run.nextUid++, id: d.id, up: !!d.upgrade && d.rarity !== 'rare' && rng.chance(upChance) });
+  }
+  return out;
+}
+
+/** rarity weights with the rare-card pity applied: offset is in % of the total, taken from common first, then uncommon */
+export function withRareOffset(w: Partial<Record<Rarity, number>>, offset: number): Partial<Record<Rarity, number>> {
+  const total = Object.values(w).reduce((a, b) => a + (b ?? 0), 0);
+  if (!total || !offset) return w;
+  const out = { ...w };
+  let move = offset * total / 100;
+  if (move < 0) { const r = out.rare ?? 0; const d = Math.min(r, -move); out.rare = r - d; out.common = (out.common ?? 0) + d; return out; }
+  for (const k of ['common', 'uncommon'] as Rarity[]) {
+    const d = Math.min(out[k] ?? 0, move); out[k] = (out[k] ?? 0) - d; out.rare = (out.rare ?? 0) + d; move -= d;
   }
   return out;
 }
@@ -306,6 +393,29 @@ export function leaveNode(run: RunState, c?: Content) {
 export function restHeal(c: Content, run: RunState): number {
   const n = Math.min(Math.ceil(run.maxHp * c.rules.rest.healPercent / 100), run.maxHp - run.hp);
   run.hp += n; return n;
+}
+/** a run's score for the result screen and the record list (Slay the Spire-like: floors, kills, elites, bosses, victory) */
+export function runScore(_c: Content, run: RunState): number {
+  const floors = (run.floorBase ?? 0) + run.stats.floors;
+  const bosses = (run.act ?? 0) + (run.phase === 'won' ? 1 : 0);
+  return floors * 5 + run.stats.kills * 2 + run.stats.elites * 15 + bosses * 50 + (run.phase === 'won' ? 250 : 0)
+    + Math.floor(run.gold / 50) * 5 + run.relics.length * 5;
+}
+
+/** rest-site actions besides resting and upgrading: rules.rest.actions and those of the relics held */
+export function restActions(c: Content, run: RunState): RestAction[] {
+  const list = [...(c.rules.rest.actions ?? []), ...run.relics.flatMap(r => c.relics.get(r)?.restActions ?? [])];
+  const vars = runVars(c, run);
+  return list.filter(a => !a.when || evalCond(a.when as never, vars));
+}
+/** do one rest action; its effects may ask for a card (run.choice) or start a fight */
+export function doRestAction(c: Content, run: RunState, id: string, canAsk = true): { log: RunLog[]; status: 'done' | 'choice' | 'fight' | 'invalid' } {
+  const a = restActions(c, run).find(x => x.id === id);
+  if (!a || run.choice) return { log: [], status: 'invalid' };
+  const ctx = makeCtx(c, run, 'rest', canAsk);
+  const status = runRunEffects(ctx, a.effects);
+  saveRng(run, ctx.rng);
+  return { log: ctx.log, status };
 }
 export function upgradeCard(c: Content, run: RunState, uid: number): boolean {
   const card = run.deck.find(x => x.uid === uid);

@@ -97,12 +97,25 @@ export async function loadContent(root: string, read: ReadText, only?: string[])
   return c;
 }
 
-/** the effective definition of a card instance (upgrade applied) */
-export function cardView(c: Content, inst: Pick<CardInst, 'id' | 'up'>): CardDef {
+/** the effective definition of a card instance (upgrade and enchantment applied) */
+export function cardView(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?: string }): CardDef {
   const d = c.cards.get(inst.id);
   if (!d) return { id: inst.id, name: `?${inst.id}`, type: 'status', rarity: 'special', cost: null, target: 'none', effects: [] };
-  if (!inst.up || !d.upgrade) return d;
-  const u = d.upgrade;
-  return { ...d, ...u, name: u.name ?? d.name + '+', effects: u.effects ?? d.effects, keywords: u.keywords ?? d.keywords };
+  let v = d;
+  if (inst.up && d.upgrade) {
+    const u = d.upgrade;
+    v = { ...d, ...u, name: u.name ?? d.name + '+', effects: u.effects ?? d.effects, keywords: u.keywords ?? d.keywords };
+  }
+  const E = inst.ench ? c.rules.enchantments?.[inst.ench] : undefined;
+  if (!E) return v;
+  const kw = [...new Set([...(v.keywords ?? []).filter(k => !E.removeKeywords?.includes(k)), ...(E.keywords ?? [])])];
+  return {
+    ...v,
+    cost: typeof v.cost === 'number' && E.cost ? Math.max(0, v.cost + E.cost) : v.cost,
+    effects: [...(E.before ?? []), ...v.effects, ...(E.effects ?? [])],
+    keywords: kw,
+    // a hand-written text does not know about the added effects, so let the generated one take over
+    text: E.effects?.length || E.before?.length ? undefined : v.text,
+  };
 }
 export const canUpgrade = (c: Content, inst: CardInst) => !inst.up && !!c.cards.get(inst.id)?.upgrade;

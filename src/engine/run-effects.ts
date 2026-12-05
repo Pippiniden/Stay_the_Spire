@@ -23,7 +23,8 @@ export type RunLog =
   | { t: 'transform'; from: string; to: string }
   | { t: 'relic'; id: string }
   | { t: 'potion'; id: string }
-  | { t: 'potionFull'; id: string };
+  | { t: 'potionFull'; id: string }
+  | { t: 'enchant'; id: string; ench: string };
 
 export interface RunCtx {
   c: Content;
@@ -83,7 +84,12 @@ export function pickRelic(c: Content, run: RunState, rng: Rng, o: { rarity?: str
     && (!r.pools?.length || r.pools.some(p => pools.includes(p))));
   if (!cands.length) return undefined;
   const w = c.rules.rewards.relicRarity;
-  return (w ? rng.weighted(cands, r => w[r.rarity] ?? 1) ?? rng.pick(cands) : rng.pick(cands)).id;
+  if (!w || o.rarity) return rng.pick(cands).id;
+  // rarity first, then a relic of that rarity: the rarity weights hold however many relics each rarity has
+  // (rarities with no relic left drop out; rarities missing from the weights count as 1)
+  const rars = [...new Set(cands.map(r => r.rarity))];
+  const rar = rng.weighted(rars, r => w[r] ?? 1) ?? rars[0];
+  return rng.pick(cands.filter(r => r.rarity === rar)).id;
 }
 
 /* ----- potions ----- */
@@ -151,8 +157,17 @@ export function choiceCandidates(c: Content, run: RunState, ch: DeckChoice): Car
   if (ch.cards) return ch.cards;
   let list = run.deck;
   if (ch.op === 'upgrade') list = list.filter(x => canUpgrade(c, x));
+  if (ch.op === 'enchant') list = list.filter(x => canEnchant(c, x, ch.ench ?? ''));
   if (ch.filter) list = list.filter(x => cardView(c, x).type === ch.filter);
   return list;
+}
+
+/** a card can take an enchantment when it has none yet, is a playable card, and its type fits */
+export function canEnchant(c: Content, inst: CardInst, ench: string): boolean {
+  const E = c.rules.enchantments?.[ench]; if (!E || inst.ench) return false;
+  const v = cardView(c, inst);
+  if (v.type === 'status' || v.type === 'curse' || v.cost === null) return false;
+  return !E.types?.length || E.types.includes(v.type);
 }
 
 /** pick-from-deck ops: ask the player, or pick at random when we cannot ask */
@@ -176,7 +191,8 @@ export function applyPick(ctx: RunCtx, ch: DeckChoice, picked: CardInst[]) {
     switch (ch.op) {
       case 'remove': if (inDeck) { run.deck.splice(run.deck.indexOf(inDeck), 1); ctx.log.push({ t: 'remove', id: inDeck.id }); } break;
       case 'upgrade': if (inDeck && canUpgrade(c, inDeck)) { inDeck.up = true; ctx.log.push({ t: 'upgrade', id: inDeck.id }); } break;
-      case 'duplicate': if (inDeck) { run.deck.push(newCard(run, inDeck.id, inDeck.up)); ctx.log.push({ t: 'card', id: inDeck.id, up: inDeck.up }); } break;
+      case 'duplicate': if (inDeck) { const copy = newCard(run, inDeck.id, inDeck.up); if (inDeck.ench) copy.ench = inDeck.ench; run.deck.push(copy); ctx.log.push({ t: 'card', id: inDeck.id, up: inDeck.up }); } break;
+      case 'enchant': if (inDeck && ch.ench && canEnchant(c, inDeck, ch.ench)) { inDeck.ench = ch.ench; ctx.log.push({ t: 'enchant', id: inDeck.id, ench: ch.ench }); } break;
       case 'transform': if (inDeck) {
         const to = rollCardIds(c, run, ctx.rng, { count: 1, exclude: [inDeck.id] })[0];
         run.deck.splice(run.deck.indexOf(inDeck), 1);
@@ -228,6 +244,9 @@ export const RUN_EFFECTS: Record<string, RunOp> = {
   transformCards: { label: 'カードを別のカードに変える', group: 'cards',
     params: { count: { type: 'num', default: 1, label: '枚数' }, select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT_OPTS }, filter: { type: 'enum', default: '', label: '種類', options: TYPE_OPTS } },
     run(ctx, e) { return deckPick(ctx, e, 'transform'); } },
+  enchantCards: { label: 'カードにエンチャントを付ける', group: 'cards',
+    params: { ench: { type: 'string', required: true, label: 'エンチャント', help: 'rules.json → enchantments のID' }, count: { type: 'num', default: 1, label: '枚数' }, select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT_OPTS }, filter: { type: 'enum', default: '', label: '種類', options: TYPE_OPTS } },
+    run(ctx, e) { const ench = String(e.ench ?? ''); if (!ctx.c.rules.enchantments?.[ench]) return; return deckPick(ctx, e, 'enchant', { ench, prompt: (ctx.c.text.ui['choice.run.enchant'] ?? '{name}を付けるカードを選ぶ').replace('{name}', ctx.c.rules.enchantments[ench].name) }); } },
   duplicateCard: { label: 'カードを複製する', group: 'cards',
     params: { count: { type: 'num', default: 1, label: '枚数' }, select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT_OPTS }, filter: { type: 'enum', default: '', label: '種類', options: TYPE_OPTS } },
     run(ctx, e) { return deckPick(ctx, e, 'duplicate'); } },
@@ -249,10 +268,11 @@ export const RUN_EFFECTS: Record<string, RunOp> = {
     } },
   addPotionSlots: { label: 'ポーションの枠を増やす', group: 'relic', params: { count: { type: 'num', default: 1, label: '数' } },
     run(ctx, e) { const belt = ctx.run.potions ??= []; for (let i = 0; i < n(e, 'count', ctx, 1); i++) belt.push(null); } },
-  loseRelic: { label: 'レリックを失う', group: 'relic', params: { relic: { type: 'relic', label: 'レリック', help: '空なら持っている中からランダム（初期レリックは除く）' } },
+  loseRelic: { label: 'レリックを失う', group: 'relic', params: { relic: { type: 'relic', label: 'レリック', help: '空なら持っている中からランダム（初期レリックは除く）' }, starter: { type: 'bool', default: false, label: '初期レリックを失う（ボスのレリックとの交換用）' } },
     run(ctx, e) {
       const r = ctx.run;
-      const pool = r.relics.filter(x => ctx.c.relics.get(x)?.rarity !== 'starter');
+      const starter = !!e.starter;
+      const pool = r.relics.filter(x => (ctx.c.relics.get(x)?.rarity === 'starter') === starter);
       const id = e.relic ? String(e.relic) : pool.length ? ctx.rng.pick(pool) : '';
       const i = r.relics.indexOf(id); if (i >= 0) r.relics.splice(i, 1);
     } },
@@ -419,14 +439,20 @@ export function pickEvent(c: Content, run: RunState, rng: Rng): EventDef | undef
   const act = (run.act ?? 0) + 1;
   const list = [...c.events.values()].filter(ev => (ev.minFloor ?? 0) <= floor && floor <= (ev.maxFloor ?? 999) && (!ev.acts?.length || ev.acts.includes(act))
     && (!ev.chars?.length || ev.chars.includes(run.char)) && (ev.repeatable || !seen.includes(ev.id))
+    && !ev.startOnly && (!ev.regions?.length || (!!run.region && ev.regions.includes(run.region)))
     && (!ev.when || evalCond(ev.when as never, vars)) && !!ev.pages?.start);
   return rng.weighted(list, ev => ev.weight ?? 1);
 }
 
-export function startEvent(c: Content, run: RunState, ev: EventDef) {
+/** rng: the caller's stream when it already holds one (it saves it); otherwise the run's event stream is used and saved */
+export function startEvent(c: Content, run: RunState, ev: EventDef, rng?: Rng) {
+  const own = !rng;
+  const r = rng ?? runRng(run);
   const base = runVars(c, run);
   const vars: Record<string, number> = {};
-  for (const [k, v] of Object.entries(ev.vars ?? {})) vars[k] = Math.floor(evalNum(v as never, { ...base, ...vars }));
+  // "rand" is a fresh number in [0, 1) for each value, so an event can show a random set of options (Neow)
+  for (const [k, v] of Object.entries(ev.vars ?? {})) vars[k] = Math.floor(evalNum(v as never, { ...base, ...vars, rand: r.next() }));
+  if (own) saveRng(run, r);
   run.event = { id: ev.id, page: 'start', vars };
   (run.seenEvents ??= []).push(ev.id);
   run.phase = 'event';
@@ -491,7 +517,8 @@ export function describeRun(c: Content, list: Effect[] | undefined, vars?: Recor
       if (key) parts.push(fmt(T[key] ?? '{percent}%で {then}', { percent: pct, miss, then: a, else: b }));
       continue;
     }
-    const key = `run.${e.op}` + ((e.op === 'gainRelic' && !e.relic) || (e.op === 'gainPotion' && !e.potion) ? '.random' : '') + (['removeCards', 'upgradeCards', 'transformCards', 'duplicateCard'].includes(e.op) && e.select === 'random' ? '.random' : '');
+    const key = `run.${e.op}` + ((e.op === 'gainRelic' && !e.relic) || (e.op === 'gainPotion' && !e.potion) ? '.random' : '') + (['removeCards', 'upgradeCards', 'transformCards', 'duplicateCard', 'enchantCards'].includes(e.op) && e.select === 'random' ? '.random' : '')
+      + (e.op === 'loseRelic' && e.starter && !e.relic ? '.starter' : '');
     const vals: Record<string, string> = {};
     for (const k of Object.keys(op.params)) {
       const v = e[k] ?? op.params[k].default;
@@ -501,6 +528,7 @@ export function describeRun(c: Content, list: Effect[] | undefined, vars?: Recor
       else if (k === 'encounter') vals[k] = (c.encounters.get(String(v))?.enemies ?? []).map(id => c.enemies.get(id)?.name ?? id).join('・');
       else if (k === 'rarity') vals[k] = v ? c.text.rarities[String(v)] ?? String(v) : '';
       else if (k === 'type' || k === 'filter') vals[k] = v ? c.text.cardTypes[String(v)] ?? String(v) : '';
+      else if (k === 'ench') vals[k] = c.rules.enchantments?.[String(v)]?.name ?? String(v ?? '');
       else vals[k] = num(v);
     }
     parts.push(fmt(T[key] ?? T[`run.${e.op}`] ?? op.text ?? op.label, vals));

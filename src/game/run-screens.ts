@@ -7,7 +7,7 @@ import { renderCard } from './cards.ts';
 import { img, assetUrl } from './assets.ts';
 import { skinClass } from './skins.ts';
 import { beginBattle, drinkPotion } from './battle.ts';
-import { takeRelicChoice } from '../engine/run.ts';
+import { takeRelicChoice, restActions, doRestAction } from '../engine/run.ts';
 import { glossary } from '../engine/describe.ts';
 import {
   potionText, shopPrice, removalPrice, buyCard, buyRelic, buyPotion, startRemoval, resolveChoice, choiceCandidates, usePotionOutside, discardPotion,
@@ -38,6 +38,7 @@ export function showLog(app: App, log: RunLog[]) {
     else if (l.t === 'relic') msgs.push(app.t('log.relic', { name: c.relics.get(l.id)?.name ?? l.id }));
     else if (l.t === 'potion') msgs.push(app.t('log.potion', { name: c.potions.get(l.id)?.name ?? l.id }));
     else if (l.t === 'potionFull') msgs.push(app.t('log.potionFull', { name: c.potions.get(l.id)?.name ?? l.id }));
+    else if (l.t === 'enchant') msgs.push(app.t('log.enchant', { name: card(l.id), ench: c.rules.enchantments?.[l.ench]?.name ?? l.ench }));
   }
   const sign = (v: number) => (v > 0 ? '+' : '') + v;
   if (gold) { app.vfx.float(app.node('run.gold'), sign(gold), gold > 0 ? 'buff' : 'debuff'); app.sound.se('coin'); }
@@ -167,7 +168,8 @@ const W: Record<RunWidgetName, Widget> = {
           const box = document.createElement('div');
           box.className = 'shop-item' + (it.sale ? ' sale' : '');
           box.appendChild(renderCard(app.content, it.card));
-          box.insertAdjacentHTML('beforeend', `${it.sale ? `<b class="sale-badge">${esc(app.t('shop.sale'))}</b>` : ''}${priceTag(app, shopPrice(app.content, run, it.price))}`);
+          // the sale mark sits beside the price: on the card's corner it covered the cost and the name
+          box.insertAdjacentHTML('beforeend', `<span class="price-row">${it.sale ? `<b class="sale-badge">${esc(app.t('shop.sale'))}</b>` : ''}${priceTag(app, shopPrice(app.content, run, it.price))}</span>`);
           pressable(box, { tap: () => { app.ui.shopItem = { kind: 'card', i }; app.refresh(); }, long: () => app.showInfo({ kind: 'card', card: it.card }) });
           n.el.appendChild(box);
         });
@@ -306,8 +308,9 @@ const W: Record<RunWidgetName, Widget> = {
       const run = app.run, ch = run?.choice; if (!run || !ch) return;
       let list: CardInst[] = choiceCandidates(app.content, run, ch);
       if (!ch.cards) list = sortCards(app, list);
-      // show what an upgrade would give
+      // show what an upgrade / enchantment would give
       if (ch.op === 'upgrade') list = list.map(x => ({ ...x, up: true }));
+      if (ch.op === 'enchant') list = list.map(x => ({ ...x, ench: ch.ench }));
       const picked = app.ui.picked;
       cardList(app, n.el, list, `${ch.op}|${list.map(x => x.uid).join(',')}|${[...picked].join(',')}`, x => {
         if (picked.has(x.uid)) picked.delete(x.uid);
@@ -326,6 +329,35 @@ const W: Record<RunWidgetName, Widget> = {
     },
   },
   'deckpick.cancel': text(app => app.run?.choice?.op === 'take' ? app.t('deckpick.skip') : app.t('deckpick.cancel')),
+
+  /* ----- rest site: actions from rules.rest.actions and relics (dig, meditate…) ----- */
+  'rest.actions': {
+    update(n, app) {
+      const run = app.run; if (!run) return;
+      const list = restActions(app.content, run);
+      n.el.hidden = !list.length;
+      paint(n.el, `${list.map(a => a.id).join(',')}|${app.ui.restDone}`, () => {
+        n.el.innerHTML = '';
+        for (const a of list) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `rest-action event-option ${skinClass('button')}`;
+          b.disabled = app.ui.restDone;
+          b.innerHTML = `<b>${esc(a.label)}</b><small>${esc(a.desc || describeRun(app.content, a.effects, eventVars(app.content, run)))}</small>`;
+          b.addEventListener('click', () => {
+            if (app.ui.restDone || run.choice) return;
+            app.sound.se('click');
+            app.ui.restDone = true; // one action per rest site, as with resting or upgrading
+            app.ui.picked.clear();
+            const res = doRestAction(app.content, run, a.id);
+            showLog(app, res.log);
+            after(app, res.status);
+          });
+          n.el.appendChild(b);
+        }
+      });
+    },
+  },
 };
 
 const A: Record<RunActionName, Action> = {
