@@ -7,7 +7,7 @@ import { WIDGETS } from './widgets.ts';
 import { ACTIONS } from './actions.ts';
 import { Sound } from './audio.ts';
 import { backgroundFor } from './skins.ts';
-import { actDef } from '../engine/run.ts';
+import { actDef, actRegion, actName, runScore } from '../engine/run.ts';
 import type { ScreenId } from './registry-names.ts';
 import { SysUi } from './menu.ts';
 import { loadSettings, uiRules } from './settings.ts';
@@ -48,6 +48,17 @@ export interface UiState {
   potionTarget: number | null;
   /** the boss relic sheet is open */
   relicPick: boolean;
+  leaveWarned: boolean; // the reward screen already warned that a relic is left behind
+  /** seed chosen on the character select screen for the next run (null = random) */
+  seed: number | null;
+}
+
+/** one finished run, kept in localStorage for the title screen's record list */
+export interface RunRecord {
+  char: string; won: boolean; act: number; floor: number; kills: number; elites: number;
+  score: number; seed: number; deck: number; relics: number; date: string;
+  /** encounter that ended the run */
+  killedBy?: string;
 }
 
 export class App {
@@ -78,7 +89,17 @@ export class App {
     this.vfx = new Vfx(content.vfx, stage);
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
-    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicPick: false };
+    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicPick: false, leaveWarned: false, seed: null };
+    // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
+    addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape' || this.sys.open) return;
+      // the info panel sits in ui.open as well; closing it there also clears ui.info
+      const info = this.ui.info && this.screen?.nodes.find(x => x.spec.attrs.show === 'info');
+      if (info) { this.close(info.spec.id); return; }
+      if (this.ui.potion !== null) { this.ui.potion = null; this.refresh(); return; }
+      const top = [...this.ui.open].pop();
+      if (top) this.close(top);
+    });
   }
 
   /** UI text from text.<lang>.json → ui, with {name} placeholders */
@@ -94,12 +115,14 @@ export class App {
     if (!spec) { console.error(`画面 ${id} が layout にありません`); return; }
     this.ui.open.clear(); this.ui.info = null; this.ui.selected = null; this.ui.banner = '';
     this.ui.picked.clear(); this.ui.shopItem = null; this.ui.shopSay = ''; this.ui.tab = 'cards'; this.ui.potion = null; this.ui.potionTarget = null; this.ui.relicPick = false;
+    if (id === 'RESULT') this.recordRun();
     const built = buildScreen(spec);
     this.screen?.root.remove();
     this.screen = built;
     const encBg = id === 'BATTLE' && this.run?.encounter ? this.content.encounters.get(this.run.encounter)?.bg : undefined;
     const act = actDef(this.content, this.run?.act ?? 0);
-    const bg = backgroundFor(this.content, id, encBg ?? act.backgrounds?.[id]);
+    const region = this.run ? actRegion(this.content, this.run) : undefined;
+    const bg = backgroundFor(this.content, id, encBg ?? region?.backgrounds?.[id] ?? act.backgrounds?.[id]);
     if (bg) Object.assign(built.root.style, { backgroundImage: `url("${bg}")`, backgroundSize: 'cover', backgroundPosition: 'center' });
     this.stage.querySelector('.q-host')!.appendChild(built.root);
     for (const n of built.nodes) {
@@ -118,13 +141,14 @@ export class App {
     }));
     this.refresh();
     this.sys.discover();
-    this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : act.bgm?.[id] ?? id);
-    if (id === 'MAP' && this.ui.actBanner) { this.ui.actBanner = false; this.banner(this.t('act.start', { name: act.name }), 1800); }
+    this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : region?.bgm?.[id] ?? act.bgm?.[id] ?? id);
+    if (id === 'MAP' && this.ui.actBanner) { this.ui.actBanner = false; this.banner(this.t('act.start', { name: this.run ? actName(this.content, this.run) : act.name }), 1800); }
   }
   private battleMusic() {
     const enc = this.run?.encounter ? this.content.encounters.get(this.run.encounter) : undefined;
     const slot = enc?.pool === 'boss' ? 'boss' : enc?.pool === 'elite' ? 'elite' : 'battle';
-    return enc?.bgm ?? actDef(this.content, this.run?.act ?? 0).bgm?.[slot] ?? slot;
+    const region = this.run ? actRegion(this.content, this.run) : undefined;
+    return enc?.bgm ?? region?.bgm?.[slot] ?? actDef(this.content, this.run?.act ?? 0).bgm?.[slot] ?? slot;
   }
 
   private wireOn(n: Node) {
@@ -248,4 +272,30 @@ export class App {
     } catch { return null; }
   }
   clearSave() { this.memorySave = null; if (!this.embedded) try { localStorage.removeItem(storageKey(this.content, 'run-v1')); } catch { /* ignore */ } }
+
+  /* ----- run records (title → 記録) ----- */
+  history(): RunRecord[] {
+    if (this.embedded) return this.memoryHistory;
+    try { return JSON.parse(localStorage.getItem(storageKey(this.content, 'history-v1')) ?? '[]') as RunRecord[]; } catch { return []; }
+  }
+  private memoryHistory: RunRecord[] = [];
+  clearHistory() {
+    this.memoryHistory = [];
+    if (!this.embedded) try { localStorage.removeItem(storageKey(this.content, 'history-v1')); } catch { /* ignore */ }
+  }
+  /** keep the finished run (once) at the top of the record list */
+  private recordRun() {
+    const run = this.run;
+    if (!run || (run.phase !== 'won' && run.phase !== 'lost') || run.recorded) return;
+    run.recorded = true;
+    const rec: RunRecord = {
+      char: run.char, won: run.phase === 'won', act: (run.act ?? 0) + 1, floor: (run.floorBase ?? 0) + run.stats.floors,
+      kills: run.stats.kills, elites: run.stats.elites, score: runScore(this.content, run), seed: run.seed,
+      deck: run.deck.length, relics: run.relics.length, date: new Date().toISOString(),
+      killedBy: run.phase === 'lost' ? run.encounter : undefined,
+    };
+    const list = [rec, ...this.history()].slice(0, 50);
+    if (this.embedded) { this.memoryHistory = list; return; }
+    try { localStorage.setItem(storageKey(this.content, 'history-v1'), JSON.stringify(list)); } catch { /* full or blocked */ }
+  }
 }

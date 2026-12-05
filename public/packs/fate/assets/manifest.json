@@ -76,5 +76,7 @@
   "enemy.x3_polymorph": "enemy/x3_polymorph.webp",
   "enemy.x3_kernel": "enemy/x3_kernel.webp",
   "bg.battle_act3": "bg/battle_act3.webp",
-  "bg.boss_act3": "bg/boss_act3.webp"
+  "bg.boss_act3": "bg/boss_act3.webp",
+  "enemy.boss_x3_overlord": "enemy/x3_sentinel.webp",
+  "enemy.boss_x3_ransom_lord": "enemy/x3_ransom.webp"
 }

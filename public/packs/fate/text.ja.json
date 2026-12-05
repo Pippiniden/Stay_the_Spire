@@ -7,6 +7,11 @@
     "shop.tab.other": "礼装・サービス",
     "shop.relicsTitle": "礼装",
     "reward.bossRelic": "ボスの礼装を1つ選ぶ",
+    "reward.relicLeft": "礼装が残っています",
+    "reward.leaveRelic": "礼装を置いて進む",
+    "result.lost": "接続が途絶えた",
+    "title.multiIntro": "{n}人の主人公から1人を選んで電子の海に挑む。",
+    "hud.actStart": "第{act}層",
     "run.gainRelic.random": "ランダムな{rarity}礼装を得る",
     "run.loseRelic": "礼装を1つ失う",
     "charselect.stats": "HP {hp} · QP {gold} · エネルギー {energy} · 初期デッキ {deck}枚",
@@ -16,11 +21,15 @@
     "deckpick.confirmPrice": "{price}QPで取り除く",
     "log.gold": "{n}QP",
     "reward.nextAct": "次の層へ",
-    "result.statsAct": "第{act}層 {floor}階まで到達 · 撃破 {kills} · エリート {elites}"
+    "result.statsAct": "第{act}層 {floor}階まで到達 · 撃破 {kills} · エリート {elites}",
+    "history.where": "第{act}層 通算{floor}階",
+    "log.enchant": "{name}に{ench}が刻まれた"
   },
   "effects": {
     "gainGold": "{amount}QPを得る",
     "run.gainGold": "{amount}QPを得る",
-    "run.loseGold": "{amount}QPを失う"
+    "run.loseGold": "{amount}QPを失う",
+    "run.loseRelic": "礼装を1つ失う",
+    "run.loseRelic.starter": "最初の礼装を失う"
   }
 }

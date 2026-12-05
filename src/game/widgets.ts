@@ -3,7 +3,7 @@ import type { Node } from './layout.ts';
 import type { WidgetName, RunWidgetName } from './registry-names.ts';
 import type { CardInst, Combatant, MapNode } from '../engine/types.ts';
 import { canUpgrade } from '../engine/content.ts';
-import { currentNode, reachable, enterNode, takeGold, takeRelic, takeCard, upgradeCard, takePotion, actCount, actDef } from '../engine/run.ts';
+import { currentNode, reachable, enterNode, takeGold, takeRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
 import { statusText, glossary } from '../engine/describe.ts';
 import { img, assetUrl } from './assets.ts';
 import { renderCard, fillCard } from './cards.ts';
@@ -44,9 +44,11 @@ export function pressable(el: HTMLElement, h: { tap?: () => void; long?: () => v
   el.addEventListener('contextmenu', ev => ev.preventDefault());
 }
 
-function gauge(el: HTMLElement, cur: number, max: number, block = 0) {
-  paint(el, `${cur}/${max}/${block}`, () => {
+/** low: the player's own bar turns to a warning colour at 30% or less */
+function gauge(el: HTMLElement, cur: number, max: number, block = 0, low = false) {
+  paint(el, `${cur}/${max}/${block}/${low}`, () => {
     el.classList.add('gauge');
+    el.classList.toggle('low', low && cur > 0 && cur <= max * 0.3);
     el.innerHTML = `<div class="gauge-bar ${skinClass('gauge.track')}${block ? ' has-block' : ''}"><i class="${skinClass('gauge.fill')}" style="width:${Math.max(0, Math.min(100, cur / max * 100))}%"></i></div><span class="gauge-num">${cur}/${max}</span>${block ? `<b class="blk-badge">${block}</b>` : ''}`;
   });
 }
@@ -142,6 +144,16 @@ function stepTo(app: App, node: MapNode) {
   else if (run.phase === 'event') app.go('EVENT');
   else app.go('REWARD');
 }
+/** the boss shown at the top of the map: the first enemy of this act's boss encounter */
+function bossOf(app: App): { art: string; name: string } | undefined {
+  const run = app.run; const id = run?.map.bossEncounter; if (!id) return undefined;
+  const enc = app.content.encounters.get(id); if (!enc) return undefined;
+  const defs = enc.enemies.map(e => app.content.enemies.get(e)).filter(Boolean);
+  const main = defs.find(d => d!.size === 'boss') ?? defs[0]; if (!main) return undefined;
+  const art = typeof main.art === 'string' ? main.art : main.art.idle;
+  const names = [...new Set(defs.map(d => d!.name))];
+  return { art, name: names.join('・') };
+}
 function drawMap(n: Node, app: App) {
   const run = app.run; if (!run) return;
   const el = n.el, W = n.spec.w, F = run.map.floors.length;
@@ -176,8 +188,17 @@ function drawMap(n: Node, app: App) {
       b.className = `map-node n-${m.type} ${skinClass(m.type === 'boss' ? 'map.node.boss' : 'map.node')}${next.has(m) ? ' reach' : ''}${visited.has(key) ? ' visited' : ''}${cur === m ? ' current' : ''}`;
       Object.assign(b.style, { left: `${p.x}px`, top: `${p.y}px` });
       const label = app.content.text.nodes[m.type] ?? m.type;
-      b.appendChild(img(app.content, `node.${m.type}`, label));
-      b.setAttribute('aria-label', label);
+      const boss = m.type === 'boss' ? bossOf(app) : undefined;
+      if (boss) {
+        // the act's boss is known from the start (Slay the Spire): show its art and name instead of the plain boss icon
+        b.classList.add('boss-known');
+        b.appendChild(img(app.content, boss.art, boss.name));
+        const tag = document.createElement('span'); tag.className = 'boss-name'; tag.textContent = boss.name; b.appendChild(tag);
+        b.setAttribute('aria-label', `${label} ${boss.name}`);
+      } else {
+        b.appendChild(img(app.content, `node.${m.type}`, label));
+        b.setAttribute('aria-label', label);
+      }
       if (next.has(m)) b.addEventListener('click', () => { app.sound.se('click'); stepTo(app, m); }); else b.disabled = true;
       inner.appendChild(b);
     }
@@ -230,6 +251,8 @@ function drawEnemies(n: Node, app: App) {
 
 /* ----- hand ----- */
 const CW = 96, CH = 134;
+/** how much the selected card grows so its text reads on a phone (same number as style.css .card.in-hand.selected) */
+const SEL = 1.45;
 function drawHand(n: Node, app: App) {
   const cb = app.combat, v = app.view; if (!cb || !v) return;
   const el = n.el, W = n.spec.w, H = n.spec.h;
@@ -260,8 +283,9 @@ function drawHand(n: Node, app: App) {
     const deg = sel ? 0 : off * Math.min(3, 18 / Math.max(1, N));
     // rotating around a point below the card swings its top corner outward; keep that corner on screen
     const lean = CH * 1.2 * Math.sin(Math.abs(deg) * Math.PI / 180);
-    const minX = sel ? CW * 0.1 + 6 : 8 + (deg < 0 ? lean : 0);
-    const maxX = W - CW - (sel ? CW * 0.1 + 6 : 8 + (deg > 0 ? lean : 0));
+    const grow = CW * (SEL - 1) / 2 + 6;
+    const minX = sel ? grow : 8 + (deg < 0 ? lean : 0);
+    const maxX = W - CW - (sel ? grow : 8 + (deg > 0 ? lean : 0));
     const x = Math.max(minX, Math.min(maxX, W / 2 + off * step - CW / 2));
     const y = H - CH - 8 + Math.min(14, off * off * Math.min(2, 10 / Math.max(1, N)));
     cel.style.setProperty('--x', `${x}px`);
@@ -397,15 +421,16 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     },
   },
   'player.name': text(app => char(app)?.name ?? ''),
-  'player.hp': { update(n, app) { const h = hpOf(app); gauge(n.el, h.hp, h.max); } },
-  'player.hpBlock': { update(n, app) { const p = app.view?.player; if (p) gauge(n.el, p.hp, p.maxHp, p.block); } },
+  'player.hp': { update(n, app) { const h = hpOf(app); gauge(n.el, h.hp, h.max, 0, true); } },
+  'player.hpBlock': { update(n, app) { const p = app.view?.player; if (p) gauge(n.el, p.hp, p.maxHp, p.block, true); } },
   'player.statuses': { update(n, app) { statusIcons(app, n.el, app.view?.player.statuses ?? {}, () => app.showInfo({ kind: 'player' })); } },
   'player.orbs': { update(n, app) { orbIcons(app, n.el); } },
 
   'run.floor': text(app => {
     const run = app.run, at = run?.at;
     const floor = (f: number) => actCount(app.content) > 1 ? app.t('hud.floorAct', { act: (run?.act ?? 0) + 1, floor: f }) : app.t('hud.floor', { floor: f });
-    if (!at) return floor(0);
+    // before the first room (the start event / an Ancient): name the act instead of an odd "1-0階"
+    if (!at) return actCount(app.content) > 1 ? app.t('hud.actStart', { act: (run?.act ?? 0) + 1 }) : app.t('hud.start');
     return at.floor >= run!.map.floors.length ? app.content.text.nodes.boss ?? 'BOSS' : floor(at.floor + 1);
   }),
   'run.gold': { update(n, app) { paint(n.el, String(app.run?.gold), () => { n.el.innerHTML = `<span class="coin"></span>${app.run?.gold ?? 0}`; }); } },
@@ -467,7 +492,8 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
 
   'reward.title': {
     update(n, app) {
-      const t = app.run?.phase === 'treasure' ? app.t('treasure.title') : app.run?.pending?.nextAct ? app.t('act.cleared', { name: actDef(app.content, app.run.act ?? 0).name }) : app.t('reward.title');
+      const chest = app.run?.pending?.chest ? app.content.rules.chests?.find(ch => ch.id === app.run!.pending!.chest) : undefined;
+      const t = app.run?.phase === 'treasure' ? chest?.name ?? app.t('treasure.title') : app.run?.pending?.nextAct ? app.t('act.cleared', { name: actName(app.content, app.run) }) : app.t('reward.title');
       if (n.el.textContent !== t) n.el.textContent = t;
       n.el.classList.toggle('long', [...t].length > 7);
     },
@@ -499,8 +525,11 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     update(n, app) {
       const p = app.run?.pending;
       const list = p && !p.cardTaken ? p.cards : [];
-      paint(n.el, list.map(c => c.uid).join(','), () => {
+      // a chest has no cards: show the opened chest in that space (bigger for a bigger chest)
+      const chest = app.run?.phase === 'treasure' && !list.length ? (p?.chest ?? 'chest') : '';
+      paint(n.el, list.map(c => c.uid).join(',') + chest, () => {
         n.el.innerHTML = '';
+        if (chest) { n.el.innerHTML = `<div class="chest-art chest-${esc(chest)}"><img src="${assetUrl(app.content, 'node.treasure', '')}" alt=""></div>`; return; }
         for (const card of list) {
           const cel = renderCard(app.content, card);
           pressable(cel, { tap: () => { takeCard(app.run!, card.uid); app.sound.se('cardPlay'); app.save(); app.refresh(); }, long: () => app.showInfo({ kind: 'card', card }) });
@@ -509,7 +538,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       });
     },
   },
-  'reward.next': text(app => { const p = app.run?.pending; return p && p.cards.length && !p.cardTaken ? app.t('reward.skip') : p?.nextAct ? app.t('reward.nextAct') : app.t('reward.next'); }),
+  'reward.next': text(app => { const p = app.run?.pending; return app.ui.leaveWarned && p && !p.relicTaken ? app.t('reward.leaveRelic') : p && p.cards.length && !p.cardTaken ? app.t('reward.skip') : p?.nextAct ? app.t('reward.nextAct') : app.t('reward.next'); }),
 
   'rest.art': { update(n, app) { paint(n.el, 'fire', () => { n.el.innerHTML = ''; n.el.classList.add('campfire'); n.el.appendChild(img(app.content, 'scene.campfire', app.t('rest.title'))); }); } },
   'rest.title': text(app => app.t('rest.title')),
@@ -550,7 +579,33 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     if (actCount(app.content) > 1) return app.t('result.statsAct', { act: (run.act ?? 0) + 1, floor: s.floors, kills: s.kills, elites: s.elites, floors: (run.floorBase ?? 0) + s.floors });
     return app.t('result.stats', { floors: s.floors, kills: s.kills, elites: s.elites });
   }),
+  'result.score': text(app => { const run = app.run; if (!run) return ''; return app.t('result.score', { score: runScore(app.content, run), seed: seedText(run.seed) }); }),
+  'charselect.seed': text(app => app.ui.seed === null ? app.t('seed.random') : app.t('seed.fixed', { seed: seedText(app.ui.seed) })),
+  'history.list': {
+    update(n, app) {
+      const list = app.history();
+      paint(n.el, JSON.stringify(list.map(r => r.date)), () => {
+        n.el.innerHTML = '';
+        if (!list.length) { n.el.innerHTML = `<p class="empty">${esc(app.t('history.empty'))}</p>`; return; }
+        const best = Math.max(...list.map(r => r.score));
+        const wins = list.filter(r => r.won).length;
+        const head = document.createElement('p'); head.className = 'history-sum';
+        head.textContent = app.t('history.summary', { n: list.length, wins, best });
+        n.el.appendChild(head);
+        for (const r of list) {
+          const ch = app.content.characters.get(r.char);
+          const row = document.createElement('div'); row.className = `history-row ${r.won ? 'won' : 'lost'}`;
+          const killer = r.killedBy ? [...new Set(app.content.encounters.get(r.killedBy)?.enemies.map(e => app.content.enemies.get(e)?.name ?? e) ?? [])].join('・') : '';
+          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
+          n.el.appendChild(row);
+        }
+      });
+    },
+  },
 };
+
+/** a seed as people type it: 8 hex digits */
+export const seedText = (s: number) => (s >>> 0).toString(16).toUpperCase().padStart(8, '0');
 
 /** every widget the layout can bind to (built-in + plugins) */
 export const WIDGETS: Record<string, Widget> = { ...BUILTIN }; // run-screens.ts adds the shop / event widgets

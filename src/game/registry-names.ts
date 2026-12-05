@@ -26,6 +26,7 @@ export const RUN_WIDGET_INFO = {
   'event.name': 'イベントの名前',
   'event.text': 'イベントの文章',
   'event.options': 'イベントの選択肢（ボタンの列）',
+  'rest.actions': '焚き火の追加の行動（レリックや rules.rest.actions。掘る・瞑想など）',
   'deckpick.title': 'デッキから選ぶ時の案内文',
   'deckpick.cards': '選べるカード',
   'deckpick.confirm': '決定ボタン',
@@ -89,6 +90,9 @@ export const WIDGET_INFO = {
   'result.portrait': '結果画面の顔',
   'result.title': '勝敗',
   'result.stats': '記録',
+  'result.score': 'スコアとシード',
+  'charselect.seed': 'シード指定ボタンの文字',
+  'history.list': 'これまでの冒険の記録（タイトルの「記録」）',
   ...RUN_WIDGET_INFO,
 } as const;
 export type WidgetName = keyof typeof WIDGET_INFO;
@@ -120,6 +124,8 @@ export const ACTION_INFO = {
   discardPotion: 'メニューで選んだポーションを捨てる',
   closePotion: 'ポーションのメニューを閉じる',
   closeRelicChoice: 'ボスのレリックのシートを閉じる（あとで選ぶ）',
+  setSeed: '次の冒険のシードを入力する（空ならランダム）',
+  clearHistory: '冒険の記録を消す',
 } as const;
 export const RUN_ACTIONS = ['shopTab', 'shopBuy', 'shopCancel', 'shopRemoval', 'confirmDeckChoice', 'cancelDeckChoice', 'usePotion', 'discardPotion', 'closePotion', 'closeRelicChoice'] as const;
 export type RunActionName = typeof RUN_ACTIONS[number];

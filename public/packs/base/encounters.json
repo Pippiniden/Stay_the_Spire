@@ -17,5 +17,9 @@
   {"id":"n2_golem_archer","pool":"normal","enemies":["rust_golem","bone_archer"],"acts":[2],"minFloor":6},
   {"id":"e2_wraith","pool":"elite","enemies":["lantern_wraith"],"acts":[2]},
   {"id":"e2_slugs","pool":"elite","enemies":["mire_slug","mire_slug"],"acts":[2]},
-  {"id":"b2_warden","pool":"boss","enemies":["abyss_warden"],"acts":[2]}
+  {"id":"b2_warden","pool":"boss","enemies":["abyss_warden"],"acts":[2]},
+  {"id":"b_fork_bomb","pool":"boss","enemies":["twin_daemon","twin_daemon"],"acts":[1]},
+  {"id":"b_aegis","pool":"boss","enemies":["aegis"],"acts":[1]},
+  {"id":"b2_hex_queen","pool":"boss","enemies":["shade","hex_queen","shade"],"acts":[2]},
+  {"id":"b2_wraith_king","pool":"boss","enemies":["wraith_king"],"acts":[2]}
 ]

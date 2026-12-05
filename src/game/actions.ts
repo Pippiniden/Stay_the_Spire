@@ -1,6 +1,6 @@
 import type { App } from './app.ts';
 import type { ActionName, RunActionName } from './registry-names.ts';
-import { newRun, leaveNode, restHeal } from '../engine/run.ts';
+import { newRun, leaveNode, restHeal, takeGold, takePotion } from '../engine/run.ts';
 import { beginBattle, endTurn, confirmChoice } from './battle.ts';
 
 /* ===== Actions the layout can call with on="tap: name(args) → TARGET".
@@ -22,10 +22,10 @@ export function resumeRun(app: App): void {
   }
 }
 
-export function startRunWith(app: App, charId: string) {
-  app.run = newRun(app.content, charId);
+export function startRunWith(app: App, charId: string, seed?: number) {
+  app.run = newRun(app.content, charId, seed);
   app.save();
-  app.go('MAP');
+  resumeRun(app); // the map, or the start event (Neow) when the rules have one
 }
 
 const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Action> = {
@@ -35,7 +35,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
     startRunWith(app, chars[0].id);
     return false;
   },
-  startRun(app) { startRunWith(app, app.ui.charId || app.playableCharacters()[0].id); return false; },
+  startRun(app) { startRunWith(app, app.ui.charId || app.playableCharacters()[0].id, app.ui.seed ?? undefined); return false; },
   continueRun(app) {
     const r = app.loadSave(); if (!r) return false;
     app.run = r;
@@ -47,7 +47,24 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
   showPile(app, args) { app.ui.pile = (args[0] as 'draw' | 'discard' | 'exhaust') || 'draw'; },
   endTurn(app) { endTurn(app); },
   confirmChoice(app) { confirmChoice(app); },
-  leaveNode(app) { if (app.run) { const nextAct = !!app.run.pending?.nextAct; leaveNode(app.run, app.content); app.save(); if (nextAct) app.ui.actBanner = true; } },
+  leaveNode(app) {
+    if (!app.run) return;
+    const p = app.run.pending;
+    if (p) {
+      // the button reads "skip the card": leftovers that cost nothing are picked up on the way out
+      if (p.gold && !p.goldTaken) { takeGold(app.run); app.sound.se('coin'); }
+      if (p.potion && !p.potionTaken) takePotion(app.run); // stays behind only when the belt is full
+      // a relic can ask for choices when taken, so it is never taken silently: warn once, a second press leaves it
+      const relicLeft = !p.relicTaken && (!!p.relic || !!p.relicChoices?.length);
+      if (relicLeft && !app.ui.leaveWarned) { app.ui.leaveWarned = true; app.save(); app.banner(app.t('reward.relicLeft'), 1600); app.refresh(); return false; }
+    }
+    app.ui.leaveWarned = false;
+    const nextAct = !!p?.nextAct;
+    leaveNode(app.run, app.content); app.save();
+    if (nextAct) app.ui.actBanner = true;
+    // a new act can open with its start event (Ancients) before the map
+    if (app.run.phase === 'event') { app.go('EVENT'); return false; }
+  },
   restHeal(app) {
     if (!app.run || app.ui.restDone) return;
     const n = restHeal(app.content, app.run);
@@ -58,6 +75,19 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
     app.refresh();
   },
   toggleSound(app) { app.sound.toggle(); app.refresh(); },
+  setSeed(app) {
+    // 8 hex digits as shown on the result screen; empty = random again
+    const cur = app.ui.seed === null ? '' : (app.ui.seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    const s = window.prompt(app.t('seed.prompt'), cur);
+    if (s === null) return false;
+    const t = s.trim();
+    if (!t) app.ui.seed = null;
+    else if (/^[0-9a-f]{1,8}$/i.test(t)) app.ui.seed = parseInt(t, 16) >>> 0;
+    else app.banner(app.t('seed.invalid'), 1400);
+    app.refresh();
+    return false;
+  },
+  clearHistory(app) { app.clearHistory(); app.refresh(); return false; },
   openMenu(app) { app.sys.openMenu(); return false; },
   openCodex(app, args) { app.sys.openCodex(args[0] as never); return false; },
 };

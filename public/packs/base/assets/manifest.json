@@ -186,5 +186,9 @@
   "event.infected": "event/infected.webp",
   "event.ghost_servant": "event/ghost_servant.webp",
   "event.moon_terminal": "event/moon_terminal.webp",
-  "event.cache": "event/cache.webp"
+  "event.cache": "event/cache.webp",
+  "enemy.boss_twin_daemon": "enemy/cultist.webp",
+  "enemy.boss_aegis": "enemy/golem.webp",
+  "enemy.boss_hex_queen": "enemy/witch.webp",
+  "enemy.boss_wraith_king": "enemy/lantern_wraith.webp"
 }

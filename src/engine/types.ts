@@ -155,6 +155,39 @@ export interface RelicDef {
   onPickup?: Effect[];
   /** shop price changes while you own it */
   shop?: { discount?: number; removalPrice?: number };
+  /** extra actions offered at rest sites while you own it (Shovel / Peace Pipe-like) */
+  restActions?: RestAction[];
+}
+
+/** one choice at a rest site besides resting and upgrading */
+export interface RestAction {
+  id: string;
+  label: string;
+  /** shown under the label; empty = generated from the effects */
+  desc?: string;
+  /** run effects (the same as events) */
+  effects: Effect[];
+  /** offered only when this is true, e.g. "deck > 5" */
+  when?: string;
+}
+
+/** a lasting change put on one card in the deck (Slay the Spire 2-like enchantments) */
+export interface EnchantDef {
+  name: string;
+  /** effects added after the card's own effects */
+  effects?: Effect[];
+  /** effects added before the card's own effects */
+  before?: Effect[];
+  /** energy cost change (cards that cost X or cannot be played are unaffected) */
+  cost?: number;
+  /** keywords added (retain, innate, exhaust…) */
+  keywords?: string[];
+  /** keywords removed */
+  removeKeywords?: string[];
+  /** only cards of these types can get it (empty = any) */
+  types?: CardType[];
+  /** short note shown on the card and in the editor */
+  desc?: string;
 }
 
 export type Intent = 'attack' | 'defend' | 'buff' | 'debuff' | 'attack_defend' | 'attack_debuff' | 'attack_buff' | 'defend_buff' | 'unknown' | 'sleep' | 'escape';
@@ -191,6 +224,8 @@ export interface EncounterDef {
   maxFloor?: number;
   /** acts (1, 2, 3…) this encounter appears in; empty = every act */
   acts?: number[];
+  /** act regions this encounter appears in (see ActDef.regions); empty = every region */
+  regions?: string[];
   bg?: string;
   bgm?: string;
 }
@@ -234,6 +269,20 @@ export interface ActDef {
   /** screen ID → background asset key, for this act */
   backgrounds?: Record<string, string>;
   /** screen ID or battle / elite / boss → music asset key, for this act */
+  bgm?: Record<string, string>;
+  /** event shown when this act starts, before its map (Neow / Slay the Spire 2 Ancients). Act 1 falls back to rules.startEvent */
+  startEvent?: string;
+  /** chance (0–1) that a card reward card is already upgraded in this act; missing = rules.rewards.upgradedChance */
+  upgradedChance?: number;
+  /** regions this act can be (one is chosen at random when the act starts). Encounters and events pick regions with "regions": [...] */
+  regions?: ActRegion[];
+}
+export interface ActRegion {
+  id: string;
+  /** replaces the act's name */
+  name?: string;
+  weight?: number;
+  backgrounds?: Record<string, string>;
   bgm?: Record<string, string>;
 }
 
@@ -285,16 +334,27 @@ export interface Rules {
   };
   /** "?" nodes: weights of what they turn into */
   unknown?: Partial<Record<UnknownOutcome, number>>;
+  /** "?" nodes: each outcome other than an event that did not happen gets more likely by its own base weight,
+   *  and goes back to its base when it happens (Slay the Spire). false / missing = fixed weights */
+  unknownRamp?: boolean;
+  /** event shown before the first map (Neow); see ActDef.startEvent */
+  startEvent?: string;
+  /** treasure rooms: chest sizes. Missing = one relic with rewards.relicRarity */
+  chests?: ChestDef[];
+  /** id → enchantment that events / relics can put on cards */
+  enchantments?: Record<string, EnchantDef>;
   shop?: ShopRules;
   rewards: {
     cardChoices: number;
     rarity: Record<'normal' | 'elite' | 'boss', Partial<Record<Rarity, number>>>;
     gold: Record<'normal' | 'elite' | 'boss', [number, number]>;
     upgradedChance: number;
+    /** rare-card pity: the rare weight starts at start (e.g. -5) and goes up by step for each common card offered; resets after a rare */
+    rareOffset?: { start: number; step: number; max?: number };
     /** relic rarity weights (treasure, elite, events); missing = every relic equally likely */
     relicRarity?: Partial<Record<RelicDef['rarity'], number>>;
   };
-  rest: { healPercent: number };
+  rest: { healPercent: number; /** extra actions every rest site offers */ actions?: RestAction[] };
   potions?: PotionRules;
   /** the run's acts in order; missing = one act. Encounters and events choose acts with "acts": [1, 2] */
   acts?: ActDef[];
@@ -305,6 +365,18 @@ export interface Rules {
 }
 
 export type CodexTab = 'cards' | 'relics' | 'potions' | 'enemies';
+export interface ChestDef {
+  id: string;
+  /** shown as the title of the treasure screen */
+  name: string;
+  weight: number;
+  /** relic rarity weights */
+  relic: Partial<Record<RelicDef['rarity'], number>>;
+  /** chance (%) of gold too, and how much */
+  goldChance?: number;
+  gold?: [number, number];
+}
+
 export interface UiRules {
   /** the codex (図鑑): every card / relic / potion / enemy, opened from the title or the menu */
   codex?: {
@@ -377,6 +449,10 @@ export interface EventDef {
   maxFloor?: number;
   /** acts (1, 2, 3…) this event appears in; empty = every act */
   acts?: number[];
+  /** act regions this event appears in (see ActDef.regions); empty = every region */
+  regions?: string[];
+  /** only shown as an act's start event (never in "?" rooms) */
+  startOnly?: boolean;
   weight?: number;
   /** only for these characters (empty = everyone) */
   chars?: string[];
@@ -384,7 +460,8 @@ export interface EventDef {
   when?: string;
   /** can appear again in the same run */
   repeatable?: boolean;
-  /** values fixed when the event starts, usable in expressions and text as {name}: { "cost": "floor(maxHp * 0.1)" } */
+  /** values fixed when the event starts, usable in expressions and text as {name}: { "cost": "floor(maxHp * 0.1)" }.
+   *  "rand" is a new random number in [0, 1) for each value: { "pick": "floor(rand * 3)" } */
   vars?: Record<string, string | number>;
   /** must contain "start" */
   pages: Record<string, EventPage>;
@@ -463,6 +540,8 @@ export interface CardInst {
   costMod?: number;
   /** card-local counters (Rampage-like growth) */
   vars?: Record<string, number>;
+  /** enchantment id (rules.enchantments) */
+  ench?: string;
   /** created during combat; not added to the deck */
   temp?: boolean;
 }
@@ -517,7 +596,7 @@ export interface EventState {
   /** where the current option leads (set by "next" or a goto effect; null = the event ends) */
   next?: string | null;
 }
-export type DeckChoiceOp = 'remove' | 'upgrade' | 'transform' | 'duplicate' | 'take';
+export type DeckChoiceOp = 'remove' | 'upgrade' | 'transform' | 'duplicate' | 'take' | 'enchant';
 export interface DeckChoice {
   op: DeckChoiceOp;
   count: number;
@@ -528,13 +607,20 @@ export interface DeckChoice {
   canCancel?: boolean;
   /** gold to pay when confirmed (shop removal) */
   price?: number;
-  from: 'shop' | 'event' | 'relic' | 'potion';
+  from: 'shop' | 'event' | 'relic' | 'potion' | 'rest';
   /** effects still to run after the pick */
   then?: Effect[];
+  /** op "enchant": which enchantment */
+  ench?: string;
 }
 
 export interface MapNode { floor: number; col: number; type: NodeType; next: number[]; x: number }
-export interface MapData { floors: (MapNode | null)[][]; boss: MapNode }
+export interface MapData {
+  floors: (MapNode | null)[][];
+  boss: MapNode;
+  /** this act's boss encounter, chosen with the map so it can be shown on it */
+  bossEncounter?: string;
+}
 
 export interface RunState {
   v: 1;
@@ -551,6 +637,14 @@ export interface RunState {
   rng: { map: number; battle: number; reward: number; ai: number; event?: number };
   nextUid: number;
   phase: 'map' | 'battle' | 'reward' | 'rest' | 'treasure' | 'shop' | 'event' | 'won' | 'lost';
+  /** rare-card pity offset (rules.rewards.rareOffset) */
+  rareOffset?: number;
+  /** "?" nodes: current extra weight of each non-event outcome (rules.unknownRamp) */
+  unknownBonus?: Partial<Record<UnknownOutcome, number>>;
+  /** this act's region id (ActDef.regions) */
+  region?: string;
+  /** the finished run is already in the record list */
+  recorded?: boolean;
   pending?: {
     gold: number; cards: CardInst[]; relic?: string; cardTaken?: boolean; goldTaken?: boolean; relicTaken?: boolean;
     potion?: string; potionTaken?: boolean;
@@ -558,6 +652,8 @@ export interface RunState {
     relicChoices?: string[];
     /** leaving this reward starts the next act */
     nextAct?: boolean;
+    /** treasure room: which chest (rules.chests) */
+    chest?: string;
   };
   /** potion belt (null = empty slot) */
   potions?: (string | null)[];

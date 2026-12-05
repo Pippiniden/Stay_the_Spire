@@ -197,7 +197,7 @@ export function glossary(c: Content, card: CardDef): { name: string; desc: strin
   for (const k of card.keywords || []) { const kw = c.text.keywords[k]; if (kw) add(kw.name, kw.desc); }
   const walk = (list: Effect[]) => {
     for (const e of list) {
-      if ((e.op === 'applyStatus' || e.op === 'removeStatus' || e.op === 'multiplyStatus') && e.status !== '$self') { const s = c.statuses.get(String(e.status)); if (s) add(s.name, s.desc.replace(/\{stacks\}/g, 'N')); }
+      if ((e.op === 'applyStatus' || e.op === 'removeStatus' || e.op === 'multiplyStatus') && e.status !== '$self') { const s = c.statuses.get(String(e.status)); if (s) add(s.name, s.desc.replace(/\{stacks\}/g, typeof e.stacks === 'number' ? String(Math.abs(e.stacks)) : '〈重ねた数〉')); }
       if (e.op === 'channel' && e.orb) { const o = c.orbs.get(String(e.orb)); if (o) add(o.name, orbDesc(c, o.id).replace(/\n/g, '。')); }
       if (e.op === 'channel' && c.text.keywords.channel) add(c.text.keywords.channel.name, c.text.keywords.channel.desc);
       if ((e.op === 'evoke' || e.op === 'channel') && c.text.keywords.evoke) add(c.text.keywords.evoke.name, c.text.keywords.evoke.desc);

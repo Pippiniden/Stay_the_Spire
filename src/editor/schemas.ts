@@ -162,6 +162,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'cond', key: 'when', label: '出る条件', help: '例: gold >= 100（空ならいつでも）' },
       { k: 'refList', key: 'chars', label: '出る主人公', to: 'characters', help: '空なら全員' },
       { k: 'bool', key: 'repeatable', label: '1回の冒険で何度も出る' },
+      { k: 'bool', key: 'startOnly', label: '冒険・幕の始まり専用（？マスには出ない）', help: 'ルールの「冒険の始まりのイベント」や幕の「始まりのイベント」に使う。変数に rand を書くと毎回違う選択肢を出せる（例: floor(rand * 3)）' },
       { k: 'custom', render: obj => varsEditor(obj) },
       { k: 'custom', render: obj => pagesEditor(obj) },
     ],
