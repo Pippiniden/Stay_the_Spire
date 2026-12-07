@@ -1,9 +1,10 @@
 import type { Content } from './content.ts';
 import { cardView } from './content.ts';
-import type { CardDef, CardInst, Combatant, CombatEvent, Effect, StatName, TargetSel, Trigger, EventName, Intent, OrbInst } from './types.ts';
+import type { CardDef, CardInst, Combatant, CombatEvent, Effect, StatName, TargetSel, Trigger, EventName, Intent, OrbInst, EnemyPool } from './types.ts';
 import { Rng } from './rng.ts';
 import { evalNum, evalCond } from './expr.ts';
 import { EFFECTS, type EffectCtx, type ChoiceReq } from './effects.ts';
+import { ascMods, clampAsc } from './ascension.ts';
 
 export interface CombatSetup {
   charId: string;
@@ -15,6 +16,10 @@ export interface CombatSetup {
   seeds: { battle: number; ai: number };
   /** potion belt (null = empty slot) */
   potions?: (string | null)[];
+  /** ascension level (enemy HP / damage, `asc` in expressions) */
+  asc?: number;
+  /** the encounter's pool: which ascension modifiers apply */
+  pool?: EnemyPool;
 }
 
 /** what the screen needs after each step; plain data so it can be cloned and replayed */
@@ -47,10 +52,48 @@ const MAX_ORB_SLOTS = 10;
 
 const MAX_DEPTH = 24;
 
+/** deep copy of plain data (objects, arrays, Map, Set) keeping shared references shared; faster than structuredClone for many small objects */
+function deepCopy<T>(x: T, memo: Map<object, unknown>): T {
+  if (x === null || typeof x !== 'object') {
+    if (typeof x === 'function') throw new Error('関数は複製できません（プラグインが戦闘に関数を持たせている）');
+    return x;
+  }
+  const seen = memo.get(x);
+  if (seen !== undefined) return seen as T;
+  if (Array.isArray(x)) {
+    const a: unknown[] = new Array(x.length);
+    memo.set(x, a);
+    for (let i = 0; i < x.length; i++) a[i] = deepCopy(x[i], memo);
+    return a as T;
+  }
+  if (x instanceof Map) {
+    const m = new Map();
+    memo.set(x, m);
+    for (const [k, v] of x) m.set(deepCopy(k, memo), deepCopy(v, memo));
+    return m as T;
+  }
+  if (x instanceof Set) {
+    const s = new Set();
+    memo.set(x, s);
+    for (const v of x) s.add(deepCopy(v, memo));
+    return s as T;
+  }
+  const proto = Object.getPrototypeOf(x);
+  if (proto !== Object.prototype && proto !== null) throw new Error('プレーンなデータ以外は複製できません');
+  const o: Record<string, unknown> = {};
+  memo.set(x, o);
+  for (const k in x) o[k] = deepCopy((x as Record<string, unknown>)[k], memo);
+  return o as T;
+}
+
 export class Combat {
   content: Content;
   rng: Rng;
   ai: Rng;
+  /** ascension level */
+  asc: number;
+  /** enemy attack damage multiplier from ascension */
+  private enemyDamageMul: number;
   player: Combatant;
   enemies: Combatant[] = [];
   relics: string[];
@@ -80,11 +123,24 @@ export class Combat {
   private frames: Frame[] = [];
   private uidSeq = 100000;
   private counters = new Map<string, number>();
+  /** simulator / search: skip the per-step snapshots, so the public API returns no frames (about 20% faster) */
+  headless = false;
+  /** headless only: when an array, every event is appended here instead of being dropped */
+  eventLog: CombatEvent[] | null = null;
+  /** events some status / relic / orb reacts to (built at the start of the fight); fire() skips the rest at once */
+  private listened: Set<string>;
 
   constructor(content: Content, s: CombatSetup) {
     this.content = content;
+    this.listened = new Set<string>();
+    for (const d of content.statuses.values()) d.triggers?.forEach(t => this.listened.add(t.on));
+    for (const d of content.relics.values()) d.triggers?.forEach(t => this.listened.add(t.on));
+    for (const d of content.orbs.values()) { this.listened.add(d.passiveOn ?? 'turnEnd'); d.triggers?.forEach(t => this.listened.add(t.on)); }
     this.rng = new Rng(s.seeds.battle);
     this.ai = new Rng(s.seeds.ai);
+    this.asc = clampAsc(content, s.asc ?? 0);
+    const am = ascMods(content, this.asc), pool = s.pool ?? 'normal';
+    this.enemyDamageMul = am.enemyDamage[pool];
     const ch = content.characters.get(s.charId)!;
     this.player = { uid: 1, side: 'player', def: s.charId, name: ch.name, hp: s.hp, maxHp: s.maxHp, block: 0, statuses: {}, alive: true, hpLostThisTurn: 0 };
     this.maxEnergy = ch.energy;
@@ -94,7 +150,7 @@ export class Combat {
     this.potions = [...(s.potions ?? [])];
     s.enemies.forEach((id, i) => {
       const d = content.enemies.get(id)!;
-      const hp = this.ai.int(d.hp[0], d.hp[1]);
+      const hp = Math.max(1, Math.round(this.ai.int(d.hp[0], d.hp[1]) * am.enemyHp[pool]));
       this.enemies.push({ uid: 10 + i, side: 'enemy', def: id, name: d.name, hp, maxHp: hp, block: 0, statuses: { ...(d.statuses || {}) }, alive: true, history: [], hpLostThisTurn: 0 });
     });
     const deck = s.deck.map(c => ({ ...c, vars: c.vars ? { ...c.vars } : undefined }));
@@ -268,13 +324,15 @@ export class Combat {
   exprVars(ctx: Pick<EffectCtx, 'source' | 'target' | 'vars' | 'card' | 'cardDef' | 'orb'>): Record<string, number> {
     const v: Record<string, number> = {
       ...ctx.vars,
-      turn: this.turn, energy: this.energy,
+      turn: this.turn, energy: this.energy, asc: this.asc,
       'hand.count': this.hand.length, hand: this.hand.length,
       'draw.count': this.drawPile.length, 'discard.count': this.discard.length, 'exhaust.count': this.exhaustPile.length,
       enemies: this.enemies.filter(e => e.alive).length,
       ...this.tally,
     };
-    for (const t of ['attack', 'skill', 'power', 'status', 'curse']) v[`hand.${t}`] = this.hand.filter(c => this.view(c).type === t).length;
+    const types: Record<string, number> = { attack: 0, skill: 0, power: 0, status: 0, curse: 0 };
+    for (const c of this.hand) { const t = this.view(c).type; if (t in types) types[t]++; }
+    for (const t in types) v[`hand.${t}`] = types[t];
     const put = (prefix: string, c?: Combatant) => {
       if (!c) return;
       v[`${prefix}.hp`] = c.hp; v[`${prefix}.maxHp`] = c.maxHp; v[`${prefix}.block`] = c.block;
@@ -292,7 +350,8 @@ export class Combat {
     // orbs: orbs.count / orbs.slots / orbs.empty / orbs.unique / orbs.<orb id>; inside an orb's effects orb.<var> and orb.index
     v['orbs.count'] = this.orbs.length; v['orbs.slots'] = this.orbSlots; v['orbs.empty'] = Math.max(0, this.orbSlots - this.orbs.length);
     v['orbs.unique'] = new Set(this.orbs.map(o => o.id)).size;
-    for (const id of this.content.orbs.keys()) v[`orbs.${id}`] = this.orbs.filter(o => o.id === id).length;
+    for (const id of this.content.orbs.keys()) v[`orbs.${id}`] = 0;
+    for (const o of this.orbs) if (this.content.orbs.has(o.id)) v[`orbs.${o.id}`]++;
     if (ctx.orb) {
       for (const [k, n] of Object.entries(this.orbVars(ctx.orb))) v[`orb.${k}`] = n;
       v['orb.index'] = this.orbs.indexOf(ctx.orb);
@@ -612,31 +671,39 @@ export class Combat {
   /** apply every modifier for `stat` on c (statuses, and relics for the player): adds, then muls, then caps */
   private applyMods(c: Combatant, stat: StatName, base: number, other?: Combatant): number {
     let add = 0, mul = 1, cap = Infinity;
-    const common = this.exprVars({ source: c, target: other, vars: {} });
-    const apply = (m: { stat: StatName; op: string; value: unknown; when?: string }, vars: Record<string, number>) => {
+    // the expression variables are built only when a modifier for this stat exists (most calls have none)
+    let common: Record<string, number> | undefined;
+    const vars = () => common ??= this.exprVars({ source: c, target: other, vars: {} });
+    const apply = (m: { stat: StatName; op: string; value: unknown; when?: string }, stacks?: number) => {
       if (m.stat !== stat) return;
-      if (m.when && !evalCond(m.when, vars)) return;
-      const v = evalNum(m.value as never, vars);
+      const vs = stacks === undefined ? vars() : { ...vars(), stacks };
+      if (m.when && !evalCond(m.when, vs)) return;
+      const v = evalNum(m.value as never, vs);
       if (m.op === 'add') add += v; else if (m.op === 'mul') mul *= v; else if (m.op === 'cap') cap = Math.min(cap, v);
     };
-    for (const [id, stacks] of Object.entries(c.statuses)) this.content.statuses.get(id)?.modifiers?.forEach(m => apply(m, { ...common, stacks }));
-    if (c.side === 'player') for (const r of this.relics) this.content.relics.get(r)?.modifiers?.forEach(m => apply(m, common));
+    for (const [id, stacks] of Object.entries(c.statuses)) this.content.statuses.get(id)?.modifiers?.forEach(m => apply(m, stacks));
+    if (c.side === 'player') for (const r of this.relics) this.content.relics.get(r)?.modifiers?.forEach(m => apply(m));
     return Math.min(cap, Math.floor((base + add) * mul));
   }
   private calcAttack(src: Combatant, t: Combatant | undefined, base: number, strengthMul = 1): number {
+    // ascension: enemy attacks hit harder (before strength)
+    if (src.side === 'enemy' && this.enemyDamageMul !== 1) base = Math.round(base * this.enemyDamageMul);
     // strength-like additive modifiers can be scaled per card (Heavy Blade)
     let add = 0, mul = 1, cap = Infinity;
-    const vars = this.exprVars({ source: src, target: t, vars: {} });
+    let common: Record<string, number> | undefined;
+    const vars = () => common ??= this.exprVars({ source: src, target: t, vars: {} });
     for (const [id, stacks] of Object.entries(src.statuses)) {
       for (const m of this.content.statuses.get(id)?.modifiers ?? []) {
-        if (m.stat !== 'attackDealt' || (m.when && !evalCond(m.when, { ...vars, stacks }))) continue;
-        const v = evalNum(m.value, { ...vars, stacks });
+        if (m.stat !== 'attackDealt') continue;
+        const vs = { ...vars(), stacks };
+        if (m.when && !evalCond(m.when, vs)) continue;
+        const v = evalNum(m.value, vs);
         if (m.op === 'add') add += v * (id === 'strength' ? strengthMul : 1); else if (m.op === 'mul') mul *= v; else cap = Math.min(cap, v);
       }
     }
     if (src.side === 'player') for (const r of this.relics) for (const m of this.content.relics.get(r)?.modifiers ?? []) {
-      if (m.stat !== 'attackDealt' || (m.when && !evalCond(m.when, vars))) continue;
-      const v = evalNum(m.value, vars);
+      if (m.stat !== 'attackDealt' || (m.when && !evalCond(m.when, vars()))) continue;
+      const v = evalNum(m.value, vars());
       if (m.op === 'add') add += v; else if (m.op === 'mul') mul *= v; else cap = Math.min(cap, v);
     }
     let v = Math.min(cap, (base + add) * mul);
@@ -660,7 +727,7 @@ export class Combat {
   /** run triggers of every status / relic that listens to `ev` happening to `subject` */
   private fire(ev: EventName, subject: Combatant, x: FireExtra = {}) {
     if (this.over && ev !== 'battleEnd' && ev !== 'death') return;
-    if (this.depth > MAX_DEPTH) return;
+    if (this.depth > MAX_DEPTH || !this.listened.has(ev)) return;
     const relation = (owner: Combatant) => owner === subject ? 'self' : owner.side === subject.side ? 'ally' : 'opponent';
     const owners = [subject, ...[this.player, ...this.enemies].filter(c => c !== subject && c.alive)];
     for (const owner of owners) {
@@ -751,7 +818,29 @@ export class Combat {
     }
   }
 
+  /** an independent copy for lookahead (simulator). Only while no choice is pending: a half-run generator cannot be copied.
+      The copy is headless with no event log; content is shared, everything else is deep-copied (plugin fields included). */
+  clone(): Combat {
+    if (this.pending) throw new Error('選択待ちの戦闘は複製できません');
+    const skip = new Set(['content', 'listened', 'rng', 'ai', 'pending', 'frames', 'events', 'eventLog']);
+    const copy = Object.create(Combat.prototype) as Combat;
+    // one memo for all fields, so objects shared between fields stay shared in the copy
+    const memo = new Map<object, unknown>();
+    for (const k of Object.keys(this)) if (!skip.has(k)) (copy as unknown as Record<string, unknown>)[k] = deepCopy((this as unknown as Record<string, unknown>)[k], memo);
+    copy.content = this.content;
+    copy.listened = this.listened;
+    copy.rng = new Rng(this.rng.state);
+    copy.ai = new Rng(this.ai.state);
+    Object.assign(copy, { pending: null, frames: [], events: [], eventLog: null, headless: true });
+    return copy;
+  }
+
   private checkpoint() {
+    if (this.headless) {
+      if (this.eventLog) for (const ev of this.events) this.eventLog.push(ev);
+      this.events = [];
+      return;
+    }
     if (!this.events.length && this.frames.length) return;
     this.frames.push({ events: this.events, view: this.snapshot() });
     this.events = [];

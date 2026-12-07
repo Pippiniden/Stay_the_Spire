@@ -4,13 +4,14 @@ import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction } from '../src/engine/run.ts';
-import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic } from '../src/engine/run-effects.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore } from '../src/engine/run.ts';
+import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
 import { lintCss, cssStarter } from '../src/engine/css-guide.ts';
 import { registerRunEffect, runRunEffects, makeShop, buyCard, startRemoval, resolveChoice, removalPrice, shopPrice, startEvent, eventOptions, chooseEventOption, applyPick, makeCtx } from '../src/engine/run-effects.ts';
 import { Rng } from '../src/engine/rng.ts';
 import { evalNum } from '../src/engine/expr.ts';
+import { rulesOf, ascMods } from '../src/engine/ascension.ts';
 import type { CardInst, CardDef, EnemyDef } from '../src/engine/types.ts';
 
 const { content: c } = await loadNodeContent();
@@ -262,7 +263,7 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   expect('第2幕へ: 幕の始まりのイベント（古代の存在）', [run.act, run.phase, run.event?.id], [1, 'event', 'ev_ancient_archive']);
   leaveEvent(run);
   expect('第2幕へ: 新しい地図・階の通し番号', [run.act, run.phase, run.at, run.floorBase], [1, 'map', null, actMap(c, 0).floors + 1]);
-  expect('幕の間で失ったHPの75%回復', run.hp, 40 + Math.ceil((run.maxHp - 40) * 0.75));
+  expect('幕の間の回復（幕の healPercent、原作どおり全快）', run.hp, 40 + Math.ceil((run.maxHp - 40) * (c.rules.acts?.[1]?.healPercent ?? 100) / 100));
   const node = run.map.floors[0].find(Boolean)!; enterNode(c, run, node);
   expect('第2幕の遭遇', c.encounters.get(run.encounter!)?.acts, [2]);
   // packs can add more acts: skip to the last one and fight its boss
@@ -434,6 +435,55 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   c.orbs.delete('t_orb'); c.cards.delete('t_evoke');
 }
 
+/* ----- ascension ----- */
+{
+  const lv = c.rules.ascension?.levels ?? [];
+  const saved = c.rules.ascension;
+  c.rules.ascension = { levels: [
+    { name: 'a1', rules: { map: { weights: { elite: 99 } } } },
+    { name: 'a2', enemyHp: { normal: 110 }, enemyDamage: { normal: 110 } },
+    { name: 'a3', enemyHp: { normal: 110 } },
+    { name: 'a4', maxHp: -5, startHp: 50, startCards: ['wound'], rules: { potions: { slots: 1 } } },
+    { name: 'a5', actHealPercent: 50, shopPrice: 120, upgradedChance: 50, rules: { unknownRamp: false } },
+  ] };
+  const base = c.rules.map.weights.elite;
+  expect('アセンション: ルール差分は元の rules を変えない', [rulesOf(c, 1).map.weights.elite, c.rules.map.weights.elite, rulesOf(c, 0) === c.rules], [99, base, true]);
+  expect('アセンション: 倍率は掛け算で重なる', Math.round(ascMods(c, 3).enemyHp.normal * 100), 121);
+  expect('アセンション: レベルは上限で止まる', ascMods(c, 99).level, 5);
+  const ch = c.characters.get(char)!;
+  const r0 = newRun(c, char, 7), r4 = newRun(c, char, 7, 4);
+  expect('アセンション: 開始時の最大HP・HP・呪い・ポーション枠', [r4.asc, r4.maxHp, r4.hp, r4.deck.length - r0.deck.length, r4.deck.at(-1)!.id, r4.potions!.length],
+    [4, ch.hp - 5, Math.round((ch.hp - 5) * 0.5), 1, 'wound', 1]);
+  expect('アセンション0は今までどおり', [r0.asc, r0.maxHp, r0.hp], [undefined, ch.hp, ch.hp]);
+  const fight = (asc: number, pool: 'normal' | 'elite') => { const cb = new Combat(c, { charId: char, hp: 70, maxHp: 70, deck: [], relics: [], enemies: ['dummy'], seeds: { battle: 1, ai: 1 }, asc, pool }); cb.start(); return cb; };
+  const n2 = fight(2, 'normal'), e2 = fight(2, 'elite');
+  expect('アセンション: 通常敵のHPと攻撃', [n2.enemies[0].maxHp, n2.intentInfo(n2.enemies[0])?.damage], [110, 11]);
+  expect('アセンション: 別の pool には効かない', [e2.enemies[0].maxHp, e2.intentInfo(e2.enemies[0])?.damage], [100, 10]);
+  expect('アセンション: 式の asc', n2.exprVars({ source: n2.player, vars: {} }).asc, 2);
+  const r5 = newRun(c, char, 7, 5);
+  expect('アセンション: ショップ価格', shopPrice(c, r5, 100), 120);
+  expect('アセンション: 強化済みカードの確率は幕の設定にも掛かる', [ascMods(c, 5).upgradedChance, ascMods(c, 4).upgradedChance], [0.5, 1]);
+  // our own run rules ("?" ramp etc.) read the run's ascension rules too
+  r5.unknownBonus = { battle: 50 };
+  expect('アセンション: ？マスの重みもアセンションのルールを読む', unknownWeights(c, r5).find(([k]) => k === 'battle')?.[1], c.rules.unknown?.battle);
+  r5.hp = r5.maxHp - 40; const before = r5.hp;
+  startAct(c, r5, 1);
+  const pct = (c.rules.acts?.[1]?.healPercent ?? 100) * 0.5;
+  expect('アセンション: 幕間の回復', r5.hp - before, Math.ceil(40 * pct / 100));
+  c.rules.ascension = saved;
+  expect('基本パックのアセンションのカードがある', lv.flatMap(l => l.startCards ?? []).every(id => c.cards.has(id)), true);
+  // the curse cannot be removed or transformed, in the shop or by events
+  const rb = newRun(c, char, 7, 6);
+  const bane = rb.deck.find(x => x.id === 'ascenders_bane')!;
+  expect('除去不可: 削除・変化の候補に出ない', [choiceCandidates(c, rb, { op: 'remove', count: 1, prompt: '', from: 'event' }).some(x => x.uid === bane.uid), choiceCandidates(c, rb, { op: 'transform', count: 1, prompt: '', from: 'event' }).some(x => x.uid === bane.uid)], [false, false]);
+  const rs = newRun(c, char, 7, 6); rs.deck = rs.deck.filter(x => x.id === 'ascenders_bane'); rs.gold = 999; rs.shop = makeShop(c, rs, new Rng(1));
+  expect('除去不可: 外せるカードが無ければショップの削除は始まらない', startRemoval(c, rs), { ok: false, reason: 'empty' });
+  // score: +5% per level
+  const s0 = newRun(c, char, 7), s4 = newRun(c, char, 7, 4);
+  s0.stats.floors = s4.stats.floors = 10; s0.stats.kills = s4.stats.kills = 8; s0.gold = s4.gold;
+  expect('スコア: アセンション1につき5%増える', runScore(c, s4), Math.round(runScore(c, s0) * 1.2));
+}
+
 /* ----- css ----- */
 {
   expect('説明つきのひな形はルールどおり', lintCss(cssStarter('t')).length, 0);
@@ -542,6 +592,43 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('訓練ログで「鍛錬する」', restActions(c, run).map(a => a.id), ['train']);
   doRestAction(c, run, 'train', false);
   expect('鍛錬で最大HP+3', run.maxHp, hp + 3);
+}
+
+{
+  // Combat.clone (simulator lookahead): independent, and replays identically for every character's real deck
+  for (const ch of c.characters.keys()) {
+    const run = newRun(c, ch, 91);
+    const mk = (headless: boolean) => {
+      const cb = new Combat(c, { charId: ch, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: ['dummy', 'dummy'], seeds: { battle: 5, ai: 6 } });
+      cb.headless = headless; cb.start(); return cb;
+    };
+    // play the first playable card each step, end the turn when nothing is playable; answer choices with the first cards
+    const step = (cb: Combat) => {
+      const i = cb.hand.findIndex(x => cb.canPlay(x));
+      if (i >= 0) cb.play(i, cb.enemies.find(e => e.alive)?.uid); else cb.endTurn();
+      while (cb.choice) cb.choose(cb.choice.cards.slice(0, cb.choice.max).map(x => x.uid));
+    };
+    const state = (cb: Combat) => JSON.stringify([cb.snapshot(), cb.rng.state, cb.ai.state, cb.tally, cb.relics]);
+    const a = mk(false);
+    for (let k = 0; k < 7 && !a.over; k++) step(a);
+    const b = a.clone();
+    expect(`${ch}: 複製は元と同じ状態`, state(b), state(a));
+    for (let k = 0; k < 30 && !a.over; k++) { step(a); step(b); }
+    expect(`${ch}: 複製と元に同じ手を打つと同じ結果`, state(b), state(a));
+    const before = state(a);
+    const d = a.clone(); for (let k = 0; k < 10 && !d.over; k++) step(d);
+    expect(`${ch}: 複製を動かしても元は変わらない`, state(a), before);
+    const h = mk(true); h.eventLog = [];
+    const s = mk(false);
+    for (let k = 0; k < 40 && !s.over; k++) { step(s); step(h); }
+    expect(`${ch}: headless でも同じ結果`, state(h), state(s));
+    expect(`${ch}: headless は画面用のフレームを返さない`, h.endTurn().length, 0);
+    expect(`${ch}: headless でもイベントは記録できる`, h.eventLog.length > 0, true);
+  }
+  const cb = battle(['strike']);
+  (cb as unknown as { pending: unknown }).pending = { req: {}, gen: null };
+  let threw = false; try { cb.clone(); } catch { threw = true; }
+  expect('選択待ちの戦闘は複製できない', threw, true);
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

@@ -32,6 +32,8 @@ export interface UiState {
   restDone: boolean;
   /** character highlighted on the select screen */
   charId: string;
+  /** ascension level picked on the select screen */
+  asc: number;
   /** cards picked in a choice dialog */
   picked: Set<number>;
   /** current tab on screens with tabs (show="tab:<name>") */
@@ -57,6 +59,8 @@ export interface UiState {
 export interface RunRecord {
   char: string; won: boolean; act: number; floor: number; kills: number; elites: number;
   score: number; seed: number; deck: number; relics: number; date: string;
+  /** ascension level (missing = 0) */
+  asc?: number;
   /** encounter that ended the run */
   killedBy?: string;
 }
@@ -89,7 +93,7 @@ export class App {
     this.vfx = new Vfx(content.vfx, stage);
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
-    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicPick: false, leaveWarned: false, seed: null };
+    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicPick: false, leaveWarned: false, seed: null };
     // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
     addEventListener('keydown', ev => {
       if (ev.key !== 'Escape' || this.sys.open) return;
@@ -290,7 +294,7 @@ export class App {
     run.recorded = true;
     const rec: RunRecord = {
       char: run.char, won: run.phase === 'won', act: (run.act ?? 0) + 1, floor: (run.floorBase ?? 0) + run.stats.floors,
-      kills: run.stats.kills, elites: run.stats.elites, score: runScore(this.content, run), seed: run.seed,
+      kills: run.stats.kills, elites: run.stats.elites, score: runScore(this.content, run), seed: run.seed, asc: run.asc || undefined,
       deck: run.deck.length, relics: run.relics.length, date: new Date().toISOString(),
       killedBy: run.phase === 'lost' ? run.encounter : undefined,
     };

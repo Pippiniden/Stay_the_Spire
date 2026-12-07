@@ -6,6 +6,7 @@ import { evalNum, evalCond } from './expr.ts';
 import { describeCard } from './describe.ts';
 import type { CardDef, PotionDef } from './types.ts';
 import { Rng, deriveSeed } from './rng.ts';
+import { rulesOf, ascMods } from './ascension.ts';
 
 /* ===== Run effects: what happens outside combat =====
    Used by event options, relic pick-up, and the shop. Like combat effects they are { "op": …, params },
@@ -65,7 +66,7 @@ export function rollCardIds(c: Content, run: RunState, rng: Rng, o: { count: num
   const taken = new Set(o.exclude ?? []);
   const out: string[] = [];
   for (let i = 0; i < o.count; i++) {
-    const rar = o.rarity || rng.weighted(Object.entries(o.weights ?? c.rules.rewards.rarity.normal) as [Rarity, number][], ([, w]) => w)?.[0];
+    const rar = o.rarity || rng.weighted(Object.entries(o.weights ?? rulesOf(c, run).rewards.rarity.normal) as [Rarity, number][], ([, w]) => w)?.[0];
     let cands = all.filter(d => d.rarity === rar && !taken.has(d.id));
     if (!cands.length) cands = all.filter(d => !taken.has(d.id));
     if (!cands.length) break;
@@ -83,7 +84,7 @@ export function pickRelic(c: Content, run: RunState, rng: Rng, o: { rarity?: str
     && (o.rarity ? r.rarity === o.rarity : !blocked.includes(r.rarity))
     && (!r.pools?.length || r.pools.some(p => pools.includes(p))));
   if (!cands.length) return undefined;
-  const w = c.rules.rewards.relicRarity;
+  const w = rulesOf(c, run).rewards.relicRarity;
   if (!w || o.rarity) return rng.pick(cands).id;
   // rarity first, then a relic of that rarity: the rarity weights hold however many relics each rarity has
   // (rarities with no relic left drop out; rarities missing from the weights count as 1)
@@ -94,7 +95,8 @@ export function pickRelic(c: Content, run: RunState, rng: Rng, o: { rarity?: str
 
 /* ----- potions ----- */
 export const DEFAULT_POTIONS = { slots: 3, dropChance: 40, dropStep: 10, rarity: { common: 65, uncommon: 25, rare: 10 }, shop: { count: 3, price: { common: [48, 52], uncommon: [72, 78], rare: [95, 105] } } } as const;
-export const potionRules = (c: Content) => c.rules.potions ?? DEFAULT_POTIONS;
+/** run = use the run's ascension rules */
+export const potionRules = (c: Content, run?: RunState | null) => rulesOf(c, run).potions ?? DEFAULT_POTIONS;
 
 /** a random potion this character can find */
 export function pickPotion(c: Content, run: RunState, rng: Rng, o: { rarity?: string; exclude?: string[] } = {}): string | undefined {
@@ -102,7 +104,7 @@ export function pickPotion(c: Content, run: RunState, rng: Rng, o: { rarity?: st
   const cands = [...c.potions.values()].filter(d => d.rarity !== 'special' && !o.exclude?.includes(d.id)
     && (o.rarity ? d.rarity === o.rarity : true) && (!d.pools?.length || d.pools.some(p => pools.includes(p))));
   if (!cands.length) return undefined;
-  const w = potionRules(c).rarity as Record<string, number>;
+  const w = potionRules(c, run).rarity as Record<string, number>;
   return (rng.weighted(cands, d => w[d.rarity] ?? 1) ?? cands[0]).id;
 }
 /** put a potion in the first empty slot; false when the belt is full */
@@ -131,7 +133,7 @@ export function runVars(c: Content, run: RunState): Record<string, number> {
   const v: Record<string, number> = {
     gold: run.gold, hp: run.hp, maxHp: run.maxHp, hpPct: Math.round(run.hp / Math.max(1, run.maxHp) * 100),
     floor: run.stats.floors, deck: run.deck.length, 'deck.count': run.deck.length, relics: run.relics.length,
-    removals: run.removals ?? 0,
+    removals: run.removals ?? 0, asc: run.asc ?? 0,
     act: (run.act ?? 0) + 1, totalFloor: (run.floorBase ?? 0) + run.stats.floors,
     potions: (run.potions ?? []).filter(Boolean).length, potionSlots: (run.potions ?? []).length,
     'deck.upgradable': run.deck.filter(x => canUpgrade(c, x)).length,
@@ -156,11 +158,16 @@ function gainRelic(ctx: RunCtx, id: string) {
 export function choiceCandidates(c: Content, run: RunState, ch: DeckChoice): CardInst[] {
   if (ch.cards) return ch.cards;
   let list = run.deck;
+  // keyword "unremovable" (Ascender's Bane): never offered for removal or transformation
+  if (ch.op === 'remove' || ch.op === 'transform') list = list.filter(x => !isUnremovable(c, x));
   if (ch.op === 'upgrade') list = list.filter(x => canUpgrade(c, x));
   if (ch.op === 'enchant') list = list.filter(x => canEnchant(c, x, ch.ench ?? ''));
   if (ch.filter) list = list.filter(x => cardView(c, x).type === ch.filter);
   return list;
 }
+
+/** keyword "unremovable": shops, events and relics cannot remove or transform the card */
+export const isUnremovable = (c: Content, inst: CardInst) => !!cardView(c, inst).keywords?.includes('unremovable');
 
 /** a card can take an enchantment when it has none yet, is a playable card, and its type fits */
 export function canEnchant(c: Content, inst: CardInst, ench: string): boolean {
@@ -358,18 +365,18 @@ export const DEFAULT_SHOP = {
 
 /** price after relic discounts (Membership-Card-like relics: relic.shop.discount) */
 export function shopPrice(c: Content, run: RunState, base: number): number {
-  let k = 1;
+  let k = ascMods(c, run).shopPrice;
   for (const r of run.relics) { const d = c.relics.get(r)?.shop?.discount; if (d) k *= 1 - d; }
   return Math.max(0, Math.round(base * k));
 }
 export function removalPrice(c: Content, run: RunState): number {
-  const S = c.rules.shop ?? DEFAULT_SHOP;
+  const S = rulesOf(c, run).shop ?? DEFAULT_SHOP;
   const fixed = run.relics.map(r => c.relics.get(r)?.shop?.removalPrice).find(v => v !== undefined);
   return fixed !== undefined ? fixed : shopPrice(c, run, S.removal.price + S.removal.step * (run.removals ?? 0));
 }
 
 export function makeShop(c: Content, run: RunState, rng: Rng): ShopState {
-  const S = c.rules.shop ?? DEFAULT_SHOP;
+  const S = rulesOf(c, run).shop ?? DEFAULT_SHOP;
   const price = (r: [number, number] | readonly [number, number] | undefined, k = 1) => Math.round(rng.int(r?.[0] ?? 50, r?.[1] ?? 50) * k);
   const cards: ShopState['cards'] = [];
   const own = rollCardIds(c, run, rng, { count: S.cards, weights: S.rarity as Partial<Record<Rarity, number>> });
@@ -384,7 +391,7 @@ export function makeShop(c: Content, run: RunState, rng: Rng): ShopState {
     if (!id) break;
     relics.push({ id, price: price(S.relicPrice[c.relics.get(id)!.rarity as 'common'] ?? S.relicPrice.common) });
   }
-  const P = potionRules(c);
+  const P = potionRules(c, run);
   const potions: NonNullable<ShopState['potions']> = [];
   for (let i = 0; i < P.shop.count; i++) {
     const id = pickPotion(c, run, rng, { exclude: [] }); if (!id) break;
@@ -424,7 +431,7 @@ export function startRemoval(c: Content, run: RunState): { ok: boolean; reason?:
   if (!run.shop || run.shop.removal.used) return { ok: false, reason: 'sold' };
   const price = removalPrice(c, run);
   if (run.gold < price) return { ok: false, reason: 'gold' };
-  if (!run.deck.length) return { ok: false, reason: 'empty' };
+  if (!run.deck.some(x => !isUnremovable(c, x))) return { ok: false, reason: 'empty' };
   run.choice = { op: 'remove', count: 1, prompt: c.text.ui['choice.run.removeShop'] ?? c.text.ui['choice.run.remove'] ?? 'remove', from: 'shop', canCancel: true, price };
   return { ok: true };
 }

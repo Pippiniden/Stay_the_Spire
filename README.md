@@ -29,7 +29,8 @@ npm install
 npm run dev      # ゲーム http://localhost:5173/  エディター http://localhost:5173/editor.html
 npm test         # 戦闘の仕組みの自動テスト
 npm run check    # データの参照切れ・式の誤り・画像の欠け・画面配置の問題を調べる
-npm run sim      # ボットに300ラン遊ばせて勝率などを出す（runs=1000 char=thief で指定）
+npm run sim      # ボットに300ラン遊ばせて勝率などを出す（runs=1000 char=thief bot=greedy|oracle|honest build=auto seed=1000 workers=12 asc=0 で指定。ビルド計画は tools/sim/builds.json）
+npm run sim:enc  # 決めたデッキで遭遇（ボス等）を何百回も戦わせる（char=connla deck="cn_volley*2,cn_tathlum+" pool=boss bot=honest asc=0）
 npm run docs     # docs/reference.md（データリファレンス）を作り直す
 npm run build    # dist/ に公開用ファイルを作る
 ```

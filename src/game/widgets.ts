@@ -11,6 +11,8 @@ import { skinClass } from './skins.ts';
 import { beginBattle, selectCard, playCard, tapEnemy } from './battle.ts';
 import { potionText } from '../engine/run-effects.ts';
 import { evalNum } from '../engine/expr.ts';
+import { rulesOf, ascensionLevels } from '../engine/ascension.ts';
+import { ascUnlocked } from './progress.ts';
 
 /* ===== Widgets: what fills an element with a given bind.
    update() runs on every refresh, so each one only touches the DOM when its data changed.
@@ -405,9 +407,37 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           b.style.setProperty('--accent', ch.color ?? 'var(--c-ember)');
           b.appendChild(img(app.content, ch.portrait.normal, ch.name));
           b.setAttribute('aria-label', ch.name);
-          b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.charId = ch.id; app.sound.se('click'); app.refresh(); });
+          b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.charId = ch.id; app.ui.asc = ascUnlocked(app, ch.id); app.sound.se('click'); app.refresh(); });
           n.el.appendChild(b);
         }
+      });
+    },
+  },
+  'charselect.ascension': {
+    update(n, app) {
+      const levels = ascensionLevels(app.content), ch = char(app);
+      n.el.hidden = !levels.length || !ch;
+      if (n.el.hidden || !ch) return;
+      const max = ascUnlocked(app, ch.id), cur = Math.min(app.ui.asc, max);
+      paint(n.el, `${ch.id}|${cur}|${max}`, () => {
+        n.el.innerHTML = '';
+        const row = document.createElement('div'); row.className = 'asc-row';
+        const arrow = (dir: -1 | 1) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'asc-arrow'; b.textContent = dir < 0 ? '◀' : '▶';
+          b.setAttribute('aria-label', app.t(dir < 0 ? 'charselect.ascDown' : 'charselect.ascUp'));
+          b.disabled = dir < 0 ? cur <= 0 : cur >= max;
+          b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.asc = Math.max(0, Math.min(max, cur + dir)); app.sound.se('click'); app.refresh(); });
+          return b;
+        };
+        const label = document.createElement('b'); label.className = 'asc-level';
+        label.textContent = cur ? app.t('charselect.asc', { n: cur }) : app.t('charselect.ascNone');
+        row.append(arrow(-1), label, arrow(1));
+        const desc = document.createElement('p'); desc.className = 'asc-desc';
+        const L = levels[cur - 1];
+        desc.textContent = !max ? app.t('charselect.ascLocked') : L ? `${L.name}${L.desc ? ` — ${L.desc}` : ''}` : app.t('charselect.ascHint', { max });
+        n.el.append(row, desc);
+        n.el.classList.toggle('asc-on', cur > 0);
       });
     },
   },
@@ -417,7 +447,11 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     update(n, app) {
       const ch = char(app), face = app.currentFace();
       if (!ch) return;
-      paint(n.el, ch.id + face, () => { n.el.innerHTML = ''; n.el.appendChild(img(app.content, ch.portrait[face] ?? ch.portrait.normal, ch.name)); n.el.dataset.face = face; });
+      const asc = app.run?.asc ?? 0;
+      paint(n.el, ch.id + face + asc, () => {
+        n.el.innerHTML = ''; n.el.appendChild(img(app.content, ch.portrait[face] ?? ch.portrait.normal, ch.name)); n.el.dataset.face = face;
+        if (asc) { const b = document.createElement('small'); b.className = 'asc-badge'; b.textContent = app.t('hud.asc', { n: asc }); n.el.appendChild(b); }
+      });
     },
   },
   'player.name': text(app => char(app)?.name ?? ''),
@@ -492,7 +526,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
 
   'reward.title': {
     update(n, app) {
-      const chest = app.run?.pending?.chest ? app.content.rules.chests?.find(ch => ch.id === app.run!.pending!.chest) : undefined;
+      const chest = app.run?.pending?.chest ? rulesOf(app.content, app.run).chests?.find(ch => ch.id === app.run!.pending!.chest) : undefined;
       const t = app.run?.phase === 'treasure' ? chest?.name ?? app.t('treasure.title') : app.run?.pending?.nextAct ? app.t('act.cleared', { name: actName(app.content, app.run) }) : app.t('reward.title');
       if (n.el.textContent !== t) n.el.textContent = t;
       n.el.classList.toggle('long', [...t].length > 7);
@@ -545,7 +579,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'rest.heal': {
     update(n, app) {
       const run = app.run; if (!run) return;
-      const amt = Math.min(Math.ceil(run.maxHp * app.content.rules.rest.healPercent / 100), run.maxHp - run.hp);
+      const amt = Math.min(Math.ceil(run.maxHp * rulesOf(app.content, run).rest.healPercent / 100), run.maxHp - run.hp);
       (n.el as HTMLButtonElement).disabled = app.ui.restDone;
       paint(n.el, `${amt}/${app.ui.restDone}`, () => { n.el.innerHTML = `<b>${esc(app.t('rest.heal'))}</b><small>${esc(app.t('rest.healDesc', { n: amt }))}</small>`; });
     },
@@ -576,8 +610,9 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'result.title': text(app => app.run?.phase === 'won' ? app.t('result.won') : app.t('result.lost')),
   'result.stats': text(app => {
     const run = app.run, s = run?.stats; if (!s) return '';
-    if (actCount(app.content) > 1) return app.t('result.statsAct', { act: (run.act ?? 0) + 1, floor: s.floors, kills: s.kills, elites: s.elites, floors: (run.floorBase ?? 0) + s.floors });
-    return app.t('result.stats', { floors: s.floors, kills: s.kills, elites: s.elites });
+    const asc = run.asc ? `${app.t('hud.asc', { n: run.asc })} · ` : '';
+    if (actCount(app.content) > 1) return asc + app.t('result.statsAct', { act: (run.act ?? 0) + 1, floor: s.floors, kills: s.kills, elites: s.elites, floors: (run.floorBase ?? 0) + s.floors });
+    return asc + app.t('result.stats', { floors: s.floors, kills: s.kills, elites: s.elites });
   }),
   'result.score': text(app => { const run = app.run; if (!run) return ''; return app.t('result.score', { score: runScore(app.content, run), seed: seedText(run.seed) }); }),
   'charselect.seed': text(app => app.ui.seed === null ? app.t('seed.random') : app.t('seed.fixed', { seed: seedText(app.ui.seed) })),
@@ -596,7 +631,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           const ch = app.content.characters.get(r.char);
           const row = document.createElement('div'); row.className = `history-row ${r.won ? 'won' : 'lost'}`;
           const killer = r.killedBy ? [...new Set(app.content.encounters.get(r.killedBy)?.enemies.map(e => app.content.enemies.get(e)?.name ?? e) ?? [])].join('・') : '';
-          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
+          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)}${r.asc ? ' · ' + esc(app.t('hud.asc', { n: r.asc })) : ''} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
           n.el.appendChild(row);
         }
       });

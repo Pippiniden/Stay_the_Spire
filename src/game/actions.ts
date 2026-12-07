@@ -2,6 +2,7 @@ import type { App } from './app.ts';
 import type { ActionName, RunActionName } from './registry-names.ts';
 import { newRun, leaveNode, restHeal, takeGold, takePotion } from '../engine/run.ts';
 import { beginBattle, endTurn, confirmChoice } from './battle.ts';
+import { ascUnlocked, anyAscUnlocked, selectedAsc } from './progress.ts';
 
 /* ===== Actions the layout can call with on="tap: name(args) → TARGET".
    Return false to stop the automatic move to TARGET (the action navigates itself).
@@ -22,8 +23,8 @@ export function resumeRun(app: App): void {
   }
 }
 
-export function startRunWith(app: App, charId: string, seed?: number) {
-  app.run = newRun(app.content, charId, seed);
+export function startRunWith(app: App, charId: string, seed?: number, asc = selectedAsc(app, charId)) {
+  app.run = newRun(app.content, charId, seed, asc);
   app.save();
   resumeRun(app); // the map, or the start event (Neow) when the rules have one
 }
@@ -31,8 +32,13 @@ export function startRunWith(app: App, charId: string, seed?: number) {
 const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Action> = {
   newRun(app) {
     const chars = app.playableCharacters();
-    if (chars.length > 1 && app.layout.screens.has('CHARSELECT')) { app.ui.charId ||= chars[0].id; app.go('CHARSELECT'); return false; }
-    startRunWith(app, chars[0].id);
+    // the select screen also appears for one character once an ascension level is unlocked
+    if ((chars.length > 1 || anyAscUnlocked(app)) && app.layout.screens.has('CHARSELECT')) {
+      app.ui.charId ||= chars[0].id;
+      app.ui.asc = ascUnlocked(app, app.ui.charId);
+      app.go('CHARSELECT'); return false;
+    }
+    startRunWith(app, chars[0].id, undefined, 0);
     return false;
   },
   startRun(app) { startRunWith(app, app.ui.charId || app.playableCharacters()[0].id, app.ui.seed ?? undefined); return false; },

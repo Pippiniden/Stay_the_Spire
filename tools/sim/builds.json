@@ -1,0 +1,11 @@
+{
+  "_doc": "ビルド計画（docs/sim-design.md §4）。キャラID → ビルドの一覧。core = ビルドの中核（1枚取ったらそのビルドに寄せる）、support = あると強い脇役。bot=… build=auto|<ビルドID>|none で使う",
+  "connla": [
+    {
+      "id": "stones",
+      "name": "石つぶて",
+      "core": ["cn_red_branch_hunt", "cn_volley", "cn_rune_bullet", "cn_tathlum"],
+      "support": ["cn_pick_stones", "cn_knucklebones", "cn_geis_name", "cn_footprint", "cn_training", "cn_burst"]
+    }
+  ]
+}
