@@ -1,10 +1,16 @@
-/* npm run sim:train -- char=connla [acts=1,2,3 decks=1500 fights=4 bot=honest refit=1]
+/* npm run sim:train -- char=connla [acts=1,2,3 decks=600 fights=4 bot=honest refit=1 fresh=1]
    Trains the deck model (deckmodel.ts) the model pick policy uses (policy/model.ts, pick=model).
    For each act: random decks of a size that act sees (starting deck, a few starters removed, cards added — often
    cards linked to ones already added, so builds and multiple copies show up) fight the act's elites and bosses
    `fights` times each; the mean score per deck is the target. Fight i uses the same dice for every deck.
-   The raw results are kept in sim-out/train-<char>-act<n>.json (refit=1 fits again from them without fighting),
-   the model goes to tools/sim/models/<char>.json. */
+   600 decks are enough: with more, the fit and the card ranking barely move (docs/sim-design.md 4c).
+   The raw results are kept in sim-out/train-<char>-act<n>.json with a fingerprint of the content they were fought on.
+   The next run fights again only what changed: the decks holding a card whose definition changed (names and
+   texts aside), new decks for cards new to the pool, and drops the decks holding cards that are gone. Anything else
+   changed (enemies, statuses, relics, the character, rules, fights=, bot=) fights everything again.
+   Changes in engine or plugin code cannot be seen: fresh=1 fights everything again. refit=1 only fits again.
+   The model goes to tools/sim/models/<char>.json. */
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadNodeContent } from '../node-content.ts';
 import { Rng } from '../../src/engine/rng.ts';
@@ -12,17 +18,37 @@ import { makePolicy, type SimArgs } from './policies.ts';
 import { findLinks } from './links.ts';
 import { setupStudy, runDecks, mean } from './study.ts';
 import { counts, cvR2, featureValue, ridge, toActModel, predict, type ActModel, type DeckModel, type Feature } from './deckmodel.ts';
-
 const args: SimArgs = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
 const { content: c } = await loadNodeContent();
 const acts = (args.acts ?? '1,2,3').split(',').map(Number);
-const DECKS = Number(args.decks ?? 1500);
+const DECKS = Number(args.decks ?? 600);
 const name = (id: string) => c.cards.get(id)?.name ?? id;
 
 // cards added and starters removed, by act (about what a run has by that act's boss)
 const ADD: Record<number, [number, number]> = { 1: [0, 9], 2: [4, 16], 3: [8, 22] };
 const REMOVE: Record<number, number> = { 1: 1, 2: 2, 3: 3 };
 const RARITY: [string, number][] = [['common', 50], ['uncommon', 35], ['rare', 15]];
+
+
+/** what the training data was fought on: a hash per card (names, texts and art left out) and one for the rest */
+interface Fingerprint { cards: Record<string, string>; rest: string; setup: string }
+interface TrainData { decks: string[][]; y: number[]; fp?: Fingerprint; gen?: number }
+const COSMETIC = new Set(['name', 'text', 'art', 'codex', 'flavor', 'description', 'sfx', 'vfx', 'icon', 'image']);
+const stable = (v: unknown): string => {
+  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).filter(k => !COSMETIC.has(k)).sort().map(k => `${k}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v);
+};
+const hash = (v: unknown) => createHash('sha1').update(stable(v)).digest('hex').slice(0, 12);
+function fingerprint(charId: string, encs: string[], fights: number, bot: string, tracked: string[]): Fingerprint {
+  const cards = Object.fromEntries(tracked.map(id => [id, hash(c.cards.get(id))]));
+  // everything else a fight can touch: other cards (tokens, statuses made by cards), statuses, relics, enemies, rules…
+  const rest = hash([
+    [...c.cards].filter(([id]) => !cards[id]).sort(), [...c.statuses].sort(), [...c.relics].sort(), [...c.enemies].sort(),
+    encs.map(e => c.encounters.get(e)), c.characters.get(charId), c.rules, [...c.orbs].sort(), c.plugins,
+  ]);
+  return { cards, rest, setup: hash({ encs, fights, bot }) };
+}
 
 const models: ActModel[] = [];
 let charId = '', botName = '';
@@ -33,32 +59,75 @@ for (const act of acts) {
   const links = findLinks(c, pool);
   const linked = new Map<string, string[]>(pool.map(id => [id, links.filter(l => l.a === id || l.b === id).map(l => (l.a === id ? l.b : l.a))]));
   const file = new URL(`../../sim-out/train-${s.charId}-act${act}.json`, import.meta.url);
-  let data: { decks: string[][]; y: number[] };
   const t0 = Date.now();
-  if (args.refit === '1' && existsSync(file)) data = JSON.parse(readFileSync(file, 'utf8'));
+  const fp = fingerprint(s.charId, s.encs, s.fights, botName, [...new Set([...pool, ...s.ch.deck])]);
+  const old: TrainData | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  let data: TrainData;
+  if (args.refit === '1' && old) data = old;
   else {
-    const rng = new Rng(Number(args.seed ?? 1) * 7919 + act);
     const byRarity = (r: string) => pool.filter(id => c.cards.get(id)!.rarity === r);
-    const decks: string[][] = [];
-    for (let d = 0; d < DECKS; d++) {
-      const deck = [...s.ch.deck];
-      for (let r = rng.int(0, REMOVE[act] ?? 2); r > 0; r--) deck.splice(rng.int(0, deck.length - 1), 1);
-      const added: string[] = [];
-      for (let k = rng.int(...(ADD[act] ?? [4, 16])); k > 0; k--) {
-        const roll = rng.next();
-        let id: string | undefined;
-        if (added.length && roll < 0.15) id = rng.pick(added);                       // another copy
-        else if (added.length && roll < 0.5) {                                        // a partner of something added
-          const partners = [...new Set(added.flatMap(x => linked.get(x) ?? []))];
-          if (partners.length) id = rng.pick(partners);
+    const genDecks = (n: number, salt: number, must: string[] = []) => {
+      const rng = new Rng(Number(args.seed ?? 1) * 7919 + act + salt * 104729);
+      return Array.from({ length: n }, () => {
+        const deck = [...s.ch.deck];
+        for (let r = rng.int(0, REMOVE[act] ?? 2); r > 0; r--) deck.splice(rng.int(0, deck.length - 1), 1);
+        // decks made for new cards hold at least one of them
+        const added: string[] = must.length ? [rng.pick(must)] : [];
+        for (let k = rng.int(...(ADD[act] ?? [4, 16])); k > 0; k--) {
+          const roll = rng.next();
+          let id: string | undefined;
+          if (added.length && roll < 0.15) id = rng.pick(added);                       // another copy
+          else if (added.length && roll < 0.5) {                                        // a partner of something added
+            const partners = [...new Set(added.flatMap(x => linked.get(x) ?? []))];
+            if (partners.length) id = rng.pick(partners);
+          }
+          if (!id) { const r = rng.weighted(RARITY, ([, w]) => w)![0]; const cands = byRarity(r); id = rng.pick(cands.length ? cands : pool); }
+          added.push(id);
         }
-        if (!id) { const r = rng.weighted(RARITY, ([, w]) => w)![0]; const cands = byRarity(r); id = rng.pick(cands.length ? cands : pool); }
-        added.push(id);
+        return rng.shuffle([...deck, ...added]);
+      });
+    };
+    const base = (x: string) => x.replace(/\+$/, '');
+    let decks: string[][], y: number[], redo: number[], why: string;
+    if (!old || args.fresh === '1') {
+      decks = genDecks(DECKS, 0); y = Array(DECKS).fill(NaN); redo = decks.map((_, i) => i);
+      why = old ? 'fresh=1：全部戦い直す' : '初回';
+    } else {
+      // files from before fingerprints: taken as fought on the current content
+      const ofp = old.fp ?? fp;
+      decks = old.decks; y = old.y;
+      const notes: string[] = [];
+      if (!old.fp) notes.push('前回の指紋なし（今の内容で戦ったものとみなす）');
+      // cards gone from the content or the pool: drop their decks
+      const gone = Object.keys(ofp.cards).filter(id => !fp.cards[id]);
+      if (gone.length) {
+        const keep = decks.map((d, i) => i).filter(i => !decks[i].some(x => gone.includes(base(x))));
+        notes.push(`なくなったカード ${gone.map(name).join('、')}：${decks.length - keep.length}デッキを捨てる`);
+        decks = keep.map(i => decks[i]); y = keep.map(i => y[i]);
       }
-      decks.push(rng.shuffle([...deck, ...added]));
+      // keep at most DECKS (the oldest go first), leaving room for new cards' decks
+      const fresh = Object.keys(fp.cards).filter(id => !ofp.cards[id] && pool.includes(id));
+      const extra = fresh.length ? Math.ceil(DECKS / 4) : 0;
+      const cut = Math.max(0, decks.length + extra - DECKS);
+      if (cut) { decks = decks.slice(cut); y = y.slice(cut); }
+      const salt = (old.gen ?? 0) + 1;
+      const more = [...genDecks(extra, salt, fresh), ...genDecks(Math.max(0, DECKS - decks.length - extra), salt + 1000)];
+      if (fresh.length) notes.push(`新しいカード ${fresh.map(name).join('、')}：新しいデッキ ${more.length}`);
+      else if (more.length) notes.push(`デッキを ${DECKS} まで足す：${more.length}`);
+      decks = [...decks, ...more]; y = [...y, ...more.map(() => NaN)];
+      const all = ofp.rest !== fp.rest || ofp.setup !== fp.setup;
+      const changed = Object.keys(fp.cards).filter(id => ofp.cards[id] && ofp.cards[id] !== fp.cards[id]);
+      if (all) notes.push('カード以外（敵・遭遇・状態・レリック・キャラ・ルール・戦闘数・ボット）が変わった：全部戦い直す');
+      else if (changed.length) notes.push(`変わったカード ${changed.map(name).join('、')}`);
+      redo = decks.map((_, i) => i).filter(i => all || Number.isNaN(y[i]) || decks[i].some(x => changed.includes(base(x))));
+      why = notes.join(' · ') || '変更なし';
     }
-    const res = await runDecks(s, decks, decks.map(() => []));
-    data = { decks, y: decks.map((_, d) => mean(s.encs.flatMap(e => res.get(`${d}|${e}`)!.score))) };
+    console.log(`\n第${act}幕：${why} → ${redo.length}／${decks.length}デッキを戦わせる`);
+    if (redo.length) {
+      const res = await runDecks(s, redo.map(i => decks[i]), redo.map(() => []));
+      redo.forEach((i, k) => (y[i] = mean(s.encs.flatMap(e => res.get(`${k}|${e}`)!.score))));
+    }
+    data = { decks, y, fp, gen: (old && args.fresh !== '1' ? (old.gen ?? 0) + 1 : 0) };
     mkdirSync(new URL('../../sim-out/', import.meta.url), { recursive: true });
     writeFileSync(file, JSON.stringify(data));
   }
