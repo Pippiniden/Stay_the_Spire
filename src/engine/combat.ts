@@ -1,6 +1,6 @@
 import type { Content } from './content.ts';
 import { cardView } from './content.ts';
-import type { CardDef, CardInst, Combatant, CombatEvent, Effect, StatName, TargetSel, Trigger, EventName, Intent, OrbInst, EnemyPool } from './types.ts';
+import type { CardDef, CardInst, Combatant, CombatEvent, Effect, Modifier, StatName, TargetSel, Trigger, EventName, Intent, OrbInst, EnemyPool } from './types.ts';
 import { Rng } from './rng.ts';
 import { evalNum, evalCond } from './expr.ts';
 import { EFFECTS, type EffectCtx, type ChoiceReq } from './effects.ts';
@@ -129,9 +129,12 @@ export class Combat {
   eventLog: CombatEvent[] | null = null;
   /** events some status / relic / orb reacts to (built at the start of the fight); fire() skips the rest at once */
   private listened: Set<string>;
+  /** some card has handModifiers: only then are the hand's cards looked at when numbers are modified */
+  private handMods: boolean;
 
   constructor(content: Content, s: CombatSetup) {
     this.content = content;
+    this.handMods = [...content.cards.values()].some(d => d.handModifiers?.length || d.upgrade?.handModifiers?.length);
     this.listened = new Set<string>();
     for (const d of content.statuses.values()) d.triggers?.forEach(t => this.listened.add(t.on));
     for (const d of content.relics.values()) d.triggers?.forEach(t => this.listened.add(t.on));
@@ -331,8 +334,15 @@ export class Combat {
       ...this.tally,
     };
     const types: Record<string, number> = { attack: 0, skill: 0, power: 0, status: 0, curse: 0 };
-    for (const c of this.hand) { const t = this.view(c).type; if (t in types) types[t]++; }
+    for (const c of this.hand) {
+      const d = this.view(c);
+      if (d.type in types) types[d.type]++;
+      // hand.tag.<tag>: cards in hand with that tag (a tag nobody holds reads as 0)
+      if (d.tags) for (const g of d.tags) v[`hand.tag.${g}`] = (v[`hand.tag.${g}`] ?? 0) + 1;
+    }
     for (const t in types) v[`hand.${t}`] = types[t];
+    // enemies.attacking: living enemies whose intent is an attack
+    v['enemies.attacking'] = this.enemies.filter(e => e.alive && this.content.enemies.get(e.def)?.moves[e.intent ?? '']?.intent.startsWith('attack')).length;
     const put = (prefix: string, c?: Combatant) => {
       if (!c) return;
       v[`${prefix}.hp`] = c.hp; v[`${prefix}.maxHp`] = c.maxHp; v[`${prefix}.block`] = c.block;
@@ -345,6 +355,7 @@ export class Combat {
     if (ctx.card) {
       for (const [k, n] of Object.entries({ ...(ctx.cardDef?.vars ?? {}), ...(ctx.card.vars ?? {}) })) v[`card.${k}`] = n;
       v['card.upgraded'] = ctx.card.up ? 1 : 0;
+      for (const g of (ctx.cardDef ?? this.view(ctx.card)).tags ?? []) v[`card.tag.${g}`] = 1;
       const cost = this.costOf(ctx.card); v['card.cost'] = typeof cost === 'number' ? cost : 0;
     }
     // orbs: orbs.count / orbs.slots / orbs.empty / orbs.unique / orbs.<orb id>; inside an orb's effects orb.<var> and orb.index
@@ -500,6 +511,7 @@ export class Combat {
     const cur = t.statuses[id] || 0;
     let next = cur + n;
     if (!d.allowNegative && next < 0) next = 0;
+    if (d.max !== undefined) next = Math.min(next, Math.floor(evalNum(d.max, this.exprVars({ source: t, vars: {} }))));
     if (next === 0) delete t.statuses[id]; else t.statuses[id] = next;
     if (next === cur) return;
     this.emit({ t: 'status', target: t.uid, status: id, delta: next - cur });
@@ -569,9 +581,10 @@ export class Combat {
   }
 
   /** pick cards from a pile: asks the player when allowed, otherwise picks automatically */
-  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string }): Generator<ChoiceReq, CardInst[], CardInst[]> {
+  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string; tag?: string }): Generator<ChoiceReq, CardInst[], CardInst[]> {
     let cands = o.pile === 'all' ? [...this.hand, ...this.drawPile, ...this.discard] : [...this.pileOf(o.pile)];
     if (ctx.card) cands = cands.filter(c => c !== ctx.card);
+    if (o.tag) cands = cands.filter(c => this.view(c).tags?.includes(o.tag!));
     if (o.filter === 'upgradable') cands = cands.filter(c => !c.up && !!this.content.cards.get(c.id)?.upgrade);
     else if (o.filter === 'costed') cands = cands.filter(c => typeof this.costOf(c) === 'number');
     else if (o.filter) cands = cands.filter(c => this.view(c).type === o.filter);
@@ -682,8 +695,18 @@ export class Combat {
       if (m.op === 'add') add += v; else if (m.op === 'mul') mul *= v; else if (m.op === 'cap') cap = Math.min(cap, v);
     };
     for (const [id, stacks] of Object.entries(c.statuses)) this.content.statuses.get(id)?.modifiers?.forEach(m => apply(m, stacks));
-    if (c.side === 'player') for (const r of this.relics) this.content.relics.get(r)?.modifiers?.forEach(m => apply(m));
+    if (c.side === 'player') {
+      for (const r of this.relics) this.content.relics.get(r)?.modifiers?.forEach(m => apply(m));
+      for (const m of this.handModifiers()) apply(m);
+    }
     return Math.min(cap, Math.floor((base + add) * mul));
+  }
+  /** modifiers of the cards in hand (empty at once when no card has any) */
+  private handModifiers(): Modifier[] {
+    if (!this.handMods) return [];
+    const out: Modifier[] = [];
+    for (const c of this.hand) { const m = this.view(c).handModifiers; if (m) out.push(...m); }
+    return out;
   }
   private calcAttack(src: Combatant, t: Combatant | undefined, base: number, strengthMul = 1): number {
     // ascension: enemy attacks hit harder (before strength)
@@ -701,10 +724,14 @@ export class Combat {
         if (m.op === 'add') add += v * (id === 'strength' ? strengthMul : 1); else if (m.op === 'mul') mul *= v; else cap = Math.min(cap, v);
       }
     }
-    if (src.side === 'player') for (const r of this.relics) for (const m of this.content.relics.get(r)?.modifiers ?? []) {
-      if (m.stat !== 'attackDealt' || (m.when && !evalCond(m.when, vars()))) continue;
+    const other = (m: Modifier) => {
+      if (m.stat !== 'attackDealt' || (m.when && !evalCond(m.when, vars()))) return;
       const v = evalNum(m.value, vars());
       if (m.op === 'add') add += v; else if (m.op === 'mul') mul *= v; else cap = Math.min(cap, v);
+    };
+    if (src.side === 'player') {
+      for (const r of this.relics) for (const m of this.content.relics.get(r)?.modifiers ?? []) other(m);
+      if (this.handMods) for (const m of this.handModifiers()) other(m);
     }
     let v = Math.min(cap, (base + add) * mul);
     if (t) v = this.applyMods(t, 'attackTaken', v, src);

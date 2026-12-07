@@ -380,6 +380,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
     orbSlots: [{ op: 'orbSlots', amount: 1 }, (cb, b) => [cb.orbSlots, b.slots + 1]],
     orbVar: [{ op: 'orbVar', name: 'n', add: 3 }, cb => [(cb as unknown as { lastTestOrb: { vars?: Record<string, number> } }).lastTestOrb.vars?.n, 3]],
     removeOrb: [{ op: 'removeOrb', orb: 'plasma' }, (cb, b) => [[orbIds(cb).filter(x => x === 'plasma').length, cb.energy], [b.plasma - 1, b.energy]]],
+    forEach: [{ op: 'forEach', effects: [{ op: 'damage', amount: 3, kind: 'raw', to: 'target' }] }, (cb, b) => [cb.enemies[0].hp, b.ehp - 3]],
     repeat: [{ op: 'repeat', times: 2, effects: [{ op: 'block', amount: 1, raw: true }] }, (cb, b) => [cb.player.block, b.block + 2]],
     if: [{ op: 'if', cond: 'orbs.slots > 0 && orbs.plasma == 1', then: [{ op: 'block', amount: 1, raw: true }], else: [{ op: 'loseHp', amount: 9 }] }, (cb, b) => [cb.player.block, b.block + 1]],
     lifesteal: [{ op: 'lifesteal', amount: 4 }, (cb, b) => [[cb.enemies[0].hp, cb.player.hp], [b.ehp - 4, b.hp + 4]]],
@@ -629,6 +630,109 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   (cb as unknown as { pending: unknown }).pending = { req: {}, gen: null };
   let threw = false; try { cb.clone(); } catch { threw = true; }
   expect('選択待ちの戦闘は複製できない', threw, true);
+}
+
+/* ----- cards in hand: handModifiers, tags; forEach; status max; enemies.attacking ----- */
+{
+  const card = (d: Partial<CardDef> & { id: string }) => c.cards.set(d.id, { name: d.id, type: 'skill', rarity: 'special', cost: 0, target: 'none', effects: [], ...d } as CardDef);
+  card({ id: '__shield', tags: ['armor'], keywords: ['retain'], handModifiers: [{ stat: 'attackTaken', op: 'add', value: -2 }], upgrade: { handModifiers: [{ stat: 'attackTaken', op: 'add', value: -3 }] } });
+  card({ id: '__spear', tags: ['armor'], keywords: ['retain'], handModifiers: [{ stat: 'attackDealt', op: 'add', value: 3 }] });
+  card({ id: '__helm', tags: ['armor'], keywords: ['retain'], handModifiers: [{ stat: 'drawPerTurn', op: 'add', value: 1 }] });
+  card({ id: '__contest', type: 'attack', target: 'enemy', effects: [{ op: 'damage', amount: '6 + hand.tag.armor * 5' }] });
+  card({ id: '__drop_armor', effects: [{ op: 'moveCards', from: 'hand', dest: 'exhaust', select: 'all', tag: 'armor' }] });
+  card({ id: '__volley', type: 'attack', target: 'all_enemies', effects: [{ op: 'forEach', effects: [{ op: 'damage', amount: 1, times: 'target.__lock' }, { op: 'removeStatus', status: '__lock', to: 'target' }] }] });
+  card({ id: '__retreat', effects: [{ op: 'block', amount: 'enemies.attacking * 4' }] });
+  c.statuses.set('__lock', { id: '__lock', name: '照準', kind: 'buff', stacking: 'intensity', desc: '', max: 12 });
+
+  { const cb = battle(['__shield', 'defend']); cb.endTurn(); expect('手札の盾: 受ける攻撃-2', cb.player.hp, 70 - 8); }
+  { const cb = battle(['__shield+', 'defend']); cb.endTurn(); expect('強化した盾: 受ける攻撃-3', cb.player.hp, 70 - 7); }
+  { const cb = battle(['__spear', 'strike']); play(cb, 'strike'); expect('手札の槍: 攻撃+3', cb.enemies[0].hp, 100 - 9); }
+  { const cb = battle(['__spear', 'strike', '__drop_armor']); play(cb, 'strike'); const hp = cb.enemies[0].hp; play(cb, '__drop_armor'); expect('タグで絞って廃棄', cb.exhaustPile.map(x => x.id), ['__spear']); expect('廃棄後は補正なし', hp, 91); }
+  { const cb = battle(['__shield', '__spear', '__contest']); play(cb, '__contest'); expect('hand.tag.armor で威力が伸びる', cb.enemies[0].hp, 100 - (6 + 10 + 3)); }
+  {
+    const deck = ['__helm', ...Array(9).fill('defend')];
+    const cb = battle(deck);
+    const h0 = cb.hand.length;
+    cb.endTurn();
+    expect('手札の兜: 引く枚数+1（保留の兜＋6枚）', [h0, cb.hand.length], [5, 7]);
+  }
+  {
+    const deck: CardInst[] = ['__volley'].map(id => ({ uid: uid++, id, up: false }));
+    const cb = new Combat(c, { charId: char, hp: 70, maxHp: 70, deck, relics: [], enemies: ['dummy', 'dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    cb.enemies[0].statuses = { __lock: 2 }; cb.enemies[1].statuses = { __lock: 3 };
+    play(cb, '__volley');
+    expect('一人ずつ: 敵ごとに照準の数だけ当たる', cb.enemies.map(e => e.hp), [98, 97]);
+    expect('一人ずつ: 照準を消費', cb.enemies.map(e => e.statuses.__lock ?? 0), [0, 0]);
+  }
+  { const cb = battle(['strike']); cb.addStatus(cb.enemies[0], '__lock', 20); expect('状態の上限 12', cb.enemies[0].statuses.__lock, 12); cb.addStatus(cb.enemies[0], '__lock', 1); expect('上限で止まる', cb.enemies[0].statuses.__lock, 12); }
+  { const cb = battle(['__retreat']); play(cb, '__retreat'); expect('enemies.attacking: 攻撃予定の敵の数', cb.player.block, 4); }
+  { const cb = battle(['__retreat']); cb.enemies[0].intent = 'wait'; play(cb, '__retreat'); expect('攻撃予定でなければ0', cb.player.block, 0); }
+  for (const id of ['__shield', '__spear', '__helm', '__contest', '__drop_armor', '__volley', '__retreat']) c.cards.delete(id);
+  c.statuses.delete('__lock');
+}
+
+/* ----- Odysseus (fate): lock, stealth / ambush, Achilles' arms in hand ----- */
+if (c.characters.has('odysseus')) {
+  const od = (hand: string[], enemies = 1) => {
+    const deck: CardInst[] = hand.map(id => ({ uid: uid++, id: id.replace('+', ''), up: id.endsWith('+') }));
+    const cb = new Combat(c, { charId: 'odysseus', hp: 70, maxHp: 70, deck, relics: [], enemies: Array(enemies).fill('dummy'), seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    return cb;
+  };
+  const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
+  const armorsInHand = (cb: Combat) => cb.hand.filter(x => c.cards.get(x.id)?.tags?.includes('armor')).length;
+  {
+    const cb = od(['od_multilock', 'od_pierce']);
+    playOn(cb, 'od_multilock'); playOn(cb, 'od_pierce');
+    expect('オデュ: 射通しは照準1つにつき3', cb.enemies[0].hp, 94);
+    expect('オデュ: 照準を消費して射抜いた数を数える', [cb.enemies[0].statuses.od_lock ?? 0, cb.player.statuses.od_shots], [0, 2]);
+  }
+  { const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 30); expect('オデュ: 照準は12まで', cb.enemies[0].statuses.od_lock, 12); }
+  {
+    const cb = od(['od_horse_shadow', 'od_strike', 'od_strike']);
+    playOn(cb, 'od_horse_shadow');
+    expect('オデュ: 隠蔽中はアタック不可', cb.canPlay(cb.hand.find(x => x.id === 'od_strike')!), false);
+    cb.player.block = 0; cb.endTurn();
+    expect('オデュ: 隠蔽中は受ける攻撃が半分', cb.player.hp, 65);
+    expect('オデュ: 隠蔽が解けて奇襲', [cb.player.statuses.od_stealth ?? 0, cb.player.statuses.od_ambush], [0, 1]);
+    playOn(cb, 'od_strike');
+    expect('オデュ: 奇襲で1.5倍、使うと消える', [cb.enemies[0].hp, cb.player.statuses.od_ambush ?? 0], [91, 0]);
+  }
+  {
+    const cb = od(['od_shield', 'od_horse_shadow']);
+    playOn(cb, 'od_horse_shadow'); cb.player.block = 0; cb.endTurn();
+    expect('オデュ: 武具を持つと隠蔽が効かない（盾の-2だけ）', cb.player.hp, 62);
+    expect('オデュ: 武具は保留', cb.hand.some(x => x.id === 'od_shield'), true);
+  }
+  {
+    const cb = od(['od_spear', 'od_armor', 'od_don_armor']);
+    playOn(cb, 'od_don_armor');
+    expect('オデュ: 3つ目の武具で手放す選択', !!cb.choice, true);
+    cb.choose([cb.choice!.cards[0].uid]);
+    expect('オデュ: 武具は手札に2つまで', [armorsInHand(cb), cb.exhaustPile.length], [2, 1]);
+  }
+  { const cb = od(['od_spear']); cb.endTurn(); expect('オデュ: 手札の槍がターン終了時に4ダメージ', cb.enemies[0].hp, 96); }
+  {
+    const cb = od(['od_penelope', 'od_strike'], 2);
+    cb.enemies[0].statuses.od_lock = 2; cb.enemies[1].statuses.od_lock = 3;
+    playOn(cb, 'od_penelope');
+    expect('オデュ: 一矢は敵ごとに照準の数だけ4ダメージ', cb.enemies.map(e => 100 - e.hp), [8, 12]);
+    expect('オデュ: 一矢は使うたびに+1', cb.discard.find(x => x.id === 'od_penelope')?.vars?.bonus, 1);
+  }
+  {
+    const cb = od(['od_emerge', 'od_strike'], 2);
+    cb.player.statuses.od_stealth = 1; cb.player.statuses.od_troy = 1;
+    playOn(cb, 'od_emerge');
+    expect('オデュ: 木馬から出ると奇襲、供物で照準3と脆弱1', [cb.player.statuses.od_ambush, cb.enemies.map(e => [e.statuses.od_lock, e.statuses.vulnerable])], [1, [[3, 1], [3, 1]]]);
+  }
+  {
+    const cb = od(['od_comrades', 'od_strike']);
+    cb.energy = 4; playOn(cb, 'od_comrades');
+    expect('オデュ: 戦友で武具4つ・上限なし', armorsInHand(cb), 4);
+    playOn(cb, 'od_strike');
+    expect('オデュ: 4つそろうと神性でアタック+3', cb.enemies[0].hp, 91);
+  }
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

@@ -132,5 +132,42 @@
       "colorless"
     ],
     "color": "#1e5aa8"
+  },
+  {
+    "id": "odysseus",
+    "name": "オデュッセウス",
+    "title": "アーチャー／イタケの智将",
+    "intro": "トロイアを木馬で落とした智略の英雄。照準を重ねて撃ち抜き、木馬に隠れて奇襲する。「細工は流々、仕上げを御覧じろ、ってね」",
+    "hp": 70,
+    "gold": 99,
+    "energy": 3,
+    "draw": 5,
+    "deck": [
+      "od_strike",
+      "od_strike",
+      "od_strike",
+      "od_strike",
+      "od_defend",
+      "od_defend",
+      "od_defend",
+      "od_defend",
+      "od_multilock",
+      "od_pierce"
+    ],
+    "relics": [
+      "iphitos_bow"
+    ],
+    "portrait": {
+      "normal": "portrait.odysseus.normal",
+      "hurt": "portrait.odysseus.hurt",
+      "pinch": "portrait.odysseus.pinch",
+      "happy": "portrait.odysseus.happy"
+    },
+    "selectArt": "select.odysseus",
+    "cardPools": [
+      "odysseus",
+      "colorless"
+    ],
+    "color": "#6b7a2e"
   }
 ]

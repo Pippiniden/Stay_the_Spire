@@ -140,6 +140,7 @@
 | `select` | enum | `"choose"` | 選び方 `choose`=プレイヤーが選ぶ / `random`=ランダム / `top`=上から / `all`=すべて |
 | `count` | num | `1` | 枚数 |
 | `filter` | enum | `""` | 種類 `""`=どれでも / `attack`=アタック / `skill`=スキル / `power`=パワー / `status`=状態異常 / `curse`=呪い |
+| `tag` | string |  | タグ（このタグを持つカードだけ（空ならどれでも）） |
 | `prompt` | string |  | 選ぶときの案内文（空なら自動） |
 
 #### `upgradeCards` — カードを強化（この戦闘中）
@@ -288,6 +289,15 @@
 | --- | --- | --- | --- |
 | `times` * | num |  | 回数 |
 | `effects` | effects |  | 繰り返す効果 |
+
+#### `forEach` — 一人ずつ
+
+既定の受け手: `allEnemies`
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `effects` | effects |  | 一人ずつ行う効果（中の効果では target がその一人になる（例: 回数を target.lock にすると、敵ごとにその敵の照準の数だけ当たる）） |
+| `to` | target |  | 対象 |
 
 #### `if` — 条件で分ける
 
@@ -599,9 +609,14 @@
 
 ## 数値補正（modifiers）
 
+状態・レリック・カード（手札にある間 `handModifiers`）に付けます。
+
 ```json
 { "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }
 ```
+
+- カードの `tags`（自由な目印の配列）は、式で `hand.tag.<タグ>`（手札の枚数）・`card.tag.<タグ>` と読め、`moveCards` の `tag` で絞れます。
+- 状態の `max` は量の上限（式も可）です。
 
 ### 補正する数値（stat）
 
@@ -701,11 +716,11 @@
 ```
 式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
-hand.count・hand.attack… / draw.count / discard.count / exhaust.count / enemies（生きている敵の数）
+hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
 cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
 self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
-card.<変数名>（カードの変数）/ card.upgraded / card.cost
+card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）
 orbs.count（オーブの数）/ orbs.slots（枠の数）/ orbs.empty（空き枠）/ orbs.unique（種類の数）/ orbs.<オーブID>（その種類の数）
 orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数・左から何番目か）
 演算: + - * / %、比較 < <= > >= == !=、&& || !、a ? b : c、min max floor ceil round abs
@@ -847,6 +862,18 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `geis_path` | 道を変えぬ誓約 | 強化 | ターン開始時に引くカードが{stacks}枚増える。手札を捨てるたびにHPを1失う |
 | `geis_challenge` | 挑戦を拒まぬ誓約 | 強化 | 攻撃してくる相手への攻撃のダメージが{stacks}0%増える。受ける攻撃のダメージが{stacks}増える |
 | `mind_eye` | 心眼 | 強化 | 攻撃を受けるたび（ブロックしても）、次のターン開始時にブロックを{stacks}得る |
+| `od_lock` | 照準 | 強化 | オデュッセウスに狙われている（{stacks}）。射るカードで消費され、1つにつき1回撃ち抜かれる（最大12） |
+| `od_stealth` | 隠蔽 | 強化 | アタックを使えない。受ける攻撃のダメージが半分（手札に武具がある間は効かない）。ターン開始時に1減り（あと{stacks}）、解けると奇襲を得る |
+| `od_ambush` | 奇襲 | 強化 | 次に使うアタックのダメージが1.5倍 |
+| `od_trap` | 罠 | 強化 | 次に攻撃してきた相手に{stacks}ダメージを与える |
+| `od_shots` | 射抜いた数 | 強化 | この戦闘で消費した照準の数（{stacks}） |
+| `od_divine` | 神性 | 強化 | 武具を手札に何枚でも置ける。手札に武具が4枚ある間、アタックのダメージ+3 |
+| `od_soldiers` | 木馬の兵 | 強化 | 隠蔽中にスキルを使うたび、ランダムな敵に照準を1ずつ{stacks}回付ける |
+| `od_strategist` | 智謀の勇士 | 強化 | ターン終了時、隠蔽中ならブロックを6×{stacks}得る。そうでなければランダムな敵に照準を1ずつ2×{stacks}回付ける |
+| `od_troy` | 偽りし女神への供物 | 強化 | 隠蔽が解けるたびに、敵全体に照準3と脆弱1を与える（×{stacks}） |
+| `od_scheme` | 細工は流々 | 強化 | ターン開始時、ランダムな敵に照準を1ずつ{stacks}回付ける |
+| `od_nobody` | 誰でもない私 | 強化 | 手札に武具があっても隠蔽が効く |
+| `od_athena_used` | アテナの寵愛（使用済み） | 強化 | この戦闘ではもう女神の救いは来ない |
 
 ## 画面・部品・アクション
 

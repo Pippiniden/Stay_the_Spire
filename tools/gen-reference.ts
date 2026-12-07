@@ -66,7 +66,8 @@ p('## トリガー（triggers）', '', '状態・レリック・カード（手�
   '- `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）', '- 状態のトリガーでは `stacks` が自分の量、`"status": "$self"` が自分の状態IDを指します。', '');
 optTable('いつ（on）', EVENTS);
 optTable('誰に起きた時（by）', BY);
-p('## 数値補正（modifiers）', '', '```json', '{ "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }', '```', '');
+p('## 数値補正（modifiers）', '', '状態・レリック・カード（手札にある間 `handModifiers`）に付けます。', '', '```json', '{ "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }', '```', '',
+  '- カードの `tags`（自由な目印の配列）は、式で `hand.tag.<タグ>`（手札の枚数）・`card.tag.<タグ>` と読め、`moveCards` の `tag` で絞れます。', '- 状態の `max` は量の上限（式も可）です。', '');
 optTable('補正する数値（stat）', STATS);
 optTable('演算（op）', MOD_OPS);
 optTable('状態の旗（flags）', FLAGS);
