@@ -204,7 +204,13 @@ img { display: block; max-width: 100%; }
 .info-hp { margin: 0 0 8px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .info-intent { margin: 0 0 8px; }
 .info-card { display: flex; justify-content: center; margin-bottom: 10px; }
-.info-card .card { width: 150px; }
+.info-card .card { width: 132px; }
+/* the card's whole text under the enlarged card (on the dialog's dark panel; --c-parchment is not safe here, themes recolour it) */
+.card-full { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.35); color: var(--c-ink); text-align: center; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.card-full .ln { display: block; }
+.card-full b.p-up { color: #7dffa0; }
+.card-full b.p-down { color: #ff8a8a; }
+.card-full b.p-kw { color: #ffd27a; }
 .info-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .info-list li { display: flex; gap: 10px; align-items: flex-start; }
 .info-list img { width: 28px; height: 28px; flex: none; }
@@ -431,6 +437,7 @@ span.codex-icon { border-radius: 50%; background: #2a2c35; }
 .codex-cardpair { display: flex; justify-content: center; gap: 12px; margin: 0; }
 .codex-cardpair figure { margin: 0; width: 132px; text-align: center; }
 .codex-cardpair figcaption { margin-top: 4px; font-size: 12px; color: var(--c-muted); }
+.codex-cardpair .card-full { margin: 6px 0 0; padding: 6px; font-size: 12px; }
 .codex-meta { margin: 0; font-size: 13px; color: var(--c-muted); text-align: center; }
 .codex-detail h4 { margin: 0; font-size: 13px; color: var(--c-muted); letter-spacing: .1em; }
 .codex-detail .info-hp { text-align: center; margin: 0; }

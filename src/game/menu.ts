@@ -5,7 +5,7 @@ import { storageKey } from '../engine/content.ts';
 import { glossary } from '../engine/describe.ts';
 import { potionText } from '../engine/run-effects.ts';
 import { ascensionLevels } from '../engine/ascension.ts';
-import { renderCard } from './cards.ts';
+import { renderCard, cardFullText } from './cards.ts';
 import { assetUrl, img } from './assets.ts';
 import { esc } from './widgets.ts';
 import { settings, saveSettings, uiRules } from './settings.ts';
@@ -305,7 +305,7 @@ export class SysUi {
       w.appendChild(renderCard(c, { uid: -1, id: d.id, up }));
       const cap = document.createElement('figcaption');
       cap.textContent = up ? this.t('codex.upgraded', '強化後') : this.t('codex.base', '強化前');
-      w.appendChild(cap);
+      w.append(cap, cardFullText(c, { uid: -1, id: d.id, up }));
       return w;
     };
     pair.appendChild(one(false));

@@ -720,6 +720,14 @@ if (c.characters.has('odysseus')) {
     expect('オデュ: 一矢は敵ごとに照準の数だけ4ダメージ', cb.enemies.map(e => 100 - e.hp), [8, 12]);
     expect('オデュ: 一矢は使うたびに+1', cb.discard.find(x => x.id === 'od_penelope')?.vars?.bonus, 1);
   }
+  for (const id of ['od_pierce', 'od_volley', 'od_penelope']) {
+    const cb = od([id], 2);
+    for (const e of cb.enemies) e.statuses.od_lock = 3;
+    cb.enemies[0].hp = 1;
+    playOn(cb, id);
+    const second = id === 'od_pierce' ? [100, 3] : [id === 'od_volley' ? 91 : 88, 0];
+    expect(`オデュ: ${id} で倒しても別の敵の照準はただ消えない`, [cb.enemies[1].hp, cb.enemies[1].statuses.od_lock ?? 0], second);
+  }
   {
     const cb = od(['od_emerge', 'od_strike'], 2);
     cb.player.statuses.od_stealth = 1; cb.player.statuses.od_troy = 1;

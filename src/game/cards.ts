@@ -37,6 +37,14 @@ export function renderCard(c: Content, card: CardInst | CardDef, opts: CardOpts 
   return el;
 }
 
+/** the whole card text outside the card face, for the enlarged views (long texts are cut off on the face) */
+export function cardFullText(c: Content, card: CardInst, opts: CardOpts = {}): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'card-full';
+  el.innerHTML = partsHtml(describeCard(c, cardView(c, card), opts.combat, opts.target));
+  return el;
+}
+
 /** refresh the parts that change during combat (numbers, cost) without rebuilding the card */
 export function fillCard(c: Content, el: HTMLElement, card: CardInst | CardDef, opts: CardOpts) {
   const inst = 'uid' in card ? card : null;

@@ -6,7 +6,7 @@ import { canUpgrade } from '../engine/content.ts';
 import { currentNode, reachable, enterNode, takeGold, takeRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
 import { statusText, glossary } from '../engine/describe.ts';
 import { img, assetUrl } from './assets.ts';
-import { renderCard, fillCard } from './cards.ts';
+import { renderCard, fillCard, cardFullText } from './cards.ts';
 import { skinClass } from './skins.ts';
 import { beginBattle, selectCard, playCard, tapEnemy } from './battle.ts';
 import { potionText } from '../engine/run-effects.ts';
@@ -317,7 +317,7 @@ function drawInfo(n: Node, app: App) {
       const g = def ? glossary(c, def) : [];
       const ul = document.createElement('ul'); ul.className = 'info-list';
       ul.innerHTML = g.map(x => `<li><div><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div></li>`).join('');
-      el.append(wrap, ul);
+      el.append(wrap, cardFullText(c, info.card, { combat: app.combat ?? undefined }), ul);
       return;
     }
     if (info.kind === 'enemy') {

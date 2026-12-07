@@ -333,6 +333,8 @@ export class Combat {
       enemies: this.enemies.filter(e => e.alive).length,
       ...this.tally,
     };
+    // nested effects pass the parent's variables in: recount from zero
+    for (const k in v) if (k.startsWith('hand.tag.')) delete v[k];
     const types: Record<string, number> = { attack: 0, skill: 0, power: 0, status: 0, curse: 0 };
     for (const c of this.hand) {
       const d = this.view(c);
@@ -455,7 +457,8 @@ export class Combat {
     const friends = all.filter(c => c.side === ctx.source.side);
     switch (sel) {
       case 'self': return ctx.source.alive || this.ending ? [ctx.source] : [];
-      case 'target': return ctx.target && ctx.target.alive ? [ctx.target] : foes.slice(0, 1);
+      // a target that has died gets nothing: later effects must not spill onto another enemy
+      case 'target': return ctx.target ? (ctx.target.alive ? [ctx.target] : []) : foes.slice(0, 1);
       case 'allEnemies': return foes;
       case 'randomEnemy': return foes.length ? [this.rng.pick(foes)] : [];
       case 'allAllies': return friends;
