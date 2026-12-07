@@ -196,12 +196,13 @@ export const EFFECTS: Record<string, EffectOp> = {
       select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT },
       count: { type: 'num', default: 1, label: '枚数' },
       filter: { type: 'enum', default: '', label: '種類', options: CARD_TYPES },
+      tag: { type: 'string', label: 'タグ', help: 'このタグを持つカードだけ（空ならどれでも）' },
       prompt: { type: 'string', label: '選ぶときの案内文', help: '空なら自動' },
     },
     defaultTo: null,
     *run(cb, ctx, e) {
       const from = String(e.from ?? 'hand'), to = String(e.dest ?? 'exhaust');
-      const cards = yield* cb.pickCards(ctx, { pile: from, select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''), prompt: String(e.prompt ?? '') || cb.text(`choice.move.${to}`) });
+      const cards = yield* cb.pickCards(ctx, { pile: from, select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''), tag: String(e.tag ?? ''), prompt: String(e.prompt ?? '') || cb.text(`choice.move.${to}`) });
       cb.moveCards(cards, from, to);
     },
   },
@@ -369,6 +370,19 @@ export const EFFECTS: Record<string, EffectOp> = {
     *run(cb, ctx, e) {
       const n = num(e, 'times', ctx);
       for (let i = 0; i < n && !cb.over; i++) yield* cb.runEffects((e.effects as Effect[]) || [], { ...ctx, vars: { ...ctx.vars, i } }, ctx.cardDef);
+    },
+  },
+  forEach: {
+    label: '一人ずつ', group: 'flow',
+    params: { effects: { type: 'effects', label: '一人ずつ行う効果', help: '中の効果では target がその一人になる（例: 回数を target.lock にすると、敵ごとにその敵の照準の数だけ当たる）' }, to: { type: 'target', label: '対象' } },
+    defaultTo: 'allEnemies',
+    text: '1体ずつ: {effects}',
+    *run(cb, ctx, e, who) {
+      // the card is not passed on, so "target" inside means this one combatant even on an all-enemies card
+      for (const t of who) {
+        if (cb.over) return;
+        if (t.alive) yield* cb.runEffects((e.effects as Effect[]) || [], { ...ctx, target: t });
+      }
     },
   },
   if: {
