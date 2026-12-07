@@ -64,11 +64,17 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
     effects('cards', d.id, '効果', d.effects);
     effects('cards', d.id, '強化後の効果', d.upgrade?.effects);
     triggers('cards', d.id, d.handTriggers);
+    (d.handTriggers ?? []).forEach((t, i) => { if (t.on !== 'turnEnd') err('cards', d.id, `手札にある間のトリガー${i + 1}: いまは turnEnd だけが働きます`); });
+    modifiers('cards', d.id, d.handModifiers);
+    modifiers('cards', d.id, d.upgrade?.handModifiers);
     if (d.playIf) { const m = checkExpr(d.playIf); if (m) err('cards', d.id, `使用条件: ${m}`); }
     if (!d.pools?.length && !['special', 'starter'].includes(d.rarity)) warn('cards', d.id, 'どの報酬プールにも入っていないので報酬に出ません');
     asset('cards', d.id, d.art);
   }
-  for (const d of c.statuses.values()) { triggers('statuses', d.id, d.triggers); modifiers('statuses', d.id, d.modifiers); asset('statuses', d.id, d.icon); }
+  for (const d of c.statuses.values()) {
+    triggers('statuses', d.id, d.triggers); modifiers('statuses', d.id, d.modifiers); asset('statuses', d.id, d.icon);
+    if (d.max !== undefined) { const m = checkExpr(d.max); if (m) err('statuses', d.id, `上限: ${m}`); }
+  }
   for (const d of c.relics.values()) { triggers('relics', d.id, d.triggers); modifiers('relics', d.id, d.modifiers); asset('relics', d.id, d.icon); runEffects('relics', d.id, '拾った時', d.onPickup); }
   for (const ev of c.events.values()) {
     const pages = Object.keys(ev.pages ?? {});

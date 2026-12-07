@@ -53,11 +53,11 @@ export const BGM_SLOTS: Opt[] = [...SCREENS.filter(([k]) => k !== 'BATTLE'), ['b
 
 export const VAR_HELP = `式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
-hand.count・hand.attack… / draw.count / discard.count / exhaust.count / enemies（生きている敵の数）
+hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
 cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
 self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
-card.<変数名>（カードの変数）/ card.upgraded / card.cost
+card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）
 orbs.count（オーブの数）/ orbs.slots（枠の数）/ orbs.empty（空き枠）/ orbs.unique（種類の数）/ orbs.<オーブID>（その種類の数）
 orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数・左から何番目か）
 演算: + - * / %、比較 < <= > >= == !=、&& || !、a ? b : c、min max floor ceil round abs`;

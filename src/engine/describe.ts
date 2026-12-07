@@ -97,6 +97,7 @@ export function describeEffect(c: Content, e: Effect, card: CardDef | null, cb?:
       });
     }
     case 'channel': case 'evoke': case 'orbPassive': case 'removeOrb': case 'orbVar': case 'orbSlots': return describeOrbEffect(c, e);
+    case 'forEach': return fill(tpl('forEach'), { effects: join(((e.effects as Effect[]) || []).map(x => describeEffect(c, x, card, cb)), '、') });
     case 'repeat': return fill(tpl('repeat'),{ times: fmtNum(e, 'times', 'plain'), effects: join(((e.effects as Effect[]) || []).map(x => describeEffect(c, x, card, cb, target)), '、') });
     case 'if': {
       const then = join(((e.then as Effect[]) || []).map(x => describeEffect(c, x, card, cb, target)), '、');

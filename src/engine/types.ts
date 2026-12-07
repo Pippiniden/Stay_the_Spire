@@ -38,10 +38,14 @@ export interface CardDef {
   keywords?: string[];
   /** extra condition to be playable, e.g. "hand.attack == hand.count" */
   playIf?: string;
-  /** effects that run while the card sits in hand (Burn-like status cards) */
+  /** effects that run while the card sits in hand (Burn-like status cards; turnEnd only) */
   handTriggers?: Trigger[];
+  /** number changes that apply to the player while the card sits in hand (like a status) */
+  handModifiers?: Modifier[];
+  /** free labels for grouping cards, read as hand.tag.<tag> / card.tag.<tag> and used by moveCards' tag filter */
+  tags?: string[];
   /** fields replaced when the card is upgraded */
-  upgrade?: Partial<Pick<CardDef, 'name' | 'cost' | 'effects' | 'keywords' | 'target' | 'text' | 'playIf' | 'art'>>;
+  upgrade?: Partial<Pick<CardDef, 'name' | 'cost' | 'effects' | 'keywords' | 'target' | 'text' | 'playIf' | 'art' | 'handTriggers' | 'handModifiers'>>;
   /** reward pools this card belongs to (a character draws rewards from its cardPools) */
   pools?: string[];
   /** false = not listed in the codex */
@@ -133,6 +137,8 @@ export interface StatusDef {
   allowNegative?: boolean;
   desc: string;                 // {stacks} is replaced
   flags?: StatusFlag[];
+  /** upper limit of the stacks (expression; stacks above it are dropped) */
+  max?: Num;
   modifiers?: Modifier[];
   triggers?: Trigger[];
   /** vfx preset played when gained */

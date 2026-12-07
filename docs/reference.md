@@ -140,6 +140,7 @@
 | `select` | enum | `"choose"` | 選び方 `choose`=プレイヤーが選ぶ / `random`=ランダム / `top`=上から / `all`=すべて |
 | `count` | num | `1` | 枚数 |
 | `filter` | enum | `""` | 種類 `""`=どれでも / `attack`=アタック / `skill`=スキル / `power`=パワー / `status`=状態異常 / `curse`=呪い |
+| `tag` | string |  | タグ（このタグを持つカードだけ（空ならどれでも）） |
 | `prompt` | string |  | 選ぶときの案内文（空なら自動） |
 
 #### `upgradeCards` — カードを強化（この戦闘中）
@@ -288,6 +289,15 @@
 | --- | --- | --- | --- |
 | `times` * | num |  | 回数 |
 | `effects` | effects |  | 繰り返す効果 |
+
+#### `forEach` — 一人ずつ
+
+既定の受け手: `allEnemies`
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `effects` | effects |  | 一人ずつ行う効果（中の効果では target がその一人になる（例: 回数を target.lock にすると、敵ごとにその敵の照準の数だけ当たる）） |
+| `to` | target |  | 対象 |
 
 #### `if` — 条件で分ける
 
@@ -473,6 +483,15 @@
 | `select` | enum | `"choose"` | 選び方 `choose`=プレイヤーが選ぶ / `random`=ランダム |
 | `filter` | enum | `""` | 種類 `""`=どれでも / `attack`=アタック / `skill`=スキル / `power`=パワー / `status`=状態異常 / `curse`=呪い |
 
+#### `enchantCards` — カードにエンチャントを付ける
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `ench` * | string |  | エンチャント（rules.json → enchantments のID） |
+| `count` | num | `1` | 枚数 |
+| `select` | enum | `"choose"` | 選び方 `choose`=プレイヤーが選ぶ / `random`=ランダム |
+| `filter` | enum | `""` | 種類 `""`=どれでも / `attack`=アタック / `skill`=スキル / `power`=パワー / `status`=状態異常 / `curse`=呪い |
+
 #### `duplicateCard` — カードを複製する
 
 | 項目 | 型 | 既定 | 説明 |
@@ -509,6 +528,7 @@
 | 項目 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- |
 | `relic` | relic |  | レリック（空なら持っている中からランダム（初期レリックは除く）） |
+| `starter` | bool | `false` | 初期レリックを失う（ボスのレリックとの交換用） |
 
 ### 組み合わせ・進行
 
@@ -589,9 +609,14 @@
 
 ## 数値補正（modifiers）
 
+状態・レリック・カード（手札にある間 `handModifiers`）に付けます。
+
 ```json
 { "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }
 ```
+
+- カードの `tags`（自由な目印の配列）は、式で `hand.tag.<タグ>`（手札の枚数）・`card.tag.<タグ>` と読め、`moveCards` の `tag` で絞れます。
+- 状態の `max` は量の上限（式も可）です。
 
 ### 補正する数値（stat）
 
@@ -678,17 +703,24 @@
 | `dark` | 闇のオーブ | 発動: 敵1体に6ダメージ ターン終了時: 発動のダメージが6増える |
 | `plasma` | プラズマのオーブ | ターン開始時: エネルギーを1得る 発動: エネルギーを2得る |
 | `venom` | 毒霧のオーブ | ターン終了時: 敵全体に毒を1与える 発動: 敵全体に毒を4与える |
+| `wessex` | ウェセックスの竜 | ターン終了時: ブロックを3得る 発動: ブロックを7得る |
+| `kent` | ケントの白馬 | ターン終了時: 次のターンにカードを1枚多く引く 発動: カードを2枚引く |
+| `essex` | エセックスのサクス | ターン終了時: ランダムな敵に4ダメージ 発動: ランダムな敵に9ダメージ |
+| `sussex` | サセックスの燕 | ターン終了時: 敵全体に2ダメージ 発動: 敵全体に5ダメージ |
+| `mercia` | マーシアの金十字 | ターン開始時: エネルギーを1得る 発動: エネルギーを2得る |
+| `northumbria` | ノーサンブリアの聖旗 | 発動: 敵1体に6ダメージ ターン終了時: 発動のダメージが5増える |
+| `east_anglia` | イースト・アングリアの三冠 | ターン開始時: ランダムな敵に脆弱を1与える 発動: 敵全体に弱体と脆弱を1与える |
 
 ## 式で使える変数
 
 ```
 式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
-hand.count・hand.attack… / draw.count / discard.count / exhaust.count / enemies（生きている敵の数）
+hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
 cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
 self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
-card.<変数名>（カードの変数）/ card.upgraded / card.cost
+card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）
 orbs.count（オーブの数）/ orbs.slots（枠の数）/ orbs.empty（空き枠）/ orbs.unique（種類の数）/ orbs.<オーブID>（その種類の数）
 orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数・左から何番目か）
 演算: + - * / %、比較 < <= > >= == !=、&& || !、a ? b : c、min max floor ceil round abs
@@ -743,7 +775,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `metallicize` | 鉄の意志 | 強化 | ターン終了時にブロックを{stacks}得る |
 | `plated_armor` | 装甲板 | 強化 | ターン終了時にブロックを{stacks}得る。攻撃でHPを失うと1減る |
 | `regeneration` | 再生 | 強化 | ターン終了時にHPを{stacks}回復し、再生が1減る |
-| `ritual` | 儀式 | 強化 | ターン終了時に筋力を{stacks}得る |
+| `ritual` | 自己増殖 | 強化 | ターン終了時に筋力を{stacks}得る |
 | `vigor` | 気迫 | 強化 | 次に使うアタックのダメージが{stacks}増える |
 | `double_damage` | 倍撃 | 強化 | 攻撃のダメージが2倍になる（あと{stacks}ターン） |
 | `double_tap` | 連撃の構え | 強化 | 次の{stacks}枚のアタックは2回使われる |
@@ -767,13 +799,13 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `brutality` | 残虐 | 強化 | ターン開始時にHPを{stacks}失い、カードを{stacks}枚引く |
 | `panache` | 見栄 | 強化 | 1ターンにカードを5枚使うたびに相手全員に{stacks}ダメージ |
 | `sadistic` | 嗜虐 | 強化 | 相手に弱体を与えるたび、その相手に{stacks}ダメージ |
-| `malleable` | 可塑 | 強化 | 攻撃でHPを失うたびにブロックを{stacks}得て、可塑が1増える |
-| `curl_up` | 丸まり | 強化 | 初めて攻撃でHPを失ったとき、ブロックを{stacks}得る |
-| `angry` | 憤怒 | 強化 | 攻撃でHPを失うたびに筋力を{stacks}得る |
-| `sharp_hide` | 鋭い皮 | 強化 | 相手がアタックを使うたび、その相手に{stacks}ダメージ |
+| `malleable` | 自己修復 | 強化 | 攻撃でHPを失うたびにブロックを{stacks}得て、自己修復が1増える |
+| `curl_up` | 自己防衛 | 強化 | 初めて攻撃でHPを失ったとき、ブロックを{stacks}得る |
+| `angry` | 報復モード | 強化 | 攻撃でHPを失うたびに筋力を{stacks}得る |
+| `sharp_hide` | 反撃プロトコル | 強化 | 相手がアタックを使うたび、その相手に{stacks}ダメージ |
 | `curiosity` | 好奇心 | 強化 | 相手がパワーを使うたびに筋力を{stacks}得る |
 | `beat_of_death` | 死の鼓動 | 強化 | 相手がカードを使うたび、その相手に{stacks}ダメージ |
-| `spore_cloud` | 胞子雲 | 強化 | 倒れたとき、相手に脆弱を{stacks}与える |
+| `spore_cloud` | 感染拡大 | 強化 | 倒れたとき、相手に脆弱を{stacks}与える |
 | `flight` | 飛行 | 強化 | 受ける攻撃のダメージが半分になる。攻撃でHPを失うと1減る |
 | `invincible` | 不壊 | 強化 | 1ターンに失うHPは合計{stacks}まで |
 | `fading` | 消滅 | 強化 | {stacks}ターン後に消える |
@@ -786,7 +818,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `entangled` | 拘束 | 弱体 | アタックを使えない（あと{stacks}ターン） |
 | `no_draw` | ドロー不可 | 弱体 | このターンはカードを引けない |
 | `draw_down` | 手札減少 | 弱体 | ターン開始時に引くカードが1枚減る（あと{stacks}ターン） |
-| `hex` | 呪縛 | 弱体 | アタック以外を使うたびに幻惑を{stacks}枚山札に加える |
+| `hex` | 呪縛 | 弱体 | アタック以外を使うたびにノイズを{stacks}枚山札に加える |
 | `strength_down` | 筋力低下 | 弱体 | ターン終了時に筋力を{stacks}失う |
 | `dexterity_down` | 敏捷低下 | 弱体 | ターン終了時に敏捷を{stacks}失う |
 | `shackled` | 枷 | 弱体 | ターン終了時に失っていた筋力{stacks}を取り戻す |
@@ -808,6 +840,27 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `electro` | 誘雷 | 強化 | 雷のオーブのダメージが敵全体に当たる |
 | `bias` | 偏向 | 弱体 | ターン開始時に集中を{stacks}失う |
 | `cold_core` | 冷却核 | 強化 | 氷のオーブを生成するたびにカードを{stacks}枚引く |
+| `royal_authority` | 王威 | 強化 | 竜・サクス・燕・聖旗の紋章の数値が{stacks}増える（マイナスなら減る） |
+| `authority_wane` | 王威の陰り | 弱体 | ターン開始時に王威を{stacks}失う |
+| `faith_protection` | 信仰の加護 | 強化 | ターン開始時、いちばん古い紋章の常時効果をさらに{stacks}回働かせる |
+| `sword_forge` | 無尽の剣製 | 強化 | ターン開始時に光の剣を{stacks}枚手札に加える |
+| `sword_return` | 剣の還元 | 強化 | カードが廃棄されるたびにブロックを{stacks}得る |
+| `all_england` | 全イングランド王 | 強化 | ターン開始時に次の王国の紋章を{stacks}つ生成する（巡幸） |
+| `lion_crest` | 獅子の紋章 | 強化 | ターン終了時、紋章が3つ以上並んでいればブロックを{stacks}得る |
+| `douji_sync` | 同調 | 強化 | 童子切安綱との同調（{stacks}割）。攻撃のダメージが{stacks}増える。5以上: 得るブロックが半分。7以上: 攻撃のダメージが1.5倍、ターン終了時にHPを3失う。10に達すると化け物と化し、HPを12失って同調が3に戻る |
+| `thunder_charge` | 雷気 | 強化 | 次にアタックを使った時、敵全体に{stacks}ダメージの雷を落とす |
+| `mystic_slayer` | 神秘殺し | 強化 | 最大HPが50以上の相手（化け物）への攻撃のダメージが{stacks}0%増える |
+| `mugen_buren` | 無窮の武練 | 強化 | 同調によってブロックが減らず、HPも失わない |
+| `oni_form` | 鬼神化 | 強化 | ターン開始時に筋力を{stacks}得て、同調が1上がる |
+| `third_eye` | 第三の眼 | 強化 | ターン開始時に雷気を{stacks}得る |
+| `progress` | 巡幸 | 強化 | 次に巡る王国: {stacks}番目（1竜・2白馬・3サクス・4燕・5金十字・6聖旗・7三冠の順に巡る） |
+| `stones_thrown` | 投石 | 強化 | この戦闘で投げた石つぶての数（{stacks}） |
+| `burst_shot` | 炸裂弾 | 強化 | 石つぶてを使うたび、敵全体に{stacks}ダメージ |
+| `mystic_boat` | 不思議な小舟 | 強化 | ターン開始時に石つぶてを{stacks}枚手札に加える |
+| `geis` | 誓約 | 強化 | 結んだゲッシュの数（{stacks}） |
+| `geis_path` | 道を変えぬ誓約 | 強化 | ターン開始時に引くカードが{stacks}枚増える。手札を捨てるたびにHPを1失う |
+| `geis_challenge` | 挑戦を拒まぬ誓約 | 強化 | 攻撃してくる相手への攻撃のダメージが{stacks}0%増える。受ける攻撃のダメージが{stacks}増える |
+| `mind_eye` | 心眼 | 強化 | 攻撃を受けるたび（ブロックしても）、次のターン開始時にブロックを{stacks}得る |
 
 ## 画面・部品・アクション
 
@@ -872,6 +925,9 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `result.portrait` | 結果画面の顔 |
 | `result.title` | 勝敗 |
 | `result.stats` | 記録 |
+| `result.score` | スコアとシード |
+| `charselect.seed` | シード指定ボタンの文字 |
+| `history.list` | これまでの冒険の記録（タイトルの「記録」） |
 | `run.potions` | ポーションの枠（タップで使う・捨てる） |
 | `reward.relicTitle` | ボスのレリックを選ぶシートの見出し |
 | `reward.relicChoices` | ボスのレリックの候補（タップで1つ取る） |
@@ -891,6 +947,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `event.name` | イベントの名前 |
 | `event.text` | イベントの文章 |
 | `event.options` | イベントの選択肢（ボタンの列） |
+| `rest.actions` | 焚き火の追加の行動（レリックや rules.rest.actions。掘る・瞑想など） |
 | `deckpick.title` | デッキから選ぶ時の案内文 |
 | `deckpick.cards` | 選べるカード |
 | `deckpick.confirm` | 決定ボタン |
@@ -925,6 +982,8 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `discardPotion` | メニューで選んだポーションを捨てる |
 | `closePotion` | ポーションのメニューを閉じる |
 | `closeRelicChoice` | ボスのレリックのシートを閉じる（あとで選ぶ） |
+| `setSeed` | 次の冒険のシードを入力する（空ならランダム） |
+| `clearHistory` | 冒険の記録を消す |
 
 ### UIスキンの部品（skin）
 
