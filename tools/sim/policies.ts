@@ -2,6 +2,7 @@
 import { greedy } from './policy/greedy.ts';
 import { makeSearch } from './policy/search.ts';
 import { withBuild } from './policy/build.ts';
+import { withModel } from './policy/model.ts';
 import type { Policy } from './policy/types.ts';
 
 export type SimArgs = Record<string, string>;
@@ -24,5 +25,7 @@ export function makePolicy(name: string, args: SimArgs): Policy {
   if (!f) throw new Error(`bot=${name} はありません（${POLICY_NAMES().join(' / ')}）`);
   // build=auto|<build id> (tools/sim/builds.json) makes deck building follow a build plan; none = the bot's own picks
   const build = args.build ?? 'none';
-  return build === 'none' ? f(args) : withBuild(f(args), build);
+  const p = build === 'none' ? f(args) : withBuild(f(args), build);
+  // pick=model: deck building from the trained deck model (tools/sim/models/<char>.json, npm run sim:train)
+  return args.pick === 'model' ? withModel(p) : p;
 }

@@ -15,6 +15,7 @@
     "sim:cards": "node --experimental-strip-types --no-warnings tools/sim/cards.ts",
     "sim:pairs": "node --experimental-strip-types --no-warnings tools/sim/pairs.ts",
     "sim:decks": "node --experimental-strip-types --no-warnings tools/sim/decks.ts",
+    "sim:train": "node --experimental-strip-types --no-warnings tools/sim/train.ts",
     "test": "node --experimental-strip-types --no-warnings tools/test-mechanics.ts",
     "art": "node tools/gen-placeholder-art.mjs",
     "docs": "node --experimental-strip-types --no-warnings tools/gen-reference.ts"
