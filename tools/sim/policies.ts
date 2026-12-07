@@ -1,6 +1,7 @@
 /* bot=<name> → policy. Workers build their own copy from the same name + args, so options must be plain data. */
 import { greedy } from './policy/greedy.ts';
 import { makeSearch } from './policy/search.ts';
+import { withBuild } from './policy/build.ts';
 import type { Policy } from './policy/types.ts';
 
 export type SimArgs = Record<string, string>;
@@ -21,5 +22,7 @@ export const POLICY_NAMES = () => Object.keys(FACTORIES);
 export function makePolicy(name: string, args: SimArgs): Policy {
   const f = FACTORIES[name];
   if (!f) throw new Error(`bot=${name} はありません（${POLICY_NAMES().join(' / ')}）`);
-  return f(args);
+  // build=auto|<build id> (tools/sim/builds.json) makes deck building follow a build plan; none = the bot's own picks
+  const build = args.build ?? 'none';
+  return build === 'none' ? f(args) : withBuild(f(args), build);
 }

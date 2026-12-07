@@ -9,6 +9,7 @@ import { loadNodeContent } from '../node-content.ts';
 import { actCount } from '../../src/engine/run.ts';
 import { playRun, TURN_CAP, type RunOptions, type RunResult } from './runner.ts';
 import { makePolicy, type SimArgs } from './policies.ts';
+import { checkBuilds, plansFor } from './policy/build.ts';
 import type { WorkerJob, WorkerTask } from './worker.ts';
 
 const args: SimArgs = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
@@ -21,6 +22,8 @@ const policy = makePolicy(BOT, args);
 const { content: c } = await loadNodeContent();
 const charId = String(args.char ?? [...c.characters.keys()][0]);
 if (!c.characters.has(charId)) throw new Error(`char=${charId} はありません（${[...c.characters.keys()].join(' / ')}）`);
+checkBuilds(c);
+if (args.build && args.build !== 'none' && args.build !== 'auto' && !plansFor(charId).some(p => p.id === args.build)) throw new Error(`build=${args.build} は ${charId} のビルドにありません（${plansFor(charId).map(p => p.id).join(' / ') || 'なし'}）`);
 
 // the bot's seed keeps the original simulator's numbering (77 + run index), so results stay comparable
 const jobs: RunOptions[] = Array.from({ length: RUNS }, (_, r) => ({ seed: SEED + r, botSeed: 77 + (SEED - 1000) + r, reseed: RESEED }));
@@ -70,5 +73,16 @@ console.log('1戦のHP損失（平均 · 戦闘数）: ' + Array.from({ length: 
 }).filter(Boolean).join(' ')).join(' / '));
 console.log(`ショップ ${(shops / RUNS).toFixed(1)}回/ラン（平均 ${shops ? Math.round(sum(r => r.spent) / shops) : 0}ゴールド使用・削除 ${sum(r => r.removed)}回）· イベント ${(sum(r => r.events) / RUNS).toFixed(1)}回/ラン`);
 console.log('負けた遭遇: ' + tally(results.flatMap(r => r.deathEnc ? [r.deathEnc] : [])).map(([k, v]) => `${k} ${v}`).join(' / '));
+// build plans: win rate per build followed, and by how many core cards the deck ended with
+if (results.some(r => r.tags?.build !== undefined)) {
+  const rate = (rs: RunResult[]) => rs.length ? `${(rs.filter(r => r.won).length / rs.length * 100).toFixed(1)}%` : '-';
+  const builds = [...new Set(results.map(r => String(r.tags!.build)))];
+  console.log('ビルド別: ' + builds.map(b => {
+    const rs = results.filter(r => r.tags!.build === b);
+    return `${b} ${rs.length}ラン 勝率 ${rate(rs)}（コア平均 ${(rs.reduce((s, r) => s + Number(r.tags!.core), 0) / rs.length).toFixed(1)}枚）`;
+  }).join(' / '));
+  const byCore = [0, 1, 2, 3].map(k => results.filter(r => r.tags!.build !== 'none' && (k < 3 ? Number(r.tags!.core) === k : Number(r.tags!.core) >= 3)));
+  console.log('コア枚数別の勝率: ' + byCore.map((rs, k) => `${k < 3 ? k : '3+'}枚 ${rate(rs)}（${rs.length}）`).join(' / '));
+}
 const capped = tally(results.flatMap(r => r.capped));
 if (capped.length) console.log(`⚠ ${TURN_CAP} ターンで決着せず打ち切った戦闘（勝ち扱いで進む）: ` + capped.map(([k, v]) => `${k} ${v}`).join(' / '));

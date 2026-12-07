@@ -224,7 +224,18 @@ function plan(root: Combat, m: Memory, info: FightInfo, budget: number,
     let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].v > open[bi].v) bi = i;
     const node = open.splice(bi, 1)[0];
     for (const mv of moves(node.cb, info)) {
-      for (const { cb, act } of expand(node.cb, mv, 12)) {
+      const results = expand(node.cb, mv, 12);
+      // a move that reveals something: the answers to its choices are picked after seeing what was revealed,
+      // so it is one chance node for the move (each world picks its own answers), not one per answer path
+      if (chance && results.length && revealed(node.cb, results[0].cb)) {
+        const act: Act = { ...mv, answers: [] };
+        const r = chance(node.cb, act);
+        used += 1 + r.nodes;
+        if (r.value > best.value) best = { acts: [...node.acts, act], value: r.value, nodes: used };
+        if (used >= budget) break;
+        continue;
+      }
+      for (const { cb, act } of results) {
         used++;
         const key = stateKey(cb);
         if (seen.has(key)) continue;
@@ -244,6 +255,41 @@ function plan(root: Combat, m: Memory, info: FightInfo, budget: number,
   return best;
 }
 
+/** play `act` in world `w` with the best answers to its choices (searched a little further after each); its value */
+function bestPath(w: Combat, act: Act, m: Memory, info: FightInfo, nodes: number): { value: number; nodes: number; answers: number[][] } {
+  const i = act.k === 'card' ? w.hand.findIndex(x => x.uid === act.uid) : -1;
+  if (act.k === 'card' ? i < 0 || !w.canPlay(w.hand[i]) : !w.canUsePotion(act.uid)) return { value: evaluate(w, m, info), nodes: 1, answers: [] };
+  const paths = expand(w, act, 12);
+  const per = Math.max(10, Math.floor(nodes / paths.length));
+  let best = { value: -Infinity, nodes: 0, answers: [] as number[][] }, used = 0;
+  for (const { cb, act: a } of paths) {
+    const p = cb.over ? { value: evaluate(cb, m, info), nodes: 1 } : plan(cb, m, info, paths.length > 1 ? per : nodes);
+    used += p.nodes;
+    if (p.value > best.value) best = { value: p.value, nodes: 0, answers: a.answers };
+  }
+  best.nodes = used;
+  return best;
+}
+
+/** answers for a chance move about to happen for real: every answer path is tried in a few worlds that keep what this
+    move will show (the same draws) but hide what comes after, and the best on average is taken */
+function chooseAnswers(cb: Combat, a: Act, m: Memory, info: FightInfo, o: SearchOptions, ctx: BotCtx): number[][] {
+  const paths = expand(cb, a, 12);
+  if (paths.length <= 1) return paths[0]?.act.answers ?? [];
+  let best: number[][] = [], bestV = -Infinity;
+  const per = Math.max(10, Math.floor(o.chanceNodes / o.k));
+  for (const { cb: after, act } of paths) {
+    let v = 0;
+    for (let k = 0; k < o.k; k++) {
+      const w = after.clone();
+      if (!w.over) redetermine(w, ctx.rng);
+      v += w.over ? evaluate(w, m, info) : plan(w, m, info, per).value;
+    }
+    if (v > bestV) { bestV = v; best = act.answers; }
+  }
+  return best;
+}
+
 function planTurn(cb: Combat, m: Memory, info: FightInfo, o: SearchOptions, ctx: BotCtx): Plan {
   if (o.mode === 'oracle') return plan(cb.clone(), m, info, o.nodes);
   // honest: average over K worlds of the best this action leads to (each world searched a little; PIMC)
@@ -252,8 +298,7 @@ function planTurn(cb: Combat, m: Memory, info: FightInfo, o: SearchOptions, ctx:
     for (let k = 0; k < o.k; k++) {
       const w = from.clone();
       redetermine(w, ctx.rng);
-      if (!apply(w, act)) { total += evaluate(w, m, info); continue; }
-      const p = w.over ? { value: evaluate(w, m, info), nodes: 1 } : plan(w, m, info, o.chanceNodes);
+      const p = bestPath(w, act, m, info, o.chanceNodes);
       total += p.value; nodes += p.nodes;
     }
     return { value: total / o.k, nodes };
@@ -269,7 +314,9 @@ function turn(cb: Combat, ctx: BotCtx, info: FightInfo, o: SearchOptions) {
     let again = false;
     for (const a of p.acts) {
       const before = cb.clone();
-      if (!apply(cb, a)) { again = true; break; }
+      // a chance move was planned without answers: choose them now, seeing what it revealed (in hidden worlds)
+      const act = o.mode === 'honest' && !a.answers.length ? { ...a, answers: chooseAnswers(cb, a, m, info, o, ctx) } : a;
+      if (!apply(cb, act)) { again = true; break; }
       if (cb.over) break;
       // honest: something was revealed, so the rest of the plan was made in the dark — plan again
       if (o.mode === 'honest' && revealed(before, cb)) { again = true; break; }

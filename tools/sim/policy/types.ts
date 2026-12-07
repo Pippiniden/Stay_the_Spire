@@ -11,6 +11,8 @@ export interface BotCtx {
   c: Content;
   /** the bot's own randomness (separate from the game's streams, so the bot never shifts the game's dice) */
   rng: Rng;
+  /** per-run notes a policy keeps between decisions (e.g. the build it has committed to) */
+  memo: Record<string, unknown>;
 }
 
 export interface FightInfo {
@@ -42,4 +44,6 @@ export interface Policy {
   /** card reward: uid to take, or null to skip */
   cardReward(run: RunState, cards: CardInst[], ctx: BotCtx): number | null;
   rest(run: RunState, ctx: BotCtx): RestChoice;
+  /** labels for the finished run, grouped in the report (e.g. { build: 'stones' }) */
+  tags?(run: RunState, ctx: BotCtx): Record<string, string | number>;
 }

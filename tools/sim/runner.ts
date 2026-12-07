@@ -28,6 +28,8 @@ export interface RunResult {
   spent: number;
   removed: number;
   fights: FightResult[];
+  /** labels from the policy (Policy.tags), e.g. the build a run followed */
+  tags?: Record<string, string | number>;
 }
 
 export interface FightResult {
@@ -63,7 +65,7 @@ function answerChoices(c: Content, run: RunState, policy: Policy, ctx: BotCtx) {
 
 export function playRun(c: Content, charId: string, policy: Policy, o: RunOptions): RunResult {
   const run = newRun(c, charId, o.seed);
-  const ctx: BotCtx = { c, rng: new Rng(o.botSeed) };
+  const ctx: BotCtx = { c, rng: new Rng(o.botSeed), memo: {} };
   const r: RunResult = { seed: o.seed, won: false, floor: 0, actsCleared: 0, battles: 0, turns: 0, capped: [], events: 0, shops: 0, spent: 0, removed: 0, fights: [] };
   while (run.phase !== 'won' && run.phase !== 'lost') {
     // the run can also be in an event without entering a node: the start event (Neow) and each act's start event
@@ -124,6 +126,7 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
     }
   }
   r.won = run.phase === 'won';
+  r.tags = policy.tags?.(run, ctx);
   if (r.won) r.actsCleared = actCount(c);
   r.floor = (run.floorBase ?? 0) + run.stats.floors;
   return r;
