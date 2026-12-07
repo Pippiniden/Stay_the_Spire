@@ -59,6 +59,8 @@ export interface UiState {
 export interface RunRecord {
   char: string; won: boolean; act: number; floor: number; kills: number; elites: number;
   score: number; seed: number; deck: number; relics: number; date: string;
+  /** ascension level (missing = 0) */
+  asc?: number;
   /** encounter that ended the run */
   killedBy?: string;
 }
@@ -292,7 +294,7 @@ export class App {
     run.recorded = true;
     const rec: RunRecord = {
       char: run.char, won: run.phase === 'won', act: (run.act ?? 0) + 1, floor: (run.floorBase ?? 0) + run.stats.floors,
-      kills: run.stats.kills, elites: run.stats.elites, score: runScore(this.content, run), seed: run.seed,
+      kills: run.stats.kills, elites: run.stats.elites, score: runScore(this.content, run), seed: run.seed, asc: run.asc || undefined,
       deck: run.deck.length, relics: run.relics.length, date: new Date().toISOString(),
       killedBy: run.phase === 'lost' ? run.encounter : undefined,
     };

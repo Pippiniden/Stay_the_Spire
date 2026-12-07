@@ -409,12 +409,14 @@ export function restHeal(c: Content, run: RunState): number {
   const n = Math.min(Math.ceil(run.maxHp * rulesOf(c, run).rest.healPercent / 100), run.maxHp - run.hp);
   run.hp += n; return n;
 }
-/** a run's score for the result screen and the record list (Slay the Spire-like: floors, kills, elites, bosses, victory) */
-export function runScore(_c: Content, run: RunState): number {
+/** a run's score for the result screen and the record list (Slay the Spire-like: floors, kills, elites, bosses, victory).
+ *  Each ascension level adds 5% (harder runs score higher) */
+export function runScore(c: Content, run: RunState): number {
   const floors = (run.floorBase ?? 0) + run.stats.floors;
   const bosses = (run.act ?? 0) + (run.phase === 'won' ? 1 : 0);
-  return floors * 5 + run.stats.kills * 2 + run.stats.elites * 15 + bosses * 50 + (run.phase === 'won' ? 250 : 0)
+  const base = floors * 5 + run.stats.kills * 2 + run.stats.elites * 15 + bosses * 50 + (run.phase === 'won' ? 250 : 0)
     + Math.floor(run.gold / 50) * 5 + run.relics.length * 5;
+  return Math.round(base * (1 + clampAsc(c, run.asc ?? 0) * 0.05));
 }
 
 /** rest-site actions besides resting and upgrading: rules.rest.actions and those of the relics held */

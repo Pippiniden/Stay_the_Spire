@@ -116,5 +116,6 @@
   {"id":"slime","$patch":true,"art":"card.gen_skull_virus"},
   {"id":"dazed","$patch":true,"art":"card.gen_cracks"},
   {"id":"burn","$patch":true,"art":"card.gen_explosion"},
-  {"id":"regret","$patch":true,"art":"card.gen_chains"}
+  {"id":"regret","$patch":true,"art":"card.gen_chains"},
+  {"id":"ascenders_bane","$patch":true,"name":"追跡タグ","art":"card.gen_chains","text":""}
 ]

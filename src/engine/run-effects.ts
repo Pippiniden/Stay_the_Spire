@@ -158,11 +158,16 @@ function gainRelic(ctx: RunCtx, id: string) {
 export function choiceCandidates(c: Content, run: RunState, ch: DeckChoice): CardInst[] {
   if (ch.cards) return ch.cards;
   let list = run.deck;
+  // keyword "unremovable" (Ascender's Bane): never offered for removal or transformation
+  if (ch.op === 'remove' || ch.op === 'transform') list = list.filter(x => !isUnremovable(c, x));
   if (ch.op === 'upgrade') list = list.filter(x => canUpgrade(c, x));
   if (ch.op === 'enchant') list = list.filter(x => canEnchant(c, x, ch.ench ?? ''));
   if (ch.filter) list = list.filter(x => cardView(c, x).type === ch.filter);
   return list;
 }
+
+/** keyword "unremovable": shops, events and relics cannot remove or transform the card */
+export const isUnremovable = (c: Content, inst: CardInst) => !!cardView(c, inst).keywords?.includes('unremovable');
 
 /** a card can take an enchantment when it has none yet, is a playable card, and its type fits */
 export function canEnchant(c: Content, inst: CardInst, ench: string): boolean {
@@ -426,7 +431,7 @@ export function startRemoval(c: Content, run: RunState): { ok: boolean; reason?:
   if (!run.shop || run.shop.removal.used) return { ok: false, reason: 'sold' };
   const price = removalPrice(c, run);
   if (run.gold < price) return { ok: false, reason: 'gold' };
-  if (!run.deck.length) return { ok: false, reason: 'empty' };
+  if (!run.deck.some(x => !isUnremovable(c, x))) return { ok: false, reason: 'empty' };
   run.choice = { op: 'remove', count: 1, prompt: c.text.ui['choice.run.removeShop'] ?? c.text.ui['choice.run.remove'] ?? 'remove', from: 'shop', canCancel: true, price };
   return { ok: true };
 }

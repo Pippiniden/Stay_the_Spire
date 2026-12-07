@@ -189,6 +189,10 @@
     "info.orbEmpty": "空き枠"
   },
   "keywords": {
+    "unremovable": {
+      "name": "除去不可",
+      "desc": "ショップやイベントで取り除いたり、別のカードに変えたりできない"
+    },
     "exhaust": {
       "name": "廃棄",
       "desc": "使うとこの戦闘の間は除外される"

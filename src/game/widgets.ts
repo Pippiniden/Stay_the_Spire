@@ -631,7 +631,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           const ch = app.content.characters.get(r.char);
           const row = document.createElement('div'); row.className = `history-row ${r.won ? 'won' : 'lost'}`;
           const killer = r.killedBy ? [...new Set(app.content.encounters.get(r.killedBy)?.enemies.map(e => app.content.enemies.get(e)?.name ?? e) ?? [])].join('・') : '';
-          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
+          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)}${r.asc ? ' · ' + esc(app.t('hud.asc', { n: r.asc })) : ''} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
           n.el.appendChild(row);
         }
       });

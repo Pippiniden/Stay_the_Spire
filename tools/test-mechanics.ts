@@ -4,8 +4,8 @@ import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction } from '../src/engine/run.ts';
-import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic } from '../src/engine/run-effects.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore } from '../src/engine/run.ts';
+import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
 import { lintCss, cssStarter } from '../src/engine/css-guide.ts';
 import { registerRunEffect, runRunEffects, makeShop, buyCard, startRemoval, resolveChoice, removalPrice, shopPrice, startEvent, eventOptions, chooseEventOption, applyPick, makeCtx } from '../src/engine/run-effects.ts';
@@ -472,6 +472,16 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('アセンション: 幕間の回復', r5.hp - before, Math.ceil(40 * pct / 100));
   c.rules.ascension = saved;
   expect('基本パックのアセンションのカードがある', lv.flatMap(l => l.startCards ?? []).every(id => c.cards.has(id)), true);
+  // the curse cannot be removed or transformed, in the shop or by events
+  const rb = newRun(c, char, 7, 6);
+  const bane = rb.deck.find(x => x.id === 'ascenders_bane')!;
+  expect('除去不可: 削除・変化の候補に出ない', [choiceCandidates(c, rb, { op: 'remove', count: 1, prompt: '', from: 'event' }).some(x => x.uid === bane.uid), choiceCandidates(c, rb, { op: 'transform', count: 1, prompt: '', from: 'event' }).some(x => x.uid === bane.uid)], [false, false]);
+  const rs = newRun(c, char, 7, 6); rs.deck = rs.deck.filter(x => x.id === 'ascenders_bane'); rs.gold = 999; rs.shop = makeShop(c, rs, new Rng(1));
+  expect('除去不可: 外せるカードが無ければショップの削除は始まらない', startRemoval(c, rs), { ok: false, reason: 'empty' });
+  // score: +5% per level
+  const s0 = newRun(c, char, 7), s4 = newRun(c, char, 7, 4);
+  s0.stats.floors = s4.stats.floors = 10; s0.stats.kills = s4.stats.kills = 8; s0.gold = s4.gold;
+  expect('スコア: アセンション1につき5%増える', runScore(c, s4), Math.round(runScore(c, s0) * 1.2));
 }
 
 /* ----- css ----- */

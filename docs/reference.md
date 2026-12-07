@@ -719,6 +719,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `ethereal` | エセリアル |
 | `retain` | 保留 |
 | `innate` | 天賦 |
+| `unremovable` | 除去不可 |
 
 ### カードの対象（target）
 

@@ -34,7 +34,7 @@ export interface CardDef {
   cost: number | 'X' | null;
   target: CardTarget;
   effects: Effect[];
-  /** exhaust, ethereal, retain, innate */
+  /** exhaust, ethereal, retain, innate, unremovable (cannot be removed or transformed outside combat) */
   keywords?: string[];
   /** extra condition to be playable, e.g. "hand.attack == hand.count" */
   playIf?: string;
