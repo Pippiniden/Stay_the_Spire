@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "check": "node --experimental-strip-types --no-warnings tools/check-pack.ts",
-    "sim": "node --experimental-strip-types --no-warnings tools/simulate.ts",
+    "sim": "node --experimental-strip-types --no-warnings tools/sim/cli.ts",
     "test": "node --experimental-strip-types --no-warnings tools/test-mechanics.ts",
     "art": "node tools/gen-placeholder-art.mjs",
     "docs": "node --experimental-strip-types --no-warnings tools/gen-reference.ts"

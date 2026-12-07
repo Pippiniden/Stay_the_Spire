@@ -544,5 +544,42 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('鍛錬で最大HP+3', run.maxHp, hp + 3);
 }
 
+{
+  // Combat.clone (simulator lookahead): independent, and replays identically for every character's real deck
+  for (const ch of c.characters.keys()) {
+    const run = newRun(c, ch, 91);
+    const mk = (headless: boolean) => {
+      const cb = new Combat(c, { charId: ch, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: ['dummy', 'dummy'], seeds: { battle: 5, ai: 6 } });
+      cb.headless = headless; cb.start(); return cb;
+    };
+    // play the first playable card each step, end the turn when nothing is playable; answer choices with the first cards
+    const step = (cb: Combat) => {
+      const i = cb.hand.findIndex(x => cb.canPlay(x));
+      if (i >= 0) cb.play(i, cb.enemies.find(e => e.alive)?.uid); else cb.endTurn();
+      while (cb.choice) cb.choose(cb.choice.cards.slice(0, cb.choice.max).map(x => x.uid));
+    };
+    const state = (cb: Combat) => JSON.stringify([cb.snapshot(), cb.rng.state, cb.ai.state, cb.tally, cb.relics]);
+    const a = mk(false);
+    for (let k = 0; k < 7 && !a.over; k++) step(a);
+    const b = a.clone();
+    expect(`${ch}: 複製は元と同じ状態`, state(b), state(a));
+    for (let k = 0; k < 30 && !a.over; k++) { step(a); step(b); }
+    expect(`${ch}: 複製と元に同じ手を打つと同じ結果`, state(b), state(a));
+    const before = state(a);
+    const d = a.clone(); for (let k = 0; k < 10 && !d.over; k++) step(d);
+    expect(`${ch}: 複製を動かしても元は変わらない`, state(a), before);
+    const h = mk(true); h.eventLog = [];
+    const s = mk(false);
+    for (let k = 0; k < 40 && !s.over; k++) { step(s); step(h); }
+    expect(`${ch}: headless でも同じ結果`, state(h), state(s));
+    expect(`${ch}: headless は画面用のフレームを返さない`, h.endTurn().length, 0);
+    expect(`${ch}: headless でもイベントは記録できる`, h.eventLog.length > 0, true);
+  }
+  const cb = battle(['strike']);
+  (cb as unknown as { pending: unknown }).pending = { req: {}, gen: null };
+  let threw = false; try { cb.clone(); } catch { threw = true; }
+  expect('選択待ちの戦闘は複製できない', threw, true);
+}
+
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);
 process.exit(fails ? 1 : 0);

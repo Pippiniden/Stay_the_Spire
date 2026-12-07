@@ -80,6 +80,10 @@ export class Combat {
   private frames: Frame[] = [];
   private uidSeq = 100000;
   private counters = new Map<string, number>();
+  /** simulator / search: skip the per-step snapshots, so the public API returns no frames (about 20% faster) */
+  headless = false;
+  /** headless only: when an array, every event is appended here instead of being dropped */
+  eventLog: CombatEvent[] | null = null;
 
   constructor(content: Content, s: CombatSetup) {
     this.content = content;
@@ -751,7 +755,28 @@ export class Combat {
     }
   }
 
+  /** an independent copy for lookahead (simulator). Only while no choice is pending: a half-run generator cannot be copied.
+      The copy is headless with no event log; content is shared, everything else is deep-copied (plugin fields included). */
+  clone(): Combat {
+    if (this.pending) throw new Error('選択待ちの戦闘は複製できません');
+    const skip = new Set(['content', 'rng', 'ai', 'pending', 'frames', 'events', 'eventLog']);
+    const bag: Record<string, unknown> = {};
+    for (const k of Object.keys(this)) if (!skip.has(k)) bag[k] = (this as unknown as Record<string, unknown>)[k];
+    // one structuredClone call, so objects shared between fields stay shared in the copy
+    const copy = Object.assign(Object.create(Combat.prototype), structuredClone(bag)) as Combat;
+    copy.content = this.content;
+    copy.rng = new Rng(this.rng.state);
+    copy.ai = new Rng(this.ai.state);
+    Object.assign(copy, { pending: null, frames: [], events: [], eventLog: null, headless: true });
+    return copy;
+  }
+
   private checkpoint() {
+    if (this.headless) {
+      if (this.eventLog) for (const ev of this.events) this.eventLog.push(ev);
+      this.events = [];
+      return;
+    }
     if (!this.events.length && this.frames.length) return;
     this.frames.push({ events: this.events, view: this.snapshot() });
     this.events = [];
