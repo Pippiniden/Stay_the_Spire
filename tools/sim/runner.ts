@@ -1,7 +1,7 @@
 /* Plays one whole run with a policy and reports what happened. No printing here: the CLI aggregates. */
 import { newRun, reachable, enterNode, startCombat, finishCombat, takeGold, takeRelic, takeCard, leaveNode, restHeal, upgradeCard, takePotion, takeRelicChoice, actCount } from '../../src/engine/run.ts';
 import type { Content } from '../../src/engine/content.ts';
-import { Rng } from '../../src/engine/rng.ts';
+import { Rng, deriveSeed } from '../../src/engine/rng.ts';
 import { eventOptions, chooseEventOption, resolveChoice, choiceCandidates, buyCard, startRemoval, shopPrice } from '../../src/engine/run-effects.ts';
 import type { RunState } from '../../src/engine/types.ts';
 import type { BotCtx, Policy } from './policy/types.ts';
@@ -27,12 +27,29 @@ export interface RunResult {
   /** gold spent in shops */
   spent: number;
   removed: number;
+  fights: FightResult[];
+}
+
+export interface FightResult {
+  enc: string;
+  pool: string;
+  act: number;
+  floor: number;
+  hpIn: number;
+  hpOut: number;
+  maxHp: number;
+  turns: number;
+  result: 'won' | 'lost' | 'capped';
 }
 
 export interface RunOptions {
   /** run seed; the bot's own randomness comes from botSeed */
   seed: number;
   botSeed: number;
+  /** re-derive the battle / enemy-AI dice for every fight from (seed, act, floor), so a change in one fight
+      does not reshuffle every later fight (paired A/B and bot-vs-bot comparisons get much less noisy).
+      false = the game's own behaviour (the dice carry over from fight to fight). */
+  reseed?: boolean;
 }
 
 /** answer every pending deck pick through the policy */
@@ -47,7 +64,7 @@ function answerChoices(c: Content, run: RunState, policy: Policy, ctx: BotCtx) {
 export function playRun(c: Content, charId: string, policy: Policy, o: RunOptions): RunResult {
   const run = newRun(c, charId, o.seed);
   const ctx: BotCtx = { c, rng: new Rng(o.botSeed) };
-  const r: RunResult = { seed: o.seed, won: false, floor: 0, actsCleared: 0, battles: 0, turns: 0, capped: [], events: 0, shops: 0, spent: 0, removed: 0 };
+  const r: RunResult = { seed: o.seed, won: false, floor: 0, actsCleared: 0, battles: 0, turns: 0, capped: [], events: 0, shops: 0, spent: 0, removed: 0, fights: [] };
   while (run.phase !== 'won' && run.phase !== 'lost') {
     // the run can also be in an event without entering a node: the start event (Neow) and each act's start event
     if (run.phase === 'map') {
@@ -74,6 +91,12 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
       leaveNode(run, c);
     }
     if (run.phase === 'battle') {
+      if (o.reseed) {
+        const where = `${run.act ?? 0}:${run.at?.floor ?? -1}`;
+        run.rng.battle = deriveSeed(o.seed, 'battle:' + where);
+        run.rng.ai = deriveSeed(o.seed, 'ai:' + where);
+      }
+      const hpIn = run.hp;
       const cb = startCombat(c, run);
       cb.headless = true;
       cb.start(); r.battles++;
@@ -81,6 +104,8 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
       let n = 0; while (!cb.over && n++ < TURN_CAP) policy.combatTurn(cb, ctx, info);
       if (!cb.over) r.capped.push(run.encounter!);
       r.turns += cb.turn;
+      const enc = c.encounters.get(run.encounter!);
+      r.fights.push({ enc: run.encounter!, pool: enc?.pool ?? '', act: run.act ?? 0, floor: (run.floorBase ?? 0) + (run.at?.floor ?? 0) + 1, hpIn, hpOut: Math.max(0, cb.player.hp), maxHp: cb.player.maxHp, turns: cb.turn, result: cb.over ? (cb.phase === 'won' ? 'won' : 'lost') : 'capped' });
       finishCombat(c, run, cb);
       if ((run.phase as RunState['phase']) === 'lost') r.deathEnc = run.encounter; // finishCombat changed the phase
     }

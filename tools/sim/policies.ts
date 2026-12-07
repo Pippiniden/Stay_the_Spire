@@ -1,0 +1,25 @@
+/* bot=<name> → policy. Workers build their own copy from the same name + args, so options must be plain data. */
+import { greedy } from './policy/greedy.ts';
+import { makeSearch } from './policy/search.ts';
+import type { Policy } from './policy/types.ts';
+
+export type SimArgs = Record<string, string>;
+
+const num = (v: string | undefined, d: number) => v === undefined ? d : Number(v);
+
+/** search bots take nodes= (per plan), and honest also k= (worlds per chance node) and chance= (nodes inside each world) */
+const FACTORIES: Record<string, (args: SimArgs) => Policy> = {
+  greedy: () => greedy,
+  oracle: a => makeSearch({ mode: 'oracle', nodes: num(a.nodes, 800), k: 1, chanceNodes: 0 }),
+  // defaults sized so 600 runs of the longest-running character stay around 10 minutes on 12 workers
+  // (nodes=800 k=4 chance=40 is ~5 points stronger on aethelstan but ~1.7x slower)
+  honest: a => makeSearch({ mode: 'honest', nodes: num(a.nodes, 400), k: num(a.k, 3), chanceNodes: num(a.chance, 25) }),
+};
+
+export const POLICY_NAMES = () => Object.keys(FACTORIES);
+
+export function makePolicy(name: string, args: SimArgs): Policy {
+  const f = FACTORIES[name];
+  if (!f) throw new Error(`bot=${name} はありません（${POLICY_NAMES().join(' / ')}）`);
+  return f(args);
+}
