@@ -4,6 +4,7 @@
    - deck:  cards added to the character's starting deck: id, id*count, id+ (upgraded); several decks with ';',
             each optionally named "name:cards" (an empty list = the starting deck alone)
    - enc:   encounter ids separated by ',' — or pool=boss|elite|normal (with act=1..3 to narrow)
+   - asc:   ascension level (enemy HP / damage, asc in expressions)
    - track: card ids whose plays per fight are counted
    Fight i uses the same dice for every deck and bot (paired comparison). */
 import { isMainThread } from 'node:worker_threads';
@@ -37,7 +38,7 @@ if (!isMainThread) {
       const deck = makeDeck([...c.characters.get(job.charId)!.deck, ...job.decks[t.deck].cards]);
       const tally: Tally = { deck: t.deck, enc: t.enc, n: 0, won: 0, hpLoss: 0, turns: 0, capped: 0, plays: {} };
       for (let i = t.from; i < t.to; i++) {
-        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, job.track);
+        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, job.track, Number(job.args.asc ?? 0));
         tally.n++; tally.won += +f.won; tally.capped += +f.capped; tally.hpLoss += f.hpLoss; tally.turns += f.turns;
         for (const [id, v] of Object.entries(f.plays)) tally.plays[id] = (tally.plays[id] ?? 0) + v;
       }
@@ -74,7 +75,7 @@ if (!isMainThread) {
     rows.set(k, r);
   }
   const policyName = makePolicy(bot, args).name;
-  console.log(`${charId} · ${policyName} · 各${FIGHTS}戦 · HP${c.characters.get(charId)!.hp}満タン・ポーションなし（${Date.now() - t0}ms · ${Math.min(WORKERS, tasks.length)}並列）`);
+  console.log(`${charId} · ${policyName} · 各${FIGHTS}戦 · HP${c.characters.get(charId)!.hp}満タン・ポーションなし${args.asc && args.asc !== '0' ? ` · A${args.asc}` : ''}（${Date.now() - t0}ms · ${Math.min(WORKERS, tasks.length)}並列）`);
   for (let d = 0; d < decks.length; d++) {
     console.log(`\n■ ${decks[d].name}（初期デッキ＋${decks[d].cards.length}枚${decks[d].cards.length ? '：' + decks[d].cards.join(' ') : ''}）`);
     let tw = 0, tn = 0;

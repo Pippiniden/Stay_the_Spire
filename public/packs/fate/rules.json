@@ -7,7 +7,7 @@
     },
     {
       "name": "第二層 沈んだ霊子書庫",
-      "healPercent": 75,
+      "healPercent": 100,
       "backgrounds": {
         "BATTLE": "bg.battle_act2",
         "REWARD": "bg.battle_act2"
@@ -17,7 +17,7 @@
     },
     {
       "name": "第三層 虚数の深海",
-      "healPercent": 75,
+      "healPercent": 100,
       "backgrounds": {
         "BATTLE": "bg.battle_act3",
         "REWARD": "bg.battle_act3"

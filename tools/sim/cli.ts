@@ -1,6 +1,7 @@
-/* npm run sim [-- runs=300 char=thief bot=greedy seed=1000 workers=12 reseed=1]
+/* npm run sim [-- runs=300 char=thief bot=greedy seed=1000 workers=12 reseed=1 asc=0]
    A bot plays whole runs with the current packs and reports balance numbers. Design notes: docs/sim-design.md
    - workers: parallel worker threads (default: CPU threads − 2, at most 12; workers=1 runs in this thread)
+   - asc:     ascension level (rules.json → ascension; 0 = none)
    - reseed:  1 (default) = fresh dice for every fight from (seed, act, floor); 0 = the game's carry-over dice
    Every run depends only on its own seed, so the numbers do not change with the worker count. */
 import { Worker } from 'node:worker_threads';
@@ -18,6 +19,7 @@ const SEED = Number(args.seed ?? 1000);
 const BOT = String(args.bot ?? 'greedy');
 const WORKERS = Math.max(1, Math.min(RUNS, Number(args.workers ?? Math.min(12, availableParallelism() - 2))));
 const RESEED = args.reseed !== '0';
+const ASC = Number(args.asc ?? 0);
 const policy = makePolicy(BOT, args);
 const { content: c } = await loadNodeContent();
 const charId = String(args.char ?? [...c.characters.keys()][0]);
@@ -26,7 +28,7 @@ checkBuilds(c);
 if (args.build && args.build !== 'none' && args.build !== 'auto' && !plansFor(charId).some(p => p.id === args.build)) throw new Error(`build=${args.build} は ${charId} のビルドにありません（${plansFor(charId).map(p => p.id).join(' / ') || 'なし'}）`);
 
 // the bot's seed keeps the original simulator's numbering (77 + run index), so results stay comparable
-const jobs: RunOptions[] = Array.from({ length: RUNS }, (_, r) => ({ seed: SEED + r, botSeed: 77 + (SEED - 1000) + r, reseed: RESEED }));
+const jobs: RunOptions[] = Array.from({ length: RUNS }, (_, r) => ({ seed: SEED + r, botSeed: 77 + (SEED - 1000) + r, reseed: RESEED, asc: ASC }));
 
 const t0 = Date.now();
 let results: RunResult[];
@@ -62,7 +64,7 @@ const tally = (keys: string[]) => { const m = new Map<string, number>(); for (co
 const wins = sum(r => +r.won), battles = sum(r => r.battles), shops = sum(r => r.shops);
 const acts = Array.from({ length: actCount(c) }, (_, i) => sum(r => +(r.actsCleared > i)));
 
-console.log(`${RUNS} ラン（${ms}ms · ${WORKERS}並列 · ${charId} · ${policy.name}${RESEED ? '' : ' · reseed=0'}）: 勝率 ${pct(wins)}（${moe(wins)}） · 平均到達 ${(sum(r => r.floor) / RUNS).toFixed(1)}階 · 1戦の平均 ${(sum(r => r.turns) / battles).toFixed(1)}ターン`);
+console.log(`${RUNS} ラン（${ms}ms · ${WORKERS}並列 · ${charId} · ${policy.name}${ASC ? ` · A${ASC}` : ''}${RESEED ? '' : ' · reseed=0'}）: 勝率 ${pct(wins)}（${moe(wins)}） · 平均到達 ${(sum(r => r.floor) / RUNS).toFixed(1)}階 · 1戦の平均 ${(sum(r => r.turns) / battles).toFixed(1)}ターン`);
 console.log('幕ごとの突破率: ' + acts.map((n, i) => `第${i + 1}幕 ${pct(n)}`).join(' / '));
 // HP lost per fight, by act and pool: the clearest single number for "how hard are the fights" when comparing bots
 const fights = results.flatMap(r => r.fights);

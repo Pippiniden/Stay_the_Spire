@@ -52,6 +52,8 @@ export interface RunOptions {
       does not reshuffle every later fight (paired A/B and bot-vs-bot comparisons get much less noisy).
       false = the game's own behaviour (the dice carry over from fight to fight). */
   reseed?: boolean;
+  /** ascension level (0 = none) */
+  asc?: number;
 }
 
 /** answer every pending deck pick through the policy */
@@ -64,7 +66,7 @@ function answerChoices(c: Content, run: RunState, policy: Policy, ctx: BotCtx) {
 }
 
 export function playRun(c: Content, charId: string, policy: Policy, o: RunOptions): RunResult {
-  const run = newRun(c, charId, o.seed);
+  const run = newRun(c, charId, o.seed, o.asc ?? 0);
   const ctx: BotCtx = { c, rng: new Rng(o.botSeed), memo: {} };
   const r: RunResult = { seed: o.seed, won: false, floor: 0, actsCleared: 0, battles: 0, turns: 0, capped: [], events: 0, shops: 0, spent: 0, removed: 0, fights: [] };
   while (run.phase !== 'won' && run.phase !== 'lost') {
