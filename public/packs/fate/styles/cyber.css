@@ -172,6 +172,23 @@
 .potion-slot { border: 1px solid var(--cy-dim); background: var(--navy-deep); }
 [data-bind="shop.say"] { border-radius: 0; background: var(--navy); border: 0; box-shadow: inset 3px 0 0 var(--cy); }
 
+/* ===== 購買部の見出し：横長の帯の右に店主の立ち絵 =====
+   配置は base の layout.qlayout が部品に直接書くので、ここで動かすには !important が要る。
+   帯を高くした分（62px）、タブと売り物の一覧を下げる。 */
+[data-bind="shop.merchant"] {
+  width: 358px !important; height: 150px !important;
+  box-sizing: border-box; overflow: hidden;
+  border: 1px solid var(--cy);
+  background: linear-gradient(#1b3a6b, #08142e);
+}
+[data-bind="shop.merchant"] img { object-fit: contain; object-position: right bottom; }
+[data-bind="shop.title"] { left: 28px !important; top: 177px !important; width: 210px !important; }
+[data-bind="shop.say"] { left: 28px !important; top: 213px !important; width: 210px !important; height: 64px !important; }
+[data-bind="shop.say"]::before { display: none; } /* 左向きのしっぽは立ち絵が右なので消す */
+[data-bind="shop.tab.cards"], [data-bind="shop.tab.other"] { top: 309px !important; }
+[data-bind="shop.cards"] { top: 357px !important; height: 339px !important; }
+[data-bind="shop.relics"] { top: 357px !important; height: 226px !important; }
+
 /* ===== ダイアログ：濃紺の半透明、上に水色の線 ===== */
 .t-dialog {
   border-radius: 4px;
