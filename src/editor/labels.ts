@@ -23,6 +23,7 @@ export const FLAGS: Opt[] = [
 export const STATS: Opt[] = [
   ['attackDealt', '与える攻撃ダメージ'], ['attackTaken', '受ける攻撃ダメージ'], ['blockGained', '得るブロック'],
   ['hpLoss', '失うHP（ブロック後）'], ['drawPerTurn', 'ターン開始時に引く枚数'], ['energyPerTurn', 'ターン開始時のエネルギー'], ['healReceived', '回復量'],
+  ['randomTarget', '1以上なら単体カードの対象がランダム'],
 ];
 export const MOD_OPS: Opt[] = [['add', '足す'], ['mul', '掛ける'], ['cap', '上限にする']];
 export const EVENTS: Opt[] = [
