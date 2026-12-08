@@ -86,6 +86,7 @@
   "bg.boss": "bg/boss.webp",
   "bg.rest": "bg/rest.webp",
   "scene.campfire": "scene/fountain.webp",
+  "scene.merchant": "scene/merchant.webp",
   "status.regeneration": "icon/status_regeneration.webp",
   "status.buffer": "icon/status_buffer.webp",
   "status.artifact": "icon/status_artifact.webp",

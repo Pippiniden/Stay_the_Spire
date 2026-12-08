@@ -172,6 +172,12 @@
 .potion-slot { border: 1px solid var(--cy-dim); background: var(--navy-deep); }
 [data-bind="shop.say"] { border-radius: 0; background: var(--navy); border: 0; box-shadow: inset 3px 0 0 var(--cy); }
 
+/* ===== 購買部の見出し：横長の帯の右に店主の立ち絵（位置と大きさは layout.qlayout） ===== */
+[data-bind="shop.merchant"] { box-sizing: border-box; overflow: hidden; border: 1px solid var(--cy); background: linear-gradient(#1b3a6b, #08142e); }
+[data-bind="shop.merchant"] img { object-fit: contain; object-position: right bottom; }
+[data-bind="shop.title"], [data-bind="shop.say"] { z-index: 1; } /* 帯の上に重ねる */
+[data-bind="shop.say"]::before { content: none; } /* 左向きのしっぽは立ち絵が右なので消す */
+
 /* ===== ダイアログ：濃紺の半透明、上に水色の線 ===== */
 .t-dialog {
   border-radius: 4px;
