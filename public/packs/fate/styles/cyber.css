@@ -81,8 +81,9 @@
   letter-spacing: 0;
   background: linear-gradient(90deg, var(--cy) 0 3px, transparent 3px) 6px 0 / 100% 100% no-repeat, linear-gradient(180deg, rgba(20, 50, 120, .9), var(--navy-deep));
 }
-/* 焚き火の絵は水色のホログラム風にして、電子の海の背景になじませる */
-.campfire img { filter: hue-rotate(185deg) saturate(1.5) brightness(1.1) drop-shadow(0 0 16px rgba(95, 230, 255, .85)); opacity: .92; }
+/* 回復の泉の絵は、炎の揺らぎの代わりにゆっくり浮かせて光らせる */
+.campfire img { object-fit: contain; filter: drop-shadow(0 0 16px rgba(95, 230, 255, .85)); animation: fountain 3.2s ease-in-out infinite; }
+@keyframes fountain { 50% { translate: 0 -5px; filter: drop-shadow(0 0 28px rgba(95, 255, 235, 1)); } }
 /* 休む・鍛えるの説明文は字間を詰め、斜めの切り落としにかからないよう内側に寄せる */
 [data-bind="rest.heal"] small, [data-bind="rest.upgrade"] small { letter-spacing: .02em; padding: 0 16px; }
 [data-screen="TITLE"] [data-qid="H"] { background: none; box-shadow: none; clip-path: none; }
