@@ -1,0 +1,9 @@
+{
+  "enemy.death": [
+    {
+      "fx": "glitch",
+      "ms": 760,
+      "color": "#3ce3ff"
+    }
+  ]
+}

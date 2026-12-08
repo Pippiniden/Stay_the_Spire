@@ -14,7 +14,8 @@
     "text": "text.ja.json",
     "theme": "theme.json",
     "encounters": "encounters.json",
-    "rules": "rules.json"
+    "rules": "rules.json",
+    "vfx": "vfx.json"
   },
   "assets": "assets/manifest.json",
   "styles": [

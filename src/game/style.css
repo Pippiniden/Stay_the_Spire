@@ -319,6 +319,14 @@ img { display: block; max-width: 100%; }
 .fx-poison { color: #a8e070; }
 .fx-buff { color: #ffd27a; font-size: 16px; }
 .fx-debuff { color: #d7a8ff; font-size: 16px; }
+/* running total of a hit streak (several hits / ticks in a row on one target) */
+.fx-total { position: absolute; z-index: 91; pointer-events: none; translate: -50% 0; display: flex; align-items: baseline; gap: 5px; padding: 2px 10px 3px; border-radius: 6px; background: rgba(10,8,6,.78); border: 1px solid #c8443b; box-shadow: 0 0 10px rgba(200,68,59,.55); white-space: nowrap; font-family: var(--f-display); }
+.fx-total.mid { translate: -50% -50%; }
+.fx-total b { font-size: 24px; font-weight: 800; color: #ffd27a; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
+.fx-total small { font-size: 11px; color: #f0c8b8; letter-spacing: .06em; }
+/* pieces of the "glitch" death effect */
+.fx-scanline { position: absolute; z-index: 89; pointer-events: none; height: 2px; translate: -50% -50%; background: var(--fc); box-shadow: 0 0 8px var(--fc), 0 0 18px var(--fc); }
+.fx-pixel { position: absolute; z-index: 89; pointer-events: none; background: var(--fc); box-shadow: 0 0 6px var(--fc); }
 
 /* ===== dev panel ===== */
 .dev-btn { position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 1000; padding: 6px 10px; border-radius: 8px; border: 1px solid #555; background: rgba(20,22,29,.9); color: #ddd; font-size: 12px; }
