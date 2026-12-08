@@ -151,12 +151,12 @@
   {"id":"od_helm","name":"兜","type":"skill","rarity":"special","cost":0,"target":"none","art":"card.gen_download","tags":["armor","armor_helm"],"keywords":["retain","exhaust"],"text":"手札にある間: ターン開始時に引くカード+1\n使う: 敵全体に照準2、カードを1枚引く","effects":[{"op":"applyStatus","status":"od_lock","stacks":2,"to":"allEnemies"},{"op":"draw","count":1}],"handModifiers":[{"stat":"drawPerTurn","op":"add","value":1}],"upgrade":{"effects":[{"op":"applyStatus","status":"od_lock","stacks":3,"to":"allEnemies"},{"op":"draw","count":1}],"text":"手札にある間: ターン開始時に引くカード+1\n使う: 敵全体に照準3、カードを1枚引く"}},
   {"id":"bandage","$patch":true,"name":"やきそばパン","art":"card.gen_heal_orbit"},
   {"id":"flash_of_steel","$patch":true,"art":"card.gen_slash_arc"},
-  {"id":"panacea","$patch":true,"art":"card.gen_shield_heal"},
+  {"id":"panacea","$patch":true,"name":"ワクチン","art":"card.gen_shield_heal"},
   {"id":"apotheosis","$patch":true,"art":"card.gen_rank_up"},
-  {"id":"wound","$patch":true,"art":"card.gen_hex_break"},
-  {"id":"slime","$patch":true,"art":"card.gen_skull_virus"},
-  {"id":"dazed","$patch":true,"art":"card.gen_cracks"},
-  {"id":"burn","$patch":true,"art":"card.gen_explosion"},
-  {"id":"regret","$patch":true,"art":"card.gen_chains"},
+  {"id":"wound","$patch":true,"name":"破損データ","art":"card.gen_hex_break"},
+  {"id":"slime","$patch":true,"name":"スパムデータ","art":"card.gen_skull_virus"},
+  {"id":"dazed","$patch":true,"name":"ノイズ","art":"card.gen_cracks"},
+  {"id":"burn","$patch":true,"name":"熱暴走","art":"card.gen_explosion"},
+  {"id":"regret","$patch":true,"name":"未練コード","art":"card.gen_chains"},
   {"id":"ascenders_bane","$patch":true,"name":"追跡タグ","art":"card.gen_chains","text":""}
 ]
