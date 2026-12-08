@@ -1,1 +1,7 @@
-{ "id": "stay_the_spire", "packs": ["base", "fate"] }
+{
+  "id": "stay_the_spire",
+  "packs": [
+    "base",
+    "fate"
+  ]
+}

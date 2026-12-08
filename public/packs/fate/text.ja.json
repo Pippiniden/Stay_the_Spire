@@ -1,7 +1,7 @@
 {
   "ui": {
-    "game.title": "Stay the Spire 試験版",
-    "game.subtitle": "",
+    "game.title": "Stay the Spire",
+    "game.subtitle": "試験版",
     "codex.tab.relics": "礼装",
     "charselect.relics": "最初の礼装: {relics}",
     "shop.tab.other": "礼装・サービス",
@@ -27,7 +27,18 @@
     "codex.tab.potions": "コードキャスト",
     "potion.full": "コードキャストがいっぱい（どれかを捨てる）",
     "shop.potionsTitle": "コードキャスト",
-    "log.potionFull": "コードキャストがいっぱいで{name}を受け取れなかった"
+    "log.potionFull": "コードキャストがいっぱいで{name}を受け取れなかった",
+    "shop.title": "セシルの購買部",
+    "shop.greeting": "では、お前の未来への投資を始めようか",
+    "shop.thanks": "良い判断だ",
+    "shop.poor": "資本が足りないか？　最も愚かな道程だな",
+    "shop.afterRemoval": "不要な物資の切り捨ては商売の基本だな",
+    "info.orbs": "紋章（左から発動する）",
+    "orbWhich.this": "この紋章の",
+    "orb.random": "ランダムな紋章",
+    "orb.any": "紋章",
+    "menu.mute": "ミュート",
+    "menu.unmute": "ミュート解除"
   },
   "effects": {
     "gainGold": "{amount}QPを得る",
@@ -37,6 +48,17 @@
     "run.loseRelic.starter": "最初の礼装を失う",
     "gainPotion": "コードキャストを{count}つ得る",
     "run.gainPotion.random": "ランダムな{rarity}コードキャストを{count}つ得る",
-    "run.addPotionSlots": "コードキャストの枠が{count}つ増える"
+    "run.addPotionSlots": "コードキャストの枠が{count}つ増える",
+    "orbVar": "この紋章の{name}が{add}増える",
+    "orbSlots": "紋章の枠を{amount}増やす",
+    "orbSlots.minus": "紋章の枠を{amount}減らす"
+  },
+  "keywords": {
+    "channel": {
+      "desc": "紋章を空いている枠に置く。枠がいっぱいなら、いちばん古い紋章を発動してから置く"
+    },
+    "evoke": {
+      "desc": "紋章の発動効果を起こし、その紋章を消す"
+    }
   }
 }

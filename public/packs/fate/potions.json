@@ -1,5 +1,5 @@
 [
-  {"id":"fire_potion","$patch":true,"name":"shock(16)"},
+  {"id":"fire_potion","$patch":true,"name":"shock(16)","effects":[],"mapEffects":[]},
   {"id":"explosive_potion","$patch":true,"name":"release_mgi(c)"},
   {"id":"block_potion","$patch":true,"name":"gain_con(16)"},
   {"id":"dexterity_potion","$patch":true,"name":"gain_agi(16)"},

@@ -1,5 +1,5 @@
 [
-  {"id":"old_lantern","name":"古いランタン","icon":"relic.lantern","rarity":"starter","desc":"戦闘に勝つとHPを6回復する","triggers":[{"on":"battleEnd","effects":[{"op":"heal","amount":6}]}]},
+  {"id":"old_lantern","name":"古いランタン","icon":"relic.lantern","rarity":"starter","desc":"戦闘に勝つとHPを6回復する","triggers":[{"on":"battleEnd","effects":[{"op":"heal","amount":6}],"if":{}}],"onPickup":[]},
   {"id":"anchor_stone","name":"アンカーコード","icon":"relic.stone","rarity":"common","desc":"戦闘開始時にブロックを10得る","triggers":[{"on":"battleStart","effects":[{"op":"block","amount":10}]}]},
   {"id":"whetstone","name":"研磨プログラム","icon":"relic.whetstone","rarity":"common","desc":"戦闘開始時に筋力を1得る","triggers":[{"on":"battleStart","effects":[{"op":"applyStatus","status":"strength","stacks":1}]}]},
   {"id":"steel_ring","name":"鋼の指輪","icon":"relic.ring","rarity":"common","desc":"カードで得るブロックが1増える","modifiers":[{"stat":"blockGained","op":"add","value":1}]},
