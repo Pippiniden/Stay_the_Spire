@@ -642,7 +642,12 @@ export class Combat {
     this.hand.splice(this.hand.indexOf(inst), 1);
     this.emit({ t: 'card', card: inst });
     let target: Combatant | undefined;
-    if (v.target === 'enemy') target = this.enemies.find(e => e.uid === targetUid && e.alive) ?? this.enemies.find(e => e.alive);
+    if (v.target === 'enemy') {
+      target = this.enemies.find(e => e.uid === targetUid && e.alive) ?? this.enemies.find(e => e.alive);
+      // randomTarget (e.g. a berserk status): the chosen enemy is ignored
+      const alive = this.enemies.filter(e => e.alive);
+      if (alive.length > 1 && this.applyMods(this.player, 'randomTarget', 0) > 0) target = this.rng.pick(alive);
+    }
     this.tally.cardsThisTurn++; this.tally.cardsThisCombat++;
     if (v.type === 'attack') this.tally.attacksThisTurn++;
     if (v.type === 'skill') this.tally.skillsThisTurn++;

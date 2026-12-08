@@ -63,8 +63,9 @@ export interface CardDef {
  * hpLoss                     any HP loss after block (cap 1 = intangible)
  * drawPerTurn / energyPerTurn  start-of-turn draw and energy
  * healReceived               healing
+ * randomTarget               above 0: the player's single-target cards hit a random enemy instead of the chosen one
  */
-export type StatName = 'attackDealt' | 'attackTaken' | 'blockGained' | 'hpLoss' | 'drawPerTurn' | 'energyPerTurn' | 'healReceived';
+export type StatName = 'attackDealt' | 'attackTaken' | 'blockGained' | 'hpLoss' | 'drawPerTurn' | 'energyPerTurn' | 'healReceived' | 'randomTarget';
 export interface Modifier { stat: StatName; op: 'add' | 'mul' | 'cap'; value: Num; when?: string }
 
 export type EventName =

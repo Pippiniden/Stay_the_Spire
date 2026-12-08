@@ -4,687 +4,564 @@
  "acts": [
   {
    "act": 1,
-   "b0": 95.25203600484718,
+   "b0": 108.78970781041093,
    "w": {
-    "ae_strike": -0.32313686853596724,
-    "ae_defend": -1.9086030750094614,
-    "ae_decree": -2.471831514946547,
-    "ae_martlets": 7.766709468258551,
-    "ae_lion_crest": 4.231411350154137,
-    "ae_muster": 4.150623119136137,
-    "ae_parry": -3.167093025660904,
-    "ae_seax": 11.767900972675742,
-    "ae_thrown_blade": 16.439272571491735,
-    "ae_three_crowns": 7.15003226068491,
-    "ae_faith": 1.7665482479084578,
-    "ae_white_horse": -0.08372479578116786,
-    "ae_banner": 3.3235959379522875,
-    "ae_dragon_scale": 9.43478359930836,
-    "ae_return": -1.986756834350921,
-    "ae_all_england": -0.5420526544338768,
-    "ae_united_kings_regalia": -1.9690874664933666,
-    "ae_aldhelm_prayer": 0.9139451561490639,
-    "ae_brunanburh": -0.8060936250858175,
-    "ae_unifying_king": -0.043095320959815005,
-    "ae_rain_of_blades": 2.8355960933654987,
-    "ae_expand_realm": -0.8758892337255996,
-    "ae_majesty": 2.769568322797992,
-    "ae_twin_blades": 1.957048764221944,
-    "ae_soup_kitchen": 1.588598217896468,
-    "ae_sweeping_light": 0.5190433874069001,
-    "ae_heptarchy": 9.04011032281144,
-    "ae_shieldwall_breaker": 2.056658107296023,
-    "ae_reorganize": -1.6026799870654156,
-    "ae_constantine": 21.07545359785774,
-    "ae_strategy": 14.243162250258333,
-    "ae_mercian_union": -0.19332718603821725,
-    "ae_unification": 4.1337321104143365,
-    "ae_sword_works": 4.344996012460004
+    "ae_strike": -2.3785453398967613,
+    "ae_defend": -3.6700929030231424,
+    "ae_decree": -2.534149906297187,
+    "ae_martlets": 3.6678234489445574,
+    "ae_aldhelm_prayer": -1.432468273440394,
+    "ae_muster": 4.4452518296990675,
+    "ae_parry": -3.197641167654757,
+    "ae_seax": 6.122317454729045,
+    "ae_thrown_blade": 10.267513400459976,
+    "ae_three_crowns": 4.257071368747417,
+    "ae_faith": 0.8629967471396879,
+    "ae_white_horse": 1.5089485896902066,
+    "ae_lion_crest": 1.9517973702693172,
+    "ae_converge": -0.9076699041091048,
+    "ae_realm_blessing": -1.2437587495592304,
+    "ae_return": -1.2188660175798613,
+    "ae_twin_blades": -0.1274399095938628,
+    "ae_sweeping_light": -0.5869306290682033,
+    "ae_reorganize": -4.016229143074609,
+    "ae_expand_realm": -3.7398223208141186,
+    "ae_soup_kitchen": -1.5999397225109078,
+    "ae_heptarchy": 3.784099328142696,
+    "ae_rain_of_blades": 1.93476101145557,
+    "ae_united_kings_regalia": -2.686250632463315,
+    "ae_dragon_scale": 5.350738457003338,
+    "ae_majesty": -0.9566139739558365,
+    "ae_strategy": 6.294324180268333,
+    "ae_shieldwall_breaker": 0.4759270247334157,
+    "ae_banner": 0.9671182042553669,
+    "ae_all_england": -2.390908897458868,
+    "ae_unification": 0.5106529130147184,
+    "ae_sword_works": 1.3425777724760304,
+    "ae_unifying_king": -1.1527509024460674,
+    "ae_mercian_union": -1.2962168620233003,
+    "ae_brunanburh": -1.0543718206490367,
+    "ae_constantine": 8.294191933090406
    },
    "q": {
-    "ae_martlets": -0.9841483266759271,
-    "ae_lion_crest": -1.705325425347363,
-    "ae_muster": -0.847560334867223,
-    "ae_parry": 0.1061758242828622,
-    "ae_thrown_blade": -1.6962127394844115,
-    "ae_three_crowns": -2.833766942243717,
-    "ae_faith": -0.02129213719136399,
-    "ae_white_horse": -1.4280955161025266,
-    "ae_banner": -0.49616384450988626,
-    "ae_dragon_scale": -1.4443061857438448,
-    "ae_return": -0.19715974297759528,
-    "ae_all_england": -0.14638932530048063,
-    "ae_united_kings_regalia": 0.10721870844564552,
-    "ae_aldhelm_prayer": -0.9645060500053018,
-    "ae_brunanburh": -0.1359394090777694,
-    "ae_unifying_king": 0.15585502183053254,
-    "ae_rain_of_blades": -0.3151886321324748,
-    "ae_expand_realm": -0.3653972292798421,
-    "ae_majesty": -1.8402118153595064,
-    "ae_twin_blades": -0.11966543721352853,
-    "ae_soup_kitchen": -0.5365411275219446,
-    "ae_sweeping_light": -0.09428937511118254,
-    "ae_heptarchy": -0.057864190878214546,
-    "ae_shieldwall_breaker": 0.21714555219648957,
-    "ae_reorganize": -0.5434467076981244,
-    "ae_constantine": -4.223715500052707,
-    "ae_strategy": -2.9974022483603826,
-    "ae_mercian_union": -0.939814167307679,
-    "ae_unification": -0.6320195411747668,
-    "ae_sword_works": -1.4430127617643698
+    "ae_martlets": -0.8184224353833274,
+    "ae_aldhelm_prayer": -0.49072241166572483,
+    "ae_muster": -1.2152278586574525,
+    "ae_parry": -0.9804638829875135,
+    "ae_thrown_blade": -1.2447998360274215,
+    "ae_three_crowns": -1.9918552805054197,
+    "ae_faith": -0.41018298172385587,
+    "ae_white_horse": -2.7885130254726924,
+    "ae_lion_crest": 0.6407271851250201,
+    "ae_converge": 0.04131580829837209,
+    "ae_realm_blessing": -1.102785754329266,
+    "ae_return": -0.7403222031652907,
+    "ae_twin_blades": -0.24929751519725177,
+    "ae_sweeping_light": -0.023870115645186162,
+    "ae_reorganize": -0.10867580731805462,
+    "ae_expand_realm": -0.34532690723190235,
+    "ae_soup_kitchen": -0.02382042965987748,
+    "ae_heptarchy": 0.6048873931376437,
+    "ae_rain_of_blades": -0.8139674510323903,
+    "ae_united_kings_regalia": -0.28442722007876037,
+    "ae_dragon_scale": -1.4052482341216246,
+    "ae_majesty": 0.01779773574034121,
+    "ae_strategy": -1.2169340089487186,
+    "ae_shieldwall_breaker": -1.262088325394993,
+    "ae_banner": -0.9342055871339772,
+    "ae_all_england": -0.16317462160592328,
+    "ae_unification": 0.032636851197041065,
+    "ae_sword_works": -0.08445926750948024,
+    "ae_unifying_king": 0.2136636265711474,
+    "ae_mercian_union": -1.226006472399378,
+    "ae_brunanburh": -0.8773280768475609,
+    "ae_constantine": 2.8969200274448017
    },
    "pairs": [
     [
-     "ae_rain_of_blades",
      "ae_return",
-     4.753074536356803
-    ],
-    [
-     "ae_martlets",
-     "ae_constantine",
-     -3.5769061937434286
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_strategy",
-     -4.236760893049662
-    ],
-    [
-     "ae_martlets",
-     "ae_heptarchy",
-     -4.741887481696564
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_heptarchy",
-     -3.7345439191412173
-    ],
-    [
-     "ae_white_horse",
-     "ae_lion_crest",
-     3.2362992167796385
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_parry",
-     1.4895412015524427
-    ],
-    [
-     "ae_parry",
-     "ae_heptarchy",
-     2.0343236827580853
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_constantine",
-     -3.754268433853516
-    ],
-    [
-     "ae_martlets",
-     "ae_parry",
-     1.7284225786575127
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_martlets",
-     -2.7380047311510127
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_constantine",
-     -2.5424780629465555
-    ],
-    [
-     "ae_white_horse",
-     "ae_constantine",
-     3.599952147920282
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_banner",
-     -2.3216415399554644
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_white_horse",
-     -2.251778581096698
-    ],
-    [
-     "ae_three_crowns",
-     "ae_lion_crest",
-     2.521398832606156
-    ],
-    [
-     "ae_muster",
-     "ae_strategy",
-     2.2124095212837873
-    ],
-    [
-     "ae_three_crowns",
-     "ae_muster",
-     1.9764376871766376
-    ],
-    [
-     "ae_banner",
-     "ae_faith",
-     -0.9230520471341929
-    ],
-    [
-     "ae_white_horse",
-     "ae_muster",
-     2.3285659105261676
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_shieldwall_breaker",
-     -1.529401497948639
-    ],
-    [
-     "ae_twin_blades",
-     "ae_majesty",
-     1.8231883916409743
-    ],
-    [
-     "ae_white_horse",
-     "ae_aldhelm_prayer",
-     1.981606409097599
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_sword_works",
-     -2.531422919128251
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_heptarchy",
-     -2.096380459453701
-    ],
-    [
-     "ae_three_crowns",
-     "ae_shieldwall_breaker",
-     -2.0216049122353055
-    ],
-    [
-     "ae_twin_blades",
-     "ae_rain_of_blades",
-     -1.8166252026323153
-    ],
-    [
-     "ae_banner",
-     "ae_heptarchy",
-     -1.6332948338955922
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_reorganize",
-     0.8094146766674
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_dragon_scale",
-     -2.295047240302476
+     "ae_converge",
+     0.7219165613123562
     ]
    ],
-   "size2": 0.014634809982530453,
-   "r2": 0.8057842291732169,
-   "lambda": 3,
-   "n": 1500
+   "size2": 0.09308723301872286,
+   "r2": 0.7111204259113266,
+   "lambda": 10,
+   "n": 600
   },
   {
    "act": 2,
-   "b0": 49.69228560484671,
+   "b0": 65.95226093376807,
    "w": {
-    "ae_defend": 0.04561237084235851,
-    "ae_banner": 4.906913648128043,
-    "ae_decree": 0.7514916955816526,
-    "ae_return": -0.19227791826786425,
-    "ae_sword_works": 3.162939456555276,
-    "ae_seax": 7.57393432164203,
-    "ae_strike": -0.057177384303162916,
-    "ae_mercian_union": -0.4760751613572642,
-    "ae_aldhelm_prayer": 1.6561716549819656,
-    "ae_reorganize": 1.409255443328804,
-    "ae_all_england": 5.809199512723723,
-    "ae_muster": 2.6186698271918853,
-    "ae_white_horse": -0.8457289926927938,
-    "ae_soup_kitchen": 1.3691556885290628,
-    "ae_shieldwall_breaker": 2.600535435230476,
-    "ae_heptarchy": 8.024720714462863,
-    "ae_thrown_blade": 15.68670258246278,
-    "ae_twin_blades": 2.012733087166597,
-    "ae_rain_of_blades": 1.5890221448869484,
-    "ae_expand_realm": 0.6476715835341925,
-    "ae_dragon_scale": 4.936164651308375,
-    "ae_unification": 3.161683039241453,
-    "ae_strategy": 9.681280384125314,
-    "ae_martlets": 7.241117273498392,
-    "ae_sweeping_light": 2.3340638214756195,
-    "ae_parry": 1.4244531670815441,
-    "ae_united_kings_regalia": 2.084269935098176,
-    "ae_unifying_king": 3.20980141914473,
-    "ae_three_crowns": 7.266905720563502,
-    "ae_majesty": 1.0050502878059815,
-    "ae_faith": 3.639270076753151,
-    "ae_brunanburh": 1.182555400273259,
-    "ae_constantine": 14.942811976595815,
-    "ae_lion_crest": 7.05641961950919
+    "ae_defend": -2.416075845256929,
+    "ae_strike": -1.5361547618748022,
+    "ae_return": 0.016676454560395324,
+    "ae_converge": 0.9878434672464972,
+    "ae_seax": 6.892619136159671,
+    "ae_decree": -1.8579855448084888,
+    "ae_soup_kitchen": 0.29296494383628235,
+    "ae_unifying_king": -0.2315454442909654,
+    "ae_realm_blessing": 0.5138067512358101,
+    "ae_mercian_union": -1.4380003682528277,
+    "ae_dragon_scale": 1.0887010196237688,
+    "ae_rain_of_blades": 0.8897579976283732,
+    "ae_white_horse": 0.28352771902331386,
+    "ae_heptarchy": 6.762391945071895,
+    "ae_faith": 1.0675353117991409,
+    "ae_thrown_blade": 12.520623391118878,
+    "ae_muster": 2.0090801811005647,
+    "ae_banner": 2.4195381956419832,
+    "ae_expand_realm": -1.1279324016678047,
+    "ae_unification": 3.0029710224567383,
+    "ae_lion_crest": 2.3480615146080357,
+    "ae_parry": -0.7306786595326986,
+    "ae_united_kings_regalia": -0.738763976114315,
+    "ae_martlets": 4.733746053608591,
+    "ae_strategy": 4.5973174431123205,
+    "ae_majesty": 0.4256448224407089,
+    "ae_sweeping_light": 0.5009461612993663,
+    "ae_reorganize": 0.5665566288038862,
+    "ae_constantine": 7.15339318290859,
+    "ae_twin_blades": 0.17394790962761,
+    "ae_aldhelm_prayer": 0.4257269583408356,
+    "ae_brunanburh": -2.436431713895483,
+    "ae_shieldwall_breaker": -0.6422469514625748,
+    "ae_all_england": 3.3704679552948607,
+    "ae_three_crowns": 5.29868530277119,
+    "ae_sword_works": 3.815364621356585
    },
    "q": {
-    "ae_banner": -0.36138593487194076,
-    "ae_return": -0.24852660154371825,
-    "ae_sword_works": -0.20155872239959202,
-    "ae_mercian_union": -0.21423496404338438,
-    "ae_aldhelm_prayer": -0.04629636741958406,
-    "ae_reorganize": -0.3881395425512457,
-    "ae_all_england": -0.6481937618977203,
-    "ae_muster": -0.18236882788982542,
-    "ae_white_horse": -0.15929768799065372,
-    "ae_soup_kitchen": -0.10771653642786332,
-    "ae_shieldwall_breaker": -0.41634364217710307,
-    "ae_heptarchy": -0.26574389500615264,
-    "ae_thrown_blade": -1.1789641084643707,
-    "ae_twin_blades": -0.2170166027894017,
-    "ae_rain_of_blades": -0.15147809264377085,
-    "ae_expand_realm": -0.3282240708827262,
-    "ae_dragon_scale": -0.47646089651244183,
-    "ae_unification": 0.26638193772402896,
-    "ae_strategy": -1.7093495676698474,
-    "ae_martlets": -0.5810808431682898,
-    "ae_sweeping_light": -0.13667199577361921,
-    "ae_parry": -0.2318288620386507,
-    "ae_united_kings_regalia": -0.16586962045653436,
-    "ae_unifying_king": -0.08872564738857239,
-    "ae_three_crowns": -2.181100445006521,
-    "ae_majesty": 0.6201190981161173,
-    "ae_faith": -0.11154325314648791,
-    "ae_brunanburh": -0.5870815994701173,
-    "ae_constantine": -0.9854967636290936,
-    "ae_lion_crest": -0.3038637940129353
+    "ae_return": -0.5946756236863622,
+    "ae_converge": -0.17544633097926687,
+    "ae_soup_kitchen": -0.2325157228265184,
+    "ae_unifying_king": 0.8472947350583637,
+    "ae_realm_blessing": -1.0262173974727529,
+    "ae_mercian_union": -0.29539758022203694,
+    "ae_dragon_scale": -0.16321321128816818,
+    "ae_rain_of_blades": -0.36703640393201514,
+    "ae_white_horse": -0.7501546857300664,
+    "ae_heptarchy": -0.6457447733388114,
+    "ae_faith": 0.20330637651458935,
+    "ae_thrown_blade": -1.118186089338649,
+    "ae_muster": -0.14832909721049453,
+    "ae_banner": -0.31831535927465693,
+    "ae_expand_realm": 0.12065826931657392,
+    "ae_unification": 0.0066308842010280086,
+    "ae_lion_crest": -0.27810863576512557,
+    "ae_parry": -0.44265046951559917,
+    "ae_united_kings_regalia": 0.04221735342999892,
+    "ae_martlets": -0.47545447885961717,
+    "ae_strategy": -0.2560099641558056,
+    "ae_majesty": -0.38206912870479737,
+    "ae_sweeping_light": 0.054671477215883,
+    "ae_reorganize": -0.8663422505736563,
+    "ae_constantine": -0.34048206055976893,
+    "ae_twin_blades": -0.3264935565233993,
+    "ae_aldhelm_prayer": -0.3115022532642377,
+    "ae_brunanburh": 0.12040936206513203,
+    "ae_shieldwall_breaker": -0.20883774601795294,
+    "ae_all_england": -0.6136521592885769,
+    "ae_three_crowns": -2.279894355057876,
+    "ae_sword_works": -0.37102432452548345
    },
    "pairs": [
     [
      "ae_return",
-     "ae_sword_works",
-     5.165112763225389
+     "ae_converge",
+     1.9635382007619007
     ],
     [
      "ae_rain_of_blades",
      "ae_return",
-     3.9542657371908936
+     2.9559485622990165
     ],
     [
-     "ae_strategy",
-     "ae_majesty",
-     -2.9456245559540557
-    ],
-    [
-     "ae_martlets",
-     "ae_constantine",
-     -2.0968786698144326
-    ],
-    [
-     "ae_martlets",
-     "ae_majesty",
-     1.4106899241937032
+     "ae_rain_of_blades",
+     "ae_converge",
+     -0.32881444512060914
     ],
     [
      "ae_thrown_blade",
-     "ae_constantine",
-     -2.743603506215983
+     "ae_martlets",
+     -1.6750776283637898
     ],
     [
-     "ae_lion_crest",
-     "ae_majesty",
-     -2.861491937288375
+     "ae_thrown_blade",
+     "ae_unification",
+     -2.404523655807299
     ],
     [
-     "ae_expand_realm",
+     "ae_aldhelm_prayer",
+     "ae_return",
+     1.1043821103491156
+    ],
+    [
+     "ae_thrown_blade",
      "ae_strategy",
-     2.4363985877396206
+     -0.7942788634689824
     ],
     [
      "ae_thrown_blade",
      "ae_heptarchy",
-     -2.1506688573818833
+     -1.3992706264756303
     ],
     [
-     "ae_thrown_blade",
-     "ae_martlets",
-     -1.5612675413069994
+     "ae_aldhelm_prayer",
+     "ae_converge",
+     0.4543710321448268
     ],
     [
-     "ae_three_crowns",
-     "ae_muster",
-     1.1382206872938452
+     "ae_reorganize",
+     "ae_lion_crest",
+     1.2370460637655922
     ],
     [
-     "ae_banner",
-     "ae_majesty",
-     0.9324660169132872
+     "ae_unifying_king",
+     "ae_lion_crest",
+     0.8553356310199234
     ],
     [
-     "ae_thrown_blade",
-     "ae_banner",
-     -1.5807143332001468
+     "ae_twin_blades",
+     "ae_sword_works",
+     -2.238655468063544
+    ],
+    [
+     "ae_parry",
+     "ae_aldhelm_prayer",
+     -1.3014165385989405
     ],
     [
      "ae_dragon_scale",
-     "ae_majesty",
-     -1.1585957733159007
+     "ae_unifying_king",
+     1.9262618757872703
     ],
     [
-     "ae_mercian_union",
-     "ae_sword_works",
-     0.4124106745411786
+     "ae_rain_of_blades",
+     "ae_muster",
+     -1.3730595927382563
     ],
     [
-     "ae_heptarchy",
+     "ae_lion_crest",
      "ae_constantine",
-     -2.063893276312816
+     1.0046742785326104
+    ],
+    [
+     "ae_banner",
+     "ae_mercian_union",
+     -0.581382821426831
+    ],
+    [
+     "ae_white_horse",
+     "ae_banner",
+     -1.1362845369029477
+    ],
+    [
+     "ae_banner",
+     "ae_converge",
+     -0.583627786602879
+    ],
+    [
+     "ae_muster",
+     "ae_constantine",
+     1.8220883411557756
+    ],
+    [
+     "ae_muster",
+     "ae_converge",
+     -0.8428214234352562
+    ],
+    [
+     "ae_muster",
+     "ae_soup_kitchen",
+     -0.738245399190768
+    ],
+    [
+     "ae_thrown_blade",
+     "ae_banner",
+     -1.5058502911492888
+    ],
+    [
+     "ae_faith",
+     "ae_lion_crest",
+     1.1870509227229231
+    ],
+    [
+     "ae_muster",
+     "ae_return",
+     0.09431937719955255
+    ],
+    [
+     "ae_dragon_scale",
+     "ae_lion_crest",
+     1.6052779524732501
+    ],
+    [
+     "ae_soup_kitchen",
+     "ae_sword_works",
+     1.1299309532906971
+    ],
+    [
+     "ae_muster",
+     "ae_lion_crest",
+     0.1440608016359681
+    ],
+    [
+     "ae_banner",
+     "ae_parry",
+     0.9592284978983623
+    ],
+    [
+     "ae_thrown_blade",
+     "ae_soup_kitchen",
+     -0.17492257864530536
+    ],
+    [
+     "ae_three_crowns",
+     "ae_unifying_king",
+     -0.8880968267910789
+    ]
+   ],
+   "size2": 0.020319687382891947,
+   "r2": 0.7687100143603529,
+   "lambda": 3,
+   "n": 600
+  },
+  {
+   "act": 3,
+   "b0": 48.581694682676265,
+   "w": {
+    "ae_unifying_king": 0.8391039216552634,
+    "ae_sword_works": 0.7017798497901947,
+    "ae_seax": 3.4888304340158034,
+    "ae_aldhelm_prayer": -0.22257412548191705,
+    "ae_united_kings_regalia": 0.3076896350095285,
+    "ae_strike": -1.961201007261022,
+    "ae_return": -1.0945832995979752,
+    "ae_banner": 0.41177662935730924,
+    "ae_parry": -2.399731906964943,
+    "ae_unification": 1.0805094797497905,
+    "ae_defend": -2.7568937606787633,
+    "ae_constantine": 7.722725807725999,
+    "ae_converge": 1.4296597778160383,
+    "ae_realm_blessing": -0.970570688214291,
+    "ae_martlets": 1.2897779675100163,
+    "ae_sweeping_light": -1.1580048495334623,
+    "ae_decree": -0.7696070626643619,
+    "ae_rain_of_blades": 0.46134406931518124,
+    "ae_three_crowns": 2.62286380712587,
+    "ae_faith": -0.35570827106947883,
+    "ae_muster": -0.6897035384562674,
+    "ae_soup_kitchen": -0.9523360774998473,
+    "ae_lion_crest": 1.930040349898388,
+    "ae_brunanburh": -2.6254241423230247,
+    "ae_white_horse": -1.3490170005893871,
+    "ae_reorganize": -2.4596437964499906,
+    "ae_strategy": 1.111552077098424,
+    "ae_thrown_blade": 6.972871065704172,
+    "ae_dragon_scale": -0.1674455908110599,
+    "ae_shieldwall_breaker": -0.356806957126736,
+    "ae_twin_blades": -1.0281013742451657,
+    "ae_mercian_union": -0.7271516024630461,
+    "ae_all_england": 0.7856828720667716,
+    "ae_heptarchy": 2.173497773055283,
+    "ae_expand_realm": -1.3302346299854173,
+    "ae_majesty": -1.071560522141245
+   },
+   "q": {
+    "ae_unifying_king": 0.03584933628424397,
+    "ae_sword_works": 0.43689882816024045,
+    "ae_aldhelm_prayer": 0.11973613839569193,
+    "ae_united_kings_regalia": -0.5770378232874439,
+    "ae_return": -0.30252156842573796,
+    "ae_banner": -0.14647907353110914,
+    "ae_parry": -0.09494312172604917,
+    "ae_unification": 0.2686616207101685,
+    "ae_constantine": -0.6594582405972276,
+    "ae_converge": -0.2969605704784188,
+    "ae_realm_blessing": -0.2378780718067698,
+    "ae_martlets": -0.044877620405633,
+    "ae_sweeping_light": 0.21215427574348475,
+    "ae_rain_of_blades": -0.14992809368691534,
+    "ae_three_crowns": -0.9657462937301982,
+    "ae_faith": 0.0857398230921344,
+    "ae_muster": 0.20571056687967088,
+    "ae_soup_kitchen": -0.1630306550194462,
+    "ae_lion_crest": 0.010779887428274383,
+    "ae_brunanburh": 0.06060121441696081,
+    "ae_white_horse": -0.350452400908672,
+    "ae_reorganize": 0.1514080000693591,
+    "ae_strategy": -0.16031539662471989,
+    "ae_thrown_blade": -0.4468728128924334,
+    "ae_dragon_scale": -0.18039477738273776,
+    "ae_shieldwall_breaker": -0.12587607361508274,
+    "ae_twin_blades": -0.041548781014642266,
+    "ae_mercian_union": -0.4435771592835667,
+    "ae_all_england": -0.3607551222194984,
+    "ae_heptarchy": 0.20625288224897312,
+    "ae_expand_realm": -0.05229339350050504,
+    "ae_majesty": 1.0259730309561566
+   },
+   "pairs": [
+    [
+     "ae_return",
+     "ae_converge",
+     1.0215425490915824
+    ],
+    [
+     "ae_rain_of_blades",
+     "ae_return",
+     1.2836129965892218
+    ],
+    [
+     "ae_return",
+     "ae_sword_works",
+     1.623189196353681
+    ],
+    [
+     "ae_rain_of_blades",
+     "ae_converge",
+     0.36807171046865694
+    ],
+    [
+     "ae_converge",
+     "ae_sword_works",
+     0.6234457798556423
+    ],
+    [
+     "ae_thrown_blade",
+     "ae_sword_works",
+     -0.4353013442757026
+    ],
+    [
+     "ae_thrown_blade",
+     "ae_converge",
+     -0.7062951783312499
+    ],
+    [
+     "ae_aldhelm_prayer",
+     "ae_return",
+     0.6720790857315965
+    ],
+    [
+     "ae_white_horse",
+     "ae_return",
+     0.15033202655048
+    ],
+    [
+     "ae_realm_blessing",
+     "ae_converge",
+     -0.6016294014260172
+    ],
+    [
+     "ae_unifying_king",
+     "ae_converge",
+     -0.7882824482365334
+    ],
+    [
+     "ae_unifying_king",
+     "ae_return",
+     -0.0924598395631883
     ],
     [
      "ae_sweeping_light",
      "ae_return",
-     0.9598116644459219
+     -0.255450336803685
     ],
     [
-     "ae_white_horse",
-     "ae_expand_realm",
-     0.9763544063690283
-    ],
-    [
-     "ae_white_horse",
-     "ae_muster",
-     0.9065000779916886
-    ],
-    [
-     "ae_white_horse",
-     "ae_lion_crest",
-     0.8295630481125672
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_unifying_king",
-     1.796745278699015
-    ],
-    [
-     "ae_mercian_union",
-     "ae_return",
-     0.09009440994681316
-    ],
-    [
-     "ae_unifying_king",
-     "ae_strategy",
-     1.4412301974924933
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_all_england",
-     -1.110164876141779
-    ],
-    [
-     "ae_white_horse",
-     "ae_heptarchy",
-     0.9653495256668474
-    ],
-    [
-     "ae_soup_kitchen",
-     "ae_return",
-     0.9619242865453592
-    ],
-    [
-     "ae_heptarchy",
-     "ae_expand_realm",
-     0.7596841433612966
-    ],
-    [
-     "ae_dragon_scale",
-     "ae_strategy",
-     -1.502207496974457
-    ],
-    [
-     "ae_martlets",
-     "ae_banner",
-     -0.8231150620507534
-    ],
-    [
-     "ae_muster",
-     "ae_sword_works",
-     -0.14506856691252226
-    ]
-   ],
-   "size2": -0.035726981432195944,
-   "r2": 0.8265328024328005,
-   "lambda": 1,
-   "n": 1500
-  },
-  {
-   "act": 3,
-   "b0": 32.52796990508378,
-   "w": {
-    "ae_banner": 2.1083955092010878,
-    "ae_unification": 3.713393057757065,
-    "ae_majesty": 2.530175374430096,
-    "ae_lion_crest": 2.6479334067297815,
-    "ae_martlets": 2.6886309209387207,
-    "ae_strike": -0.605729503636312,
-    "ae_defend": -1.149824927929676,
-    "ae_constantine": 12.210083758385178,
-    "ae_return": -1.1159729938782086,
-    "ae_unifying_king": 2.13859298824526,
-    "ae_white_horse": -0.9545022610138699,
-    "ae_parry": -0.2039697222350405,
-    "ae_seax": 4.537513761908192,
-    "ae_decree": -0.0961945291613388,
-    "ae_reorganize": -0.56230320694614,
-    "ae_brunanburh": -0.5095177105727823,
-    "ae_faith": 1.6178411708205378,
-    "ae_sweeping_light": 0.0012761819939947963,
-    "ae_rain_of_blades": -0.4747106968772279,
-    "ae_strategy": 1.2032959408932924,
-    "ae_twin_blades": -0.3405913040356929,
-    "ae_aldhelm_prayer": 0.698535910685166,
-    "ae_thrown_blade": 12.37131911882856,
-    "ae_soup_kitchen": -0.7299431123493236,
-    "ae_expand_realm": 0.6165728347516217,
-    "ae_dragon_scale": 0.47902734709394523,
-    "ae_united_kings_regalia": 1.7949449911679736,
-    "ae_heptarchy": 5.706030351745219,
-    "ae_all_england": 2.2082327739103094,
-    "ae_muster": 1.8908855343006585,
-    "ae_shieldwall_breaker": 2.430297702570366,
-    "ae_three_crowns": 3.627363463713939,
-    "ae_sword_works": 0.9239129961879033,
-    "ae_mercian_union": -0.28127130142020484
-   },
-   "q": {
-    "ae_banner": -0.08905833595282961,
-    "ae_unification": -0.13279347030489086,
-    "ae_majesty": 0.08156807961575556,
-    "ae_lion_crest": -0.05490900225091296,
-    "ae_martlets": -0.13562921703786546,
-    "ae_constantine": -0.7617518522897629,
-    "ae_return": -0.21649387818500174,
-    "ae_unifying_king": -0.26712821718274105,
-    "ae_white_horse": -0.03683778794466414,
-    "ae_parry": -0.173387858476812,
-    "ae_reorganize": -0.003238007693179552,
-    "ae_brunanburh": -0.0970638573165712,
-    "ae_faith": -0.12535777717981128,
-    "ae_sweeping_light": 0.005480494943681302,
-    "ae_rain_of_blades": 0.12402303751577397,
-    "ae_strategy": -0.15746004299332444,
-    "ae_twin_blades": -0.005334932662757754,
-    "ae_aldhelm_prayer": -0.14414606591512175,
-    "ae_thrown_blade": -0.9248107044283046,
-    "ae_soup_kitchen": 0.041313433559248255,
-    "ae_expand_realm": -0.1658865757563777,
-    "ae_dragon_scale": -0.18361734606494987,
-    "ae_united_kings_regalia": -0.3369728321955409,
-    "ae_heptarchy": -0.009084309101448494,
-    "ae_all_england": -0.11946540699691012,
-    "ae_muster": -0.312655918086736,
-    "ae_shieldwall_breaker": -0.3870358578787553,
-    "ae_three_crowns": -1.0500900765929397,
-    "ae_sword_works": -0.10631699209230057,
-    "ae_mercian_union": -0.1642473227502603
-   },
-   "pairs": [
-    [
-     "ae_return",
-     "ae_sword_works",
-     2.2237908488987586
-    ],
-    [
-     "ae_rain_of_blades",
-     "ae_return",
-     1.3939663210084847
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_constantine",
-     -1.698042336776824
-    ],
-    [
-     "ae_heptarchy",
-     "ae_constantine",
-     -1.2853614085396763
-    ],
-    [
-     "ae_lion_crest",
-     "ae_majesty",
-     -1.6864840787032958
-    ],
-    [
-     "ae_three_crowns",
-     "ae_lion_crest",
-     0.8296216175368216
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_heptarchy",
-     -1.0706223947829627
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_all_england",
-     -0.5024385513616499
-    ],
-    [
-     "ae_three_crowns",
-     "ae_majesty",
-     -0.7245568699948758
-    ],
-    [
-     "ae_white_horse",
-     "ae_lion_crest",
-     0.5449603145070466
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_majesty",
-     1.112337639428755
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_unification",
-     -0.4181318653793013
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_martlets",
-     -0.8273365747916044
-    ],
-    [
-     "ae_martlets",
-     "ae_majesty",
-     0.8983028853849705
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_shieldwall_breaker",
-     -0.6928810702358605
-    ],
-    [
-     "ae_thrown_blade",
-     "ae_faith",
-     -0.27604962814364037
-    ],
-    [
-     "ae_martlets",
-     "ae_constantine",
-     -1.1038011255804465
-    ],
-    [
-     "ae_banner",
-     "ae_unification",
-     -0.3969530398560865
-    ],
-    [
-     "ae_strategy",
-     "ae_sword_works",
-     1.0769884298964654
-    ],
-    [
-     "ae_muster",
-     "ae_strategy",
-     0.7584217847458284
-    ],
-    [
-     "ae_three_crowns",
      "ae_twin_blades",
-     0.46056700125450395
+     "ae_return",
+     -0.21471973529175906
     ],
     [
-     "ae_thrown_blade",
-     "ae_banner",
-     -0.607210900204154
+     "ae_three_crowns",
+     "ae_converge",
+     -0.44607776159200446
     ],
     [
-     "ae_thrown_blade",
-     "ae_sword_works",
-     -0.43070839214698753
+     "ae_martlets",
+     "ae_return",
+     -0.2719790668133683
     ],
     [
+     "ae_white_horse",
      "ae_mercian_union",
-     "ae_majesty",
-     -0.5940020439134162
+     -0.4824146572202001
     ],
     [
      "ae_parry",
-     "ae_lion_crest",
-     -0.3865088278057811
+     "ae_shieldwall_breaker",
+     0.5672197615013698
     ],
     [
-     "ae_unification",
-     "ae_majesty",
-     0.871190584953243
+     "ae_return",
+     "ae_realm_blessing",
+     0.19255027027555643
     ],
     [
-     "ae_strategy",
-     "ae_all_england",
-     0.46814098667285825
+     "ae_white_horse",
+     "ae_realm_blessing",
+     0.6002314533344674
+    ],
+    [
+     "ae_twin_blades",
+     "ae_converge",
+     -0.09781759142322466
+    ],
+    [
+     "ae_three_crowns",
+     "ae_return",
+     0.03280300621824716
     ],
     [
      "ae_banner",
-     "ae_all_england",
-     -0.3947921482938328
+     "ae_majesty",
+     1.1989437694815706
+    ],
+    [
+     "ae_mercian_union",
+     "ae_realm_blessing",
+     0.813332591371781
+    ],
+    [
+     "ae_parry",
+     "ae_realm_blessing",
+     0.334555884465446
+    ],
+    [
+     "ae_rain_of_blades",
+     "ae_majesty",
+     0.05008746383678338
     ],
     [
      "ae_heptarchy",
-     "ae_all_england",
-     -0.6784721487499039
+     "ae_expand_realm",
+     1.1452745128806163
+    ],
+    [
+     "ae_martlets",
+     "ae_rain_of_blades",
+     -0.7518857431110856
     ],
     [
      "ae_dragon_scale",
-     "ae_unifying_king",
-     0.5932619977774246
+     "ae_white_horse",
+     0.6853348235998465
+    ],
+    [
+     "ae_three_crowns",
+     "ae_parry",
+     0.5690136850379622
+    ],
+    [
+     "ae_strategy",
+     "ae_reorganize",
+     0.8506704615309867
     ]
    ],
-   "size2": -0.0066143968106201195,
-   "r2": 0.8458052745925944,
-   "lambda": 1,
-   "n": 1500
+   "size2": 0.01806807051322214,
+   "r2": 0.8048513784960923,
+   "lambda": 10,
+   "n": 600
   }
  ]
 }

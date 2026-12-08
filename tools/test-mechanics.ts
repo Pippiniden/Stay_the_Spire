@@ -706,8 +706,8 @@ if (c.characters.has('odysseus')) {
     expect('オデュ: 武具は保留', cb.hand.some(x => x.id === 'od_shield'), true);
   }
   {
-    const cb = od(['od_spear', 'od_armor', 'od_don_armor']);
-    playOn(cb, 'od_don_armor');
+    const cb = od(['od_spear', 'od_armor', 'od_raise_shield']);
+    playOn(cb, 'od_raise_shield');
     expect('オデュ: 3つ目の武具で手放す選択', !!cb.choice, true);
     cb.choose([cb.choice!.cards[0].uid]);
     expect('オデュ: 武具は手札に2つまで', [armorsInHand(cb), cb.exhaustPile.length], [2, 1]);
@@ -741,6 +741,96 @@ if (c.characters.has('odysseus')) {
     playOn(cb, 'od_strike');
     expect('オデュ: 4つそろうと神性でアタック+3', cb.enemies[0].hp, 91);
   }
+  {
+    const cb = od(['od_take_spear', 'od_take_spear', 'od_strike']);
+    playOn(cb, 'od_take_spear'); playOn(cb, 'od_take_spear');
+    expect('オデュ: 槍を取れは8ダメージ、槍は1本だけ', [cb.enemies[0].hp, cb.hand.filter(x => x.id === 'od_spear').length], [84, 1]);
+  }
+  {
+    const cb = od(['od_take_spear', 'od_take_spear', 'od_strike']);
+    playOn(cb, 'od_take_spear'); playOn(cb, 'od_spear'); playOn(cb, 'od_take_spear');
+    expect('オデュ: 使った槍は呼び直せない', cb.hand.some(x => x.id === 'od_spear'), false);
+  }
+  {
+    const cb = od(['od_reunion', 'od_strike']);
+    cb.exhaustPile.push({ uid: 9001, id: 'od_strike', up: false }, { uid: 9002, id: 'od_spear', up: false });
+    playOn(cb, 'od_reunion');
+    expect('オデュ: 鎧との再会は武具だけを選べる', cb.choice?.cards.map(x => x.id), ['od_spear']);
+  }
+  {
+    const cb = od(['od_take_spear', 'od_comrades', 'od_strike']);
+    cb.energy = 9; playOn(cb, 'od_take_spear'); playOn(cb, 'od_spear'); playOn(cb, 'od_comrades');
+    expect('オデュ: 戦友は使った武具も戻し、重複させない', cb.hand.filter(x => c.cards.get(x.id)?.tags?.includes('armor')).map(x => x.id).sort(), ['od_armor', 'od_helm', 'od_shield', 'od_spear']);
+  }
+}
+
+/* ----- Aethelstan (fate): light swords ----- */
+if (c.characters.has('aethelstan')) {
+  const ae = (hand: string[]) => {
+    const deck: CardInst[] = hand.map(id => ({ uid: uid++, id: id.replace('+', ''), up: id.endsWith('+') }));
+    const cb = new Combat(c, { charId: 'aethelstan', hp: 75, maxHp: 75, deck, relics: [], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    return cb;
+  };
+  const playOn = (cb: Combat, id: string) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[0].uid); };
+  {
+    const cb = ae(['ae_dragon_scale', 'light_sword', 'ae_defend']);
+    cb.player.statuses.realm_blessing = 1;
+    playOn(cb, 'ae_dragon_scale'); cb.player.block = 0; playOn(cb, 'light_sword');
+    expect('エゼル: 王国の祝福で光の剣が最新の紋章（竜）の常時効果を起こす', [cb.player.block, cb.enemies[0].hp], [3, 96]);
+  }
+  {
+    const cb = ae(['ae_converge', 'light_sword', 'light_sword']);
+    playOn(cb, 'ae_converge');
+    expect('エゼル: 光剣の集束は光の剣1本につき7（加えた1本を含む）', [cb.enemies[0].hp, cb.hand.filter(x => x.id === 'light_sword').length, cb.exhaustPile.filter(x => x.id === 'light_sword').length], [79, 0, 3]);
+  }
+}
+
+/* ----- Connla (fate): geis of the name, mind's eye ----- */
+if (c.characters.has('connla')) {
+  const cn = (hand: string[]) => {
+    const deck: CardInst[] = hand.map(id => ({ uid: uid++, id: id.replace('+', ''), up: id.endsWith('+') }));
+    const cb = new Combat(c, { charId: 'connla', hp: 72, maxHp: 72, deck, relics: [], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    return cb;
+  };
+  const playOn = (cb: Combat, id: string) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[0].uid); };
+  { const cb = cn(['cn_geis_name', 'cn_geis_name', 'cn_defend']); playOn(cb, 'cn_geis_name'); playOn(cb, 'cn_geis_name'); playOn(cb, 'cn_defend'); expect('コンラ: 名を名乗らぬ誓約1枚ごとにブロック−1', [cb.player.block, cb.player.statuses.strength], [3, 4]); }
+  {
+    const cb = cn(['cn_false_eye']);
+    expect('コンラ: テストの敵は攻撃してくる', cb.exprVars({ source: cb.player, vars: {} })['enemies.attacking'], 1);
+    playOn(cb, 'cn_false_eye');
+    expect('コンラ: 心眼（偽）は攻撃してくる敵がいれば次の守り+3', [cb.player.block, cb.player.statuses.next_block], [5, 8]);
+  }
+}
+
+/* ----- Raikou (fate): douji_sync stages ----- */
+if (c.characters.has('raikou')) {
+  const rk = (hand: string[], enemies = 1, seed = 1) => {
+    const deck: CardInst[] = hand.map(id => ({ uid: uid++, id: id.replace('+', ''), up: id.endsWith('+') }));
+    const cb = new Combat(c, { charId: 'raikou', hp: 80, maxHp: 80, deck, relics: ['mumei_itto'], enemies: Array(enemies).fill('dummy'), seeds: { battle: seed, ai: 1 } });
+    cb.start();
+    return cb;
+  };
+  const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
+  { const cb = rk(['rk_defend']); playOn(cb, 'rk_defend'); expect('頼光: 同調2以下はブロック+3', cb.player.block, 8); }
+  { const cb = rk(['rk_defend']); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_defend'); expect('頼光: 同調3ではブロック補正なし', cb.player.block, 5); }
+  {
+    let stray = 0, strayMugen = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const a = rk(['rk_strike'], 2, seed); a.player.statuses.douji_sync = 5; playOn(a, 'rk_strike', 1); if (a.enemies[0].hp < 100) stray++;
+      const b = rk(['rk_strike'], 2, seed); b.player.statuses.douji_sync = 5; b.player.statuses.mugen_buren = 1; playOn(b, 'rk_strike', 1); if (b.enemies[0].hp < 100) strayMugen++;
+    }
+    expect('頼光: 同調5以上は対象がランダム、無窮の武練で防げる', [stray > 0, strayMugen], [true, 0]);
+  }
+  { const cb = rk(['rk_strike']); cb.player.statuses.douji_sync = 7; cb.endTurn(); expect('頼光: 同調7以上はターン終了時に同調+1', cb.player.statuses.douji_sync, 8); }
+  {
+    const cb = rk(['rk_strike']); cb.player.statuses.douji_sync = 9; cb.addStatus(cb.player, 'douji_sync', 1);
+    expect('頼光: 同調10で暴走（敵全体に同調×2、HP−15、同調3）', [cb.enemies[0].hp, cb.player.hp, cb.player.statuses.douji_sync], [80, 65, 3]);
+  }
+  { const cb = rk(['rk_odachi']); playOn(cb, 'rk_odachi'); expect('頼光: 童子切の攻撃で同調+1', [cb.enemies[0].hp, cb.player.statuses.douji_sync], [86, 1]); }
+  { const cb = rk(['rk_seimei_charm']); cb.player.statuses.douji_sync = 8; playOn(cb, 'rk_seimei_charm'); expect('頼光: 同調7以上は晴明の符の下げ幅が半分', cb.player.statuses.douji_sync, 6); }
+  { const cb = rk(['rk_strike']); cb.player.statuses.third_eye = 7; cb.endTurn(); expect('頼光: 同調7未満では第三の眼は働かない', cb.player.statuses.thunder_charge ?? 0, 0); }
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);
