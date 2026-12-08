@@ -337,9 +337,11 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
 {
   const line = (id: string) => describeCard(c, c.cards.get(id)!).map(l => l.map(p => p.t).join('')).join(' / ');
   expect('説明文: 生成', line('zap'), '雷のオーブを生成する');
-  expect('説明文: 発動', line('dual_cast'), 'オーブを1個発動する（2回ずつ）');
-  expect('説明文: すべて発動', line('overload'), 'オーブをすべて発動する / オーブの枠を1増やす / 廃棄');
-  expect('説明文: ランダム生成', line('chaos'), 'ランダムなオーブを生成する');
+  // the pack may rename "オーブ" (text.ja.json → ui["orb.any"]); expect the word it uses
+  const orb = (s: string) => s.replaceAll('オーブ', c.text.ui['orb.any'] ?? 'オーブ');
+  expect('説明文: 発動', line('dual_cast'), orb('オーブを1個発動する（2回ずつ）'));
+  expect('説明文: すべて発動', line('overload'), orb('オーブをすべて発動する / オーブの枠を1増やす / 廃棄'));
+  expect('説明文: ランダム生成', line('chaos'), orb('ランダムなオーブを生成する'));
   expect('用語の説明にオーブ', glossary(c, c.cards.get('zap')!).map(g => g.name), ['雷のオーブ', '生成', '発動']);
 }
 
