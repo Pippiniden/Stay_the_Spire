@@ -37,5 +37,16 @@
   {"id":"od_called_spear","name":"槍（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう槍を呼べない（鎧との再会でだけ戻せる）"},
   {"id":"od_called_armor","name":"甲冑（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう甲冑を呼べない（鎧との再会でだけ戻せる）"},
   {"id":"od_called_shield","name":"盾（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう盾を呼べない（鎧との再会でだけ戻せる）"},
-  {"id":"od_called_helm","name":"兜（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう兜を呼べない（鎧との再会でだけ戻せる）"}
+  {"id":"od_called_helm","name":"兜（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう兜を呼べない（鎧との再会でだけ戻せる）"},
+  {"id":"dormant","name":"休止","icon":"status.dormant","kind":"buff","stacking":"counter","triggers":[{"on":"turnEnd","when":"stacks <= 1","effects":[{"op":"removeStatus","status":"metallicize","to":"self"}]},{"on":"turnEnd","effects":[{"op":"applyStatus","status":"$self","stacks":-1,"to":"self"}]},{"on":"damaged","when":"amount > 0","effects":[{"op":"removeStatus","status":"metallicize","to":"self"},{"op":"removeStatus","status":"$self","to":"self"}]}],"desc":"眠っている（あと{stacks}ターン）。HPを失うと目を覚まし、鉄の意志を失う"},
+  {"id":"alert","name":"警戒","icon":"status.alert","kind":"buff","stacking":"intensity","triggers":[{"on":"cardPlayed","by":"opponent","if":{"cardType":"skill"},"effects":[{"op":"applyStatus","status":"strength","stacks":"stacks","to":"self"}]}],"desc":"相手がスキルを使うたびに筋力を{stacks}得る"},
+  {"id":"overflow","name":"積み上げ","icon":"status.overflow","kind":"buff","stacking":"counter","desc":"連続で刺す回数が{stacks}増える。刺すたびに1増える"},
+  {"id":"painful_stab","name":"傷を残す","icon":"status.painful_stab","kind":"buff","stacking":"intensity","triggers":[{"on":"attackDealt","when":"amount > 0","effects":[{"op":"addCard","card":"wound","pile":"discard","count":"stacks"}]}],"desc":"攻撃でHPを削るたび、相手の捨て札に傷を{stacks}枚加える"},
+  {"id":"shifting","name":"揺らぎ","icon":"status.shifting","kind":"buff","stacking":"counter","triggers":[{"on":"damaged","when":"amount > 0","effects":[{"op":"applyStatus","status":"strength","stacks":"-amount","to":"self"},{"op":"applyStatus","status":"shackled","stacks":"amount","to":"self"}]}],"desc":"HPを失うたび、その量だけ筋力を失う（自分のターン終了時に戻る）"},
+  {"id":"mode_shift","name":"形態変化まで","icon":"status.mode_shift","kind":"buff","stacking":"counter","triggers":[{"on":"damaged","when":"amount > 0 && stacks - amount > 0","effects":[{"op":"applyStatus","status":"$self","stacks":"-amount","to":"self"}]},{"on":"damaged","when":"amount > 0 && stacks - amount <= 0","effects":[{"op":"removeStatus","status":"$self","to":"self"},{"op":"applyStatus","status":"defense_mode","stacks":2,"to":"self"},{"op":"block","amount":20,"to":"self"},{"op":"applyStatus","status":"sharp_hide","stacks":3,"to":"self"}]}],"desc":"あと{stacks}HPを失うと防御形態に変わり、ブロック20と反撃プロトコル3を得る"},
+  {"id":"defense_mode","name":"防御形態","icon":"status.defense_mode","kind":"buff","stacking":"counter","desc":"防御形態（あと{stacks}行動）。解けると反撃プロトコルを失う"},
+  {"id":"admin_rage","name":"本気","icon":"status.admin_rage","kind":"buff","stacking":"counter","desc":"HPが半分を切って本気になった"},
+  {"id":"fuse","name":"起爆まで","icon":"status.fuse","kind":"buff","stacking":"counter","desc":"{stacks}回目の行動で爆発し、自分も消える"},
+  {"id":"siphoning","name":"吸収中","kind":"buff","stacking":"counter","flags":["hidden"],"triggers":[{"on":"attackDealt","when":"amount > 0","effects":[{"op":"heal","amount":"amount","to":"self"}]}],"desc":"この攻撃で削ったHPだけ回復する"},
+  {"id":"ai_step","name":"行動の順番","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"行動の順番を数える"}
 ]
