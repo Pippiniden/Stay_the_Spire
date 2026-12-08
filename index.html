@@ -11,11 +11,31 @@
 <body>
   <div id="stage"><div class="q-host"></div></div>
   <div id="boot" role="status" aria-label="読み込み中">
-    <div class="boot-ring"><i></i><i></i><i></i><b></b></div>
-    <div class="boot-text">NOW LOADING<span class="boot-dots"></span></div>
-    <div class="boot-sub">霊子接続中…</div>
-    <div class="boot-bar"><i></i></div>
+    <svg class="boot-hex" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g></g>
+      <circle class="boot-arc a2" cx="320" cy="160" r="74"/><circle class="boot-arc a1" cx="320" cy="160" r="64"/></svg>
+    <div class="boot-halo"></div>
+    <div class="boot-cube" aria-hidden="true"><div class="boot-wob"><div class="boot-tumble">
+      <div class="boot-box wire"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="boot-rev"><div class="boot-box glass"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div></div></div>
+    <div class="boot-cap">
+      <div class="boot-text">NOW LOADING<span class="boot-dots"></span></div>
+      <div class="boot-sub">霊子接続中…</div>
+    </div>
   </div>
+  <script>
+    /* ロード画面の六角形の網。中央から離れるほど遅れて光らせ、波にする */
+    (function () {
+      var g = document.querySelector('#boot .boot-hex g'), r = 20, w = Math.sqrt(3) * r, h = '';
+      for (var row = -1; row < 360 / (1.5 * r) + 1; row++) for (var col = -1; col < 640 / w + 1; col++) {
+        var cx = col * w + (row % 2 ? w / 2 : 0), cy = row * 1.5 * r, d = Math.hypot(cx - 320, cy - 160), p = [];
+        if (d < 82) continue;
+        for (var k = 0; k < 6; k++) { var a = Math.PI / 6 + k * Math.PI / 3; p.push((cx + (r - 1.5) * Math.cos(a)).toFixed(1) + ',' + (cy + (r - 1.5) * Math.sin(a)).toFixed(1)); }
+        h += '<polygon style="--d:' + (d * 0.0045).toFixed(2) + 's" points="' + p.join(' ') + '"/>';
+      }
+      g.innerHTML = h;
+    })();
+  </script>
   <script type="module" src="/src/game/main.ts"></script>
 </body>
 </html>

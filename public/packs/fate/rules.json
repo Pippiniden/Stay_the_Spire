@@ -1,5 +1,12 @@
 {
   "$comment": "幕（層）の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している。アセンションの段階（levels）も丸ごと置き換わるので、仕組みは基本パックと同じにして名前と説明だけ fate 向けにしている",
+  "rewards": {
+    "rareOffset": {
+      "start": -5,
+      "step": 1,
+      "max": 40
+    }
+  },
   "acts": [
     {
       "name": "第一層 電子の浅瀬",
@@ -111,5 +118,108 @@
         "desc": "ボスの行動が激しくなる"
       }
     ]
+  },
+  "unknownRamp": true,
+  "startEvent": "ev_boot",
+  "chests": [
+    {
+      "id": "small",
+      "name": "小さなデータキャッシュ",
+      "weight": 50,
+      "relic": {
+        "common": 75,
+        "uncommon": 25
+      },
+      "goldChance": 50,
+      "gold": [
+        23,
+        28
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "データキャッシュ",
+      "weight": 33,
+      "relic": {
+        "common": 35,
+        "uncommon": 50,
+        "rare": 15
+      },
+      "goldChance": 35,
+      "gold": [
+        45,
+        55
+      ]
+    },
+    {
+      "id": "large",
+      "name": "大きなデータキャッシュ",
+      "weight": 17,
+      "relic": {
+        "uncommon": 75,
+        "rare": 25
+      },
+      "goldChance": 50,
+      "gold": [
+        68,
+        83
+      ]
+    }
+  ],
+  "enchantments": {
+    "overclock": {
+      "name": "過負荷",
+      "types": [
+        "attack"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        }
+      ],
+      "before": [
+        {
+          "op": "loseHp",
+          "amount": 2
+        }
+      ],
+      "desc": "使うたびにHPを2失うが、4ダメージを追加で与える"
+    },
+    "lightweight": {
+      "name": "軽量化",
+      "cost": -1,
+      "keywords": [
+        "exhaust"
+      ],
+      "desc": "コスト-1。ただし使うと廃棄される"
+    },
+    "resident": {
+      "name": "常駐",
+      "keywords": [
+        "retain"
+      ],
+      "desc": "ターン終了時に手札に残る"
+    },
+    "preload": {
+      "name": "先読み",
+      "keywords": [
+        "innate"
+      ],
+      "desc": "戦闘開始時に必ず手札に来る"
+    },
+    "armored": {
+      "name": "装甲",
+      "types": [
+        "skill"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 3
+        }
+      ],
+      "desc": "ブロックを3追加で得る"
+    }
   }
 }

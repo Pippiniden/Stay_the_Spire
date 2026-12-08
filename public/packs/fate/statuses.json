@@ -48,5 +48,12 @@
   {"id":"admin_rage","name":"本気","icon":"status.admin_rage","kind":"buff","stacking":"counter","desc":"HPが半分を切って本気になった"},
   {"id":"fuse","name":"起爆まで","icon":"status.fuse","kind":"buff","stacking":"counter","desc":"{stacks}回目の行動で爆発し、自分も消える"},
   {"id":"siphoning","name":"吸収中","kind":"buff","stacking":"counter","flags":["hidden"],"triggers":[{"on":"attackDealt","when":"amount > 0","effects":[{"op":"heal","amount":"amount","to":"self"}]}],"desc":"この攻撃で削ったHPだけ回復する"},
-  {"id":"ai_step","name":"行動の順番","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"行動の順番を数える"}
+  {"id":"ai_step","name":"行動の順番","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"行動の順番を数える"},
+  {"id":"ritual","$patch":true,"name":"自己増殖"},
+  {"id":"malleable","$patch":true,"name":"自己修復","desc":"攻撃でHPを失うたびにブロックを{stacks}得て、自己修復が1増える"},
+  {"id":"curl_up","$patch":true,"name":"自己防衛"},
+  {"id":"angry","$patch":true,"name":"報復モード"},
+  {"id":"sharp_hide","$patch":true,"name":"反撃プロトコル"},
+  {"id":"spore_cloud","$patch":true,"name":"感染拡大"},
+  {"id":"hex","$patch":true,"desc":"アタック以外を使うたびにノイズを{stacks}枚山札に加える"}
 ]
