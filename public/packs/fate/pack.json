@@ -17,6 +17,7 @@
     "rules": "rules.json",
     "vfx": "vfx.json"
   },
+  "layout": "layout.qlayout",
   "assets": "assets/manifest.json",
   "styles": [
     "styles/cyber.css"
