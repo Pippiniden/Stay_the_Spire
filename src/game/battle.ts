@@ -60,9 +60,10 @@ async function playFrame(app: App, f: Frame) {
   app.refresh();
   let wait = 140;
   const defOf = (uid: number) => c.enemies.get(app.view?.enemies.find(e => e.uid === uid)?.def ?? '');
+  const tally = (uid: number, amount: number) => app.vfx.tally(`t${uid}`, targetEl(app, uid), amount, totalLabel(app), uid === 1);
   for (const ev of f.events) {
     switch (ev.t) {
-      case 'card': app.sound.se('cardPlay'); break;
+      case 'card': app.vfx.endTally(); app.sound.se('cardPlay'); break;
       case 'draw': app.sound.se('draw'); break;
       case 'shuffle': app.sound.se('shuffle'); break;
       case 'damage': {
@@ -70,17 +71,20 @@ async function playFrame(app: App, f: Frame) {
           if (ev.amount > 0) { app.vfx.play('player.hit', app.stage); app.setFace('hurt', 750); app.sound.se('playerHit'); }
           else if (ev.blocked > 0) { app.vfx.play('player.block', app.stage); app.sound.se('blocked'); }
           app.vfx.float(playerEl(app), ev.amount > 0 ? `-${ev.amount}` : app.t('fx.blocked'), ev.amount > 0 ? 'dmg' : 'blk');
+          tally(1, ev.amount);
         } else {
           const def = defOf(ev.target);
           app.vfx.play(def?.vfx?.hit ?? 'enemy.hit', enemyEl(app, ev.target));
           app.sound.se(def?.sfx?.hit ?? (ev.amount > 0 ? 'hit' : 'blocked'));
           app.vfx.float(enemyEl(app, ev.target), ev.amount > 0 ? String(ev.amount) : app.t('fx.blocked'), ev.amount > 0 ? 'dmg' : 'blk');
+          tally(ev.target, ev.amount);
         }
         wait = Math.max(wait, 360);
         break;
       }
       case 'loseHp':
         app.vfx.float(targetEl(app, ev.target), `-${ev.amount}`, 'poison');
+        tally(ev.target, ev.amount);
         if (ev.target === 1) app.setFace('hurt', 600);
         wait = Math.max(wait, 320);
         break;
@@ -119,6 +123,7 @@ async function playFrame(app: App, f: Frame) {
         break;
       }
       case 'turn':
+        app.vfx.endTally();
         app.banner(ev.side === 'enemy' ? app.t('battle.enemyTurn') : app.t('battle.turn', { n: ev.turn }), scaled(700));
         app.sound.se('turn');
         wait = Math.max(wait, ev.side === 'enemy' ? 600 : 450);
@@ -148,7 +153,16 @@ async function playFrame(app: App, f: Frame) {
   await sleep(wait);
 }
 
+/** "total 42 / 3 hits" under a target hit several times in a row */
+const totalLabel = (app: App) => (total: number, hits: number) => {
+  const ui = app.content.text.ui;
+  const name = ui['fx.total'] ? app.t('fx.total') : '合計';
+  const h = ui['fx.hits'] ? app.t('fx.hits', { n: hits }) : `${hits}ヒット`;
+  return `<small>${name}</small><b>${total}</b><small>${h}</small>`;
+};
+
 async function endBattle(app: App) {
+  app.vfx.endTally();
   const cb = app.combat!, run = app.run!;
   await sleep(500);
   finishCombat(app.content, run, cb);

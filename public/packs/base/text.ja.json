@@ -58,6 +58,8 @@
     "battle.chooseTarget": "対象の敵をタップ",
     "fx.blocked": "ブロック",
     "fx.negated": "{name}で無効",
+    "fx.total": "合計",
+    "fx.hits": "{n}ヒット",
     "pile.hand": "手札",
     "pile.draw": "山札",
     "pile.drawTop": "山札の一番上",
