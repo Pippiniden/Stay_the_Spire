@@ -302,7 +302,7 @@ function drawHand(n: Node, app: App) {
 /* ----- info overlay ----- */
 function drawInfo(n: Node, app: App) {
   const info = app.ui.info; const el = n.el;
-  paint(el, JSON.stringify(info) + JSON.stringify(app.view?.enemies.find(e => info?.kind === 'enemy' && e.uid === info.uid) ?? '') + (info?.kind === 'orbs' ? JSON.stringify(app.view?.orbs) : ''), () => {
+  paint(el, JSON.stringify(info) + JSON.stringify(app.view?.enemies.find(e => info?.kind === 'enemy' && e.uid === info.uid) ?? '') + (info?.kind === 'orbs' ? JSON.stringify(app.view?.orbs) : '') + (info?.kind === 'items' ? JSON.stringify([app.run?.relics, app.combat?.potions ?? app.run?.potions]) : ''), () => {
     el.innerHTML = '';
     if (!info) return;
     const c = app.content;
@@ -343,6 +343,33 @@ function drawInfo(n: Node, app: App) {
       el.innerHTML = `<h3>${esc(c.text.ui['info.orbs'] ?? 'オーブ')}</h3><p class="info-hp">${esc(c.text.ui['info.orbSlots'] ? app.t('info.orbSlots', { n: cb.orbs.length, max: cb.orbSlots }) : `${cb.orbs.length}/${cb.orbSlots}`)}</p><ul class="info-list">${rows}</ul>`;
       return;
     }
+    if (info.kind === 'items') {
+      const ui = (k: string, d: string, v: Record<string, string | number> = {}) => c.text.ui[k] ? app.t(k, v) : d;
+      const relics = app.run?.relics ?? [];
+      const belt = app.combat?.potions ?? app.run?.potions ?? [];
+      const none = `<li><p>${esc(ui('items.none', 'なし'))}</p></li>`;
+      const rRows = relics.map(id => {
+        const r = c.relics.get(id);
+        return `<li><img src="${assetUrl(c, r?.icon, r?.name)}" alt=""><div><b>${esc(r?.name ?? id)}</b><p>${esc(r?.desc ?? '')}</p></div></li>`;
+      }).join('');
+      const pRows = belt.map((id, i) => {
+        const d = id ? c.potions.get(id) : undefined;
+        if (!d) return '';
+        return `<li class="items-potion" data-slot="${i}"><img src="${assetUrl(c, d.icon, d.name)}" alt=""><div><b>${esc(d.name)}</b><p>${esc(potionText(c, d)).replace(/\n/g, '<br>')}</p></div></li>`;
+      }).join('');
+      const filled = belt.filter(Boolean).length;
+      el.innerHTML = `<h3 class="items-h">${esc(ui('items.relics', `レリック（${relics.length}）`, { n: relics.length }))}</h3><ul class="info-list items-list">${rRows || none}</ul>`
+        + `<h3 class="items-h">${esc(ui('items.potions', `ポーション（${filled}/${belt.length}）`, { n: filled, max: belt.length }))}</h3><ul class="info-list items-list">${pRows || none}</ul>`;
+      // a potion here opens the same use / discard menu as its slot
+      el.querySelectorAll<HTMLElement>('.items-potion').forEach(li => li.addEventListener('click', ev => {
+        ev.stopPropagation();
+        app.sound.se('click');
+        app.hideInfo();
+        app.ui.potion = Number(li.dataset.slot);
+        app.refresh();
+      }));
+      return;
+    }
     if (info.kind === 'relic') {
       const r = c.relics.get(info.id);
       el.innerHTML = r ? `<div class="info-relic"><img src="${assetUrl(c, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p></div></div>` : '';
@@ -350,20 +377,46 @@ function drawInfo(n: Node, app: App) {
   });
 }
 
+/** how many icons fit side by side in a row widget (icon size taken from what is drawn there now); Infinity while it has no width yet */
+export function rowCapacity(el: HTMLElement): number {
+  const w = el.clientWidth; if (!w) return Infinity;
+  const s = getComputedStyle(el);
+  const gap = parseFloat(s.columnGap) || 0;
+  const first = el.firstElementChild as HTMLElement | null;
+  const item = first?.offsetWidth || 30;
+  const avail = w - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0);
+  return Math.max(1, Math.floor((avail + gap) / (item + gap)));
+}
+
+/** the "+N" chip that stands in for the icons that no longer fit; it opens the full relic/potion list */
+export function moreChip(app: App, cls: string, label: string): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = `${cls} more-chip`; b.textContent = label;
+  b.setAttribute('aria-label', app.content.text.ui['items.title'] ? app.t('items.title') : 'レリックとポーション');
+  b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.showInfo({ kind: 'items' }); });
+  return b;
+}
+
 function relicRow(n: Node, app: App) {
   const list = app.run?.relics ?? [];
-  paint(n.el, list.join(','), () => {
+  n.el.classList.add('relic-row');
+  const cap = rowCapacity(n.el);
+  const collapsed = list.length > cap;
+  paint(n.el, list.join(',') + '|' + (collapsed ? cap : ''), () => {
     n.el.innerHTML = '';
-    n.el.classList.add('relic-row');
-    for (const id of list) {
+    n.el.classList.toggle('collapsed', collapsed);
+    // too many to line up: show what fits, and a tap anywhere on the row opens the whole list
+    const shown = collapsed ? list.slice(0, cap - 1) : list;
+    for (const id of shown) {
       const r = app.content.relics.get(id);
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'relic'; b.dataset.id = id;
       b.appendChild(img(app.content, r?.icon, r?.name ?? id));
       b.setAttribute('aria-label', r?.name ?? id);
-      b.addEventListener('click', ev => { ev.stopPropagation(); app.showInfo({ kind: 'relic', id }); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); app.showInfo(collapsed ? { kind: 'items' } : { kind: 'relic', id }); });
       n.el.appendChild(b);
     }
+    if (collapsed) n.el.appendChild(moreChip(app, 'relic', `+${list.length - shown.length}`));
   });
 }
 
