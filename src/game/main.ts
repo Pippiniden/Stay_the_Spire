@@ -8,6 +8,7 @@ import { makeShop, startEvent, givePotion } from '../engine/run-effects.ts';
 import { Rng } from '../engine/rng.ts';
 import { parseLayoutText } from './layout.ts';
 import { App } from './app.ts';
+import { installLookSwitcher } from './look-switcher.ts';
 import { installDevPanel } from './dev.ts';
 import { installSkins } from './skins.ts';
 import { registerFx } from './vfx.ts';
@@ -118,6 +119,7 @@ async function boot() {
   document.getElementById('boot')?.remove();
   start(app, msg?.start);
   (window as unknown as { rlceStart: (s: PlayStart) => void }).rlceStart = s => start(app, s);
+  if (!embedded && (new URLSearchParams(location.search).has('look') || new URLSearchParams(location.search).has('dev'))) void installLookSwitcher(app);
   if (!embedded && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev' || overridden)) installDevPanel(app, content.layout, overridden);
   if (embedded) parent.postMessage({ type: 'rlce:started', plugins: results }, '*');
 }

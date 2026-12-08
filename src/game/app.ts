@@ -129,7 +129,8 @@ export class App {
     const act = actDef(this.content, this.run?.act ?? 0);
     const region = this.run ? actRegion(this.content, this.run) : undefined;
     const bg = backgroundFor(this.content, id, encBg ?? region?.backgrounds?.[id] ?? act.backgrounds?.[id]);
-    if (bg) Object.assign(built.root.style, { backgroundImage: `url("${bg}")`, backgroundSize: 'cover', backgroundPosition: 'center' });
+    // 絵の上に、パックの CSS が --bg-over（画像1枚）で飾りを重ねられる。土台に疑似要素を足せないので背景の層で重ねる
+    if (bg) Object.assign(built.root.style, { backgroundImage: `var(--bg-over, linear-gradient(transparent, transparent)), url("${bg}")`, backgroundSize: '100% 100%, cover', backgroundPosition: 'center' });
     this.stage.querySelector('.q-host')!.appendChild(built.root);
     for (const n of built.nodes) {
       const w = n.spec.attrs.bind ? WIDGETS[n.spec.attrs.bind] : undefined;

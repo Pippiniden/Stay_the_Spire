@@ -20,6 +20,7 @@
   "layout": "layout.qlayout",
   "assets": "assets/manifest.json",
   "styles": [
-    "styles/cyber.css"
+    "styles/cyber.css",
+    "styles/circuit.css"
   ]
 }
