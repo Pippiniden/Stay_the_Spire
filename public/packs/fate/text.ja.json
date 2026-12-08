@@ -1,5 +1,6 @@
 {
   "ui": {
+    "rest.title": "回復の泉",
     "game.title": "Stay the Spire",
     "game.subtitle": "試験版",
     "codex.tab.relics": "礼装",
@@ -52,6 +53,9 @@
     "orbVar": "この紋章の{name}が{add}増える",
     "orbSlots": "紋章の枠を{amount}増やす",
     "orbSlots.minus": "紋章の枠を{amount}減らす"
+  },
+  "nodes": {
+    "rest": "回復の泉"
   },
   "keywords": {
     "channel": {

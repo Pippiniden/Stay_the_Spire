@@ -19,7 +19,9 @@ export type Info =
   | { kind: 'enemy'; uid: number }
   | { kind: 'player' }
   | { kind: 'relic'; id: string }
-  | { kind: 'orbs' };
+  | { kind: 'orbs' }
+  /** every relic and potion at once (opened from a collapsed relic row / potion belt) */
+  | { kind: 'items' };
 
 export interface UiState {
   open: Set<string>;
@@ -188,6 +190,12 @@ export class App {
     const n = this.screen?.byId.get(id);
     if (n?.spec.attrs.show === 'info') this.ui.info = null;
     this.refresh();
+  }
+  /** close the info panel (e.g. to open the potion menu from the item list) */
+  hideInfo() {
+    const n = this.screen?.nodes.find(x => x.spec.attrs.show === 'info');
+    if (n) this.ui.open.delete(n.spec.id);
+    this.ui.info = null;
   }
   showInfo(info: Info) {
     this.ui.info = info;

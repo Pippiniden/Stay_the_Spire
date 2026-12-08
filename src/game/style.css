@@ -103,6 +103,14 @@ img { display: block; max-width: 100%; }
 /* the icons stay 30px, but the finger target reaches about 44px (up/down; the 4px gaps keep neighbours apart) */
 .relic, .potion-slot { position: relative; }
 .relic::after, .potion-slot::after { content: ''; position: absolute; inset: -7px -2px; }
+/* too many to line up: the row is cut short and a "+N" chip opens the full list */
+.more-chip { display: grid; place-items: center; border-radius: 50%; border: 1px solid #4a4030; background: #201d18; color: var(--c-parchment); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.relic-row.collapsed { cursor: pointer; }
+.items-h { margin: 4px 0 8px; font-size: 15px; color: var(--c-parchment); }
+.items-list + .items-h { margin-top: 16px; }
+.items-list b { color: var(--c-ink); }
+.items-potion { cursor: pointer; border-radius: 8px; padding: 4px; margin: -4px; }
+.items-potion:hover { background: rgba(255,255,255,.04); }
 
 /* ===== title ===== */
 .title-bg { background:

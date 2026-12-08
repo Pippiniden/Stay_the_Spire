@@ -1,7 +1,7 @@
 import type { App } from './app.ts';
 import type { RunWidgetName, RunActionName } from './registry-names.ts';
 import type { CardInst } from '../engine/types.ts';
-import { WIDGETS, paint, pressable, esc, cardList, sortCards, type Widget } from './widgets.ts';
+import { WIDGETS, paint, pressable, rowCapacity, moreChip, esc, cardList, sortCards, type Widget } from './widgets.ts';
 import { ACTIONS, type Action } from './actions.ts';
 import { renderCard } from './cards.ts';
 import { img, assetUrl } from './assets.ts';
@@ -84,10 +84,17 @@ const W: Record<RunWidgetName, Widget> = {
   'run.potions': {
     update(n, app) {
       const list = belt(app), c = app.content;
-      paint(n.el, JSON.stringify([list, app.ui.potionTarget]), () => {
+      n.el.classList.add('potion-belt');
+      const cap = rowCapacity(n.el);
+      const collapsed = list.length > cap;
+      paint(n.el, JSON.stringify([list, app.ui.potionTarget, collapsed ? cap : 0]), () => {
         n.el.innerHTML = '';
-        n.el.classList.add('potion-belt');
-        list.forEach((id, i) => {
+        n.el.classList.toggle('collapsed', collapsed);
+        // more slots than fit: filled ones first (still one tap to drink), the rest behind a "+N" chip
+        let slots = list.map((_, i) => i);
+        if (collapsed) slots = [...slots.filter(i => list[i]), ...slots.filter(i => !list[i])].slice(0, cap - 1);
+        for (const i of slots) {
+          const id = list[i];
           const d = id ? c.potions.get(id) : undefined;
           const b = document.createElement('button');
           b.type = 'button';
@@ -96,13 +103,20 @@ const W: Record<RunWidgetName, Widget> = {
           if (d) b.appendChild(img(c, d.icon, d.name));
           b.addEventListener('click', ev => {
             ev.stopPropagation();
-            if (!d) return;
+            if (!d) { if (collapsed) app.showInfo({ kind: 'items' }); return; }
             app.sound.se('click');
             if (app.ui.potionTarget === i) { app.ui.potionTarget = null; app.ui.banner = ''; app.refresh(); return; }
             app.ui.potion = i; app.refresh();
           });
           n.el.appendChild(b);
-        });
+        }
+        if (collapsed) {
+          const hidden = list.filter((id, i) => id && !slots.includes(i)).length;
+          const chip = moreChip(app, 'potion-slot', hidden ? `+${hidden}` : '…');
+          // the potion being aimed may be one of the hidden ones
+          if (app.ui.potionTarget !== null && !slots.includes(app.ui.potionTarget)) chip.classList.add('aiming');
+          n.el.appendChild(chip);
+        }
       });
     },
   },
