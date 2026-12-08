@@ -113,6 +113,22 @@
 | `relic.sling_pouch` | スリングの弾袋（アンコモン） | コンラ | スリングと弾袋 |
 | `relic.bluebell` | ブルーベル（レア） | コンラ | ブルーベルの花 |
 | `relic.shadow_vow` | 影の国の誓い（ボス） | コンラ | 影の国の誓いの印 |
+| `relic.dragon_fang` | 竜の牙（コモン） | 共通 | 鋭い竜の牙 |
+| `relic.void_dust` | 虚影の塵（コモン） | 共通 | 小瓶に入った影色の塵 |
+| `relic.proof_of_hero` | 英雄の証（コモン） | 共通 | 古びた金のメダル |
+| `relic.eternal_gear` | 無間の歯車（コモン） | 共通 | 噛み合って回り続ける歯車 |
+| `relic.meteor_horseshoe` | 隕蹄鉄（アンコモン） | 共通 | 隕鉄でできた蹄鉄 |
+| `relic.fools_chain` | 愚者の鎖（アンコモン） | 共通 | 千切れた鎖 |
+| `relic.obsidian_blade` | 黒曜鋭刃（アンコモン） | 共通 | 黒曜石の刃 |
+| `relic.forbidden_page` | 禁断の頁（アンコモン） | 共通 | 妖しく光る一枚の頁 |
+| `relic.bell_of_amnesty` | 赦免の小鐘（アンコモン） | 共通 | 小さな鐘 |
+| `relic.dawnlit_reactor` | 暁光炉心（アンコモン） | 共通 | 朝焼け色に燃える炉心 |
+| `relic.ghost_lantern` | ゴーストランタン（アンコモン） | 共通 | 青白い炎のランタン |
+| `relic.black_tallow` | 黒獣脂（アンコモン） | 共通 | 黒い獣脂の塊 |
+| `relic.everlasting_fruit` | 悠久の実（レア） | 共通 | 金色の果実 |
+| `relic.excitation_powder` | 励振火薬（レア） | 共通 | 火花を散らす火薬袋 |
+| `relic.heart_of_foreign_god` | 蛮神の心臓（ボス） | 共通 | 脈打つ禍々しい心臓 |
+| `relic.egg_of_truth` | 真理の卵（ボス） | 共通 | 白く光る卵 |
 
 ## 3. カードの絵（★★）
 
