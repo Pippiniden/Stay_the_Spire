@@ -134,6 +134,8 @@
 .card { border-radius: 4px; box-shadow: 0 0 0 1px rgba(150, 220, 255, .5), 0 8px 16px rgba(0, 4, 20, .7); }
 .card-in { border-radius: 2px; background: linear-gradient(180deg, #0c2a6e, #061646 50%, #040f34); color: var(--c-ink); }
 .card-name { background: linear-gradient(180deg, rgba(4, 12, 40, .95), rgba(10, 30, 80, .95)); color: #fff; }
+/* カード名は小さく出るので明朝ではなくゴシックにする。明朝は横線が細く、11px 前後だと線が消えかけてにじむ */
+.card-name { font-family: 'Rajdhani', 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 700; }
 /* 基本の cards.css はレアの名前欄を明るい金の背景にしている。ここで濃い背景に戻さないと金の文字が背景に溶ける */
 .cr-rare .card-name { background: linear-gradient(180deg, rgba(40, 26, 4, .96), rgba(86, 58, 10, .96)); color: var(--gold); text-shadow: 0 0 6px rgba(255, 210, 74, .45); }
 .cr-uncommon .card-name { background: linear-gradient(180deg, rgba(4, 12, 40, .95), rgba(10, 30, 80, .95)); }
@@ -146,6 +148,9 @@
 .card-text b.p-kw { color: var(--gold); }
 .card-cost { border-radius: 0; clip-path: var(--diamond); background: linear-gradient(135deg, #fff3b0, var(--gold) 45%, #c08a10); color: #2a1800; box-shadow: none; }
 [data-bind="hand"] .card.selected { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(95, 230, 255, .9)); }
+/* 手札は傾けない。小さい字を傾けると画素の格子に乗らずにじむ（真ん中の傾き0°のカードだけくっきりする）。
+   両端を少し下げる弧の並びは基本のまま残る */
+.card.in-hand { transform: translate(var(--x), var(--y)); }
 .st b, .orb b { background: #041338; color: #fff; }
 
 /* ===== マップ ===== */

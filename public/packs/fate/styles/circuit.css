@@ -1,0 +1,160 @@
+/* fate パックの見た目「深層回路」：cyber.css（蒼の電子海）の上に重ねる。
+   蒼の海はそのまま、板を角落としの八角形にし、四隅に括弧、回路の線、走査の光を足す。
+   走査線などの飾りは背景の絵と部品のあいだ（.q-screen::before）に置き、文字の上には何も重ねない。 */
+
+#stage {
+  --cy: #6ff0ff; --cy2: #d4faff; --cy-dim: rgba(111, 240, 255, .4);
+  --chamfer: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --chamfer-sm: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  /* 四隅の括弧 */
+  --brk-c: var(--cy);
+  --brackets:
+    linear-gradient(var(--brk-c), var(--brk-c)) left 0 top 0 / 12px 2px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) left 0 top 0 / 2px 12px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) right 0 top 0 / 12px 2px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) right 0 top 0 / 2px 12px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) left 0 bottom 0 / 12px 2px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) left 0 bottom 0 / 2px 12px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) right 0 bottom 0 / 12px 2px no-repeat,
+    linear-gradient(var(--brk-c), var(--brk-c)) right 0 bottom 0 / 2px 12px no-repeat;
+  /* 回路の線（板の地に薄く敷く） */
+  --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%236ff0ff' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M0 20h30l10 10h40M80 30v30l10 10h30M10 120V90l15-15h25M60 0v15M60 75v20l10 10h50'/%3E%3C/g%3E%3Cg fill='%236ff0ff' fill-opacity='.3'%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='50' cy='75' r='2'/%3E%3Ccircle cx='60' cy='15' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 背景の絵と部品のあいだ：走査線、点の網（上下は薄れる）、下の暗がり、四隅の暗がり。
+   エンジンが絵の上に --bg-over を敷く。部品より下に描かれるので、文字には一切かからない */
+#stage { --bg-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='s' width='3' height='3' patternUnits='userSpaceOnUse'%3E%3Crect width='3' height='1' fill='%23000' fill-opacity='.1'/%3E%3C/pattern%3E%3Cpattern id='d' width='14' height='14' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='7' cy='7' r='1' fill='%236ff0ff' fill-opacity='.12'/%3E%3C/pattern%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='.7' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100%25' height='100%25' fill='url(%23f)'/%3E%3C/mask%3E%3CradialGradient id='b' cx='50%25' cy='110%25' r='60%25'%3E%3Cstop offset='0' stop-color='%2302081e' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%2302081e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='v' r='75%25'%3E%3Cstop offset='.7' stop-color='%23000414' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000414' stop-opacity='.4'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23s)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' mask='url(%23m)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23b)'/%3E%3Crect width='100%25' height='100%25' fill='url(%23v)'/%3E%3C/svg%3E"); }
+
+/* ===== 上部バー：回路の線と節 ===== */
+[data-qid="A"].t-frame {
+  background:
+    linear-gradient(90deg, var(--cy) 0 22%, transparent 22% 24%, var(--cy-dim) 24% 60%, transparent 60% 61%, rgba(111, 240, 255, .2) 61%) left 0 bottom 0 / 100% 1px no-repeat,
+    radial-gradient(circle, var(--cy) 0 2.5px, transparent 3px) left 22% bottom -2px / 6px 6px no-repeat,
+    radial-gradient(circle, var(--cy) 0 2.5px, transparent 3px) left 60% bottom -2px / 6px 6px no-repeat,
+    var(--circuit) 0 0 / 120px 120px,
+    linear-gradient(180deg, rgba(2, 8, 30, .95), rgba(5, 16, 52, .75));
+}
+
+/* ===== ボタン：角を落とした八角形、中に括弧、押せる主ボタンは光が流れる ===== */
+.t-button {
+  clip-path: var(--chamfer);
+  --brk-c: rgba(111, 240, 255, .9);
+  background: var(--brackets), linear-gradient(180deg, rgba(30, 70, 150, .55), transparent 50%), linear-gradient(180deg, #0d2766, #04102f);
+  box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .28), inset 0 0 18px rgba(60, 160, 255, .25);
+  text-shadow: 0 1px 2px rgba(0, 4, 20, .8);
+}
+[data-bind="battle.endTurn"], [data-screen="TITLE"] [data-qid="F"] {
+  --brk-c: #fff;
+  background:
+    linear-gradient(105deg, transparent 0 40%, rgba(255, 255, 255, .55) 48%, transparent 56%) 0 0 / 300% 100% no-repeat,
+    var(--brackets),
+    linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 55%), linear-gradient(90deg, #1e78ff, var(--cy));
+  color: #031238; text-shadow: none;
+  animation: c-shine 3.2s ease-in-out infinite;
+}
+@keyframes c-shine { 0%, 40% { background-position: 150% 0, 0 0, 0 0, 0 0; } 100% { background-position: -150% 0, 0 0, 0 0, 0 0; } }
+[data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"], [data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"] {
+  clip-path: var(--chamfer-sm);
+  background: var(--brackets), linear-gradient(180deg, #0d2766, #04102f);
+  --brk-c: rgba(111, 240, 255, .7);
+}
+[data-screen="TITLE"] [data-qid="H"] { background: none; box-shadow: none; clip-path: none; animation: none; }
+
+/* ===== 見出し：頭に「▍SYS」の印、下に光の線 ===== */
+[data-bind="title.name"] {
+  font-size: 32px; letter-spacing: .14em;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--cy), 0 0 42px rgba(30, 120, 255, .9);
+  animation: c-flick 5s infinite;
+}
+@keyframes c-flick { 0%, 95%, 100% { opacity: 1; } 96% { opacity: .82; } 97% { opacity: 1; } }
+[data-bind="reward.title"], [data-bind="rest.title"], [data-bind="result.title"], [data-bind="charselect.title"] {
+  background:
+    linear-gradient(90deg, transparent, var(--cy) 30% 70%, transparent) center bottom 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(111, 240, 255, .5) 45% 55%, transparent) center bottom 4px / 50% 1px no-repeat;
+}
+[data-bind="shop.title"], [data-bind="event.name"], [data-bind="deck.title"], [data-bind="pile.title"], [data-bind="upgrade.title"], [data-bind="deckpick.title"] {
+  padding-left: 16px;
+  background:
+    linear-gradient(var(--cy), var(--cy)) left 0 center / 4px 70% no-repeat,
+    linear-gradient(90deg, rgba(111, 240, 255, .25), transparent 70%) left 0 center / 100% 100% no-repeat;
+}
+[data-bind="battle.banner"] { letter-spacing: .3em; background: var(--brackets), linear-gradient(90deg, transparent, rgba(3, 14, 48, .94) 10% 90%, transparent); }
+
+/* ===== 肖像：外側に回る目盛りの輪 ===== */
+.portrait { box-shadow: 0 0 0 3px #031030, 0 0 0 4px var(--cy-dim), 0 0 18px rgba(111, 240, 255, .55); }
+.portrait-lg { animation: c-ring 6s ease-in-out infinite; }
+@keyframes c-ring { 50% { box-shadow: 0 0 0 6px rgba(4, 19, 56, .8), 0 0 0 7px var(--cy), 0 0 70px rgba(111, 240, 255, .7); } }
+
+/* ===== ゲージ：斜めに切った帯に、薄い目盛り =====
+   上に白い数字が乗るので、中身は切り抜かず、少し沈んだ水色にして数字との差を付ける */
+.gauge-bar { border-radius: 0; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); background: rgba(2, 8, 30, .92); box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .35); }
+.gauge-bar i {
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(2, 8, 30, .3) 9px 10px),
+    linear-gradient(180deg, #8ff2ff, #2fb6e8 45%, #1567b8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.gauge-num {
+  font-weight: 700; color: #fff;
+  text-shadow: 0 0 2px #020a24, 0 0 2px #020a24, 1px 1px 0 #020a24, -1px -1px 0 #020a24, 1px -1px 0 #020a24, -1px 1px 0 #020a24;
+}
+
+/* ===== エネルギー：回る破線の輪の中に光る芯 ===== */
+.energy {
+  clip-path: none; border-radius: 50%; overflow: visible;
+  background: radial-gradient(circle at 50% 40%, #ffffff, var(--cy) 35%, #1260c8 70%, #062160);
+  box-shadow: 0 0 0 3px #031030, 0 0 24px rgba(111, 240, 255, .7);
+}
+.energy::before, .energy::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+@property --c-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.energy::before { inset: -8px; background: repeating-conic-gradient(from var(--c-ang), var(--cy) 0 8deg, transparent 8deg 20deg); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: c-spin 8s steps(96) infinite; }
+.energy::after { inset: -14px; background: conic-gradient(from var(--c-ang), var(--cy) 0 40deg, var(--cy-dim) 40deg 180deg, var(--cy) 180deg 220deg, var(--cy-dim) 220deg); mask: radial-gradient(closest-side, transparent calc(100% - 1px), #000 calc(100% - 1px)); animation: c-spin 5s steps(60) infinite reverse; }
+@keyframes c-spin { to { --c-ang: 360deg; } }
+.energy.empty { background: radial-gradient(circle at 50% 40%, #4a6aa0, #0a1c48); }
+.energy.empty::before { animation-play-state: paused; opacity: .4; }
+
+/* ===== カード：四隅の括弧と、種類の色の光 ===== */
+.card { border-radius: 2px; box-shadow: 0 0 0 1px rgba(170, 230, 255, .55), 0 8px 16px rgba(0, 4, 20, .7); }
+.card-in { --brk-c: rgba(111, 240, 255, .8); background: var(--brackets), linear-gradient(180deg, #0a2464, #051440 45%, #030c2c); }
+.card-art { box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .35); }
+/* 本文：暗い地に白い太字は光がにじんで潰れるので、太さを一段落とし、地を平らな濃紺にする */
+.card-text { font-weight: 500; color: #fff; background: #04102e; letter-spacing: .02em; }
+.card-text b { font-weight: 700; }
+.card-type { font-weight: 700; }
+.card-cost { background: linear-gradient(135deg, #fff8cc, var(--gold) 45%, #b07a08); }
+.cr-rare .card-in { --brk-c: var(--gold); }
+
+/* ===== マップ ===== */
+.map-lines line { stroke: rgba(111, 240, 255, .5); stroke-dasharray: 1 4; }
+.map-lines line.walked { filter: drop-shadow(0 0 3px var(--cy)); }
+.map-node.current { animation: c-node 1.6s ease-in-out infinite; }
+@keyframes c-node { 50% { box-shadow: 0 0 0 2px #fff, 0 0 0 6px rgba(111, 240, 255, .25), 0 0 28px var(--cy); } }
+
+/* ===== 行・選択肢 ===== */
+.reward-item, .event-option {
+  position: relative;
+  clip-path: var(--chamfer);
+  --brk-c: rgba(111, 240, 255, .75);
+  padding-left: 18px;
+  background: var(--brackets), linear-gradient(var(--cy), var(--cy)) 8px 50% / 3px 55% no-repeat, linear-gradient(90deg, rgba(20, 60, 140, .92), var(--navy) 75%);
+  box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .2);
+}
+.reward-item::after, .event-option::after {
+  content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 34%;
+  background: var(--circuit) right 0 center / 120px 120px;
+  mask: linear-gradient(90deg, transparent, #000 70%);
+  opacity: .8;
+}
+.potion-slot { border-radius: 0; clip-path: var(--chamfer-sm); }
+
+/* ===== ダイアログ：四隅の括弧と回路の地 ===== */
+.t-dialog {
+  border-radius: 0; clip-path: var(--chamfer);
+  --brk-c: var(--cy);
+  background:
+    var(--brackets),
+    linear-gradient(90deg, var(--cy) 0 30%, transparent 30%) left 20px top 0 / 100% 2px no-repeat,
+    linear-gradient(180deg, rgba(10, 34, 92, .97), rgba(3, 10, 34, .98));
+}
+.sys-panel { border-radius: 0; clip-path: var(--chamfer); }
