@@ -597,6 +597,26 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   const t = describeCard(c, c.cards.get('ae_aldhelm_prayer')!, cb).map(l => l.map(p => p.t).join('')).join(' / ');
   expect('案内文つきのカードの説明文', t, '捨て札のアタックを1枚手札に戻す / 光の剣を1枚手札に加える');
 }
+// no card text, in or out of combat, upgraded or enchanted, shows "?", "{…}" or a variable name ("self.block", "target.hp <= 0")
+{
+  const cb = battle(['strike']);
+  const leak = /[?？{}]|[A-Za-z_$][\w$]*[._][\w$]+|==|>=|<=|&&|\|\||undefined|NaN/;
+  const txt = (l: { t: string }[][]) => l.map(x => x.map(p => p.t).join('')).join(' / ');
+  const bad: string[] = [];
+  for (const d of c.cards.values()) for (const up of [false, true]) for (const ench of [undefined, ...Object.keys(c.rules.enchantments ?? {})]) {
+    if (up && !d.upgrade) continue;
+    const def = cardView(c, { id: d.id, up, ench });
+    for (const s of [txt(describeCard(c, def)), txt(describeCard(c, def, cb, cb.enemies[0])), txt(describeCard(c, def, cb))]) if (leak.test(s)) { bad.push(`${d.id}${up ? '+' : ''}${ench ? `(${ench})` : ''}: ${s}`); break; }
+  }
+  expect('説明文に「?」や変数名が出ない', bad.slice(0, 5), []);
+  const line = (id: string, o: { ench?: string } = {}) => txt(describeCard(c, cardView(c, { id, up: false, ...o })));
+  expect('戦闘の外: 式の数値は基本の値（暴走）', line('rampage').split(' / ')[0], '8ダメージを与える');
+  expect('戦闘の外: 全部が変数の数値は書かない（体当たり）', line('body_slam'), 'ブロック値と同じダメージを与える');
+  if (c.rules.enchantments?.overclock) expect('エンチャントしても手書きの説明は残る', line('feed', { ench: 'overclock' }).includes('これで倒すと'), true);
+  const inst: CardInst = { uid: 999, id: 'rampage', up: false, vars: { growth: 10 } };
+  const cb2 = battle(['rampage']); cb2.player.statuses.strength = 2;
+  expect('戦闘中: 式の数値にカードの変数と筋力が乗る（暴走）', txt(describeCard(c, cardView(c, inst), cb2, cb2.enemies[0], inst)).split(' / ')[0], '20ダメージを与える');
+}
 
 /* ----- Slay the Spire-like run rules ----- */
 {

@@ -1,5 +1,5 @@
 import type { Content } from './content.ts';
-import type { CardDef, Combatant, Effect } from './types.ts';
+import type { CardDef, CardInst, Combatant, Effect } from './types.ts';
 import type { Combat } from './combat.ts';
 import { evalNum } from './expr.ts';
 import { EFFECTS } from './effects.ts';
@@ -12,18 +12,28 @@ export type Part = { t: string; k?: 'num' | 'up' | 'down' | 'kw' };
 const hasX = (v: unknown) => typeof v === 'string' && /\bX\b/.test(v);
 const isExpr = (v: unknown) => typeof v === 'string' && !/^-?\d+(\.\d+)?$/.test(v);
 
+/** the card being described (set by describeCard): its counters (card.<name>) count in the numbers */
+let described: { def?: CardDef; inst?: CardInst; text?: boolean } = {};
+
 function fmtNum(e: Effect, key: string, kind: 'attack' | 'block' | 'plain', cb?: Combat, target?: Combatant, abs = false): Part {
   const raw = e[key];
   if (raw === undefined) return { t: '1', k: 'num' };
   if (typeof raw !== 'number' && typeof raw !== 'string') return { t: '' };
   if (hasX(raw)) return { t: 'X', k: 'num' };
+  let base: number;
   if (isExpr(raw)) {
-    // an expression: show its current value in combat, otherwise a placeholder
-    if (!cb) return { t: '?', k: 'num' };
-    const v = Math.floor(evalNum(raw as never, cb.exprVars({ source: cb.player, target, vars: {} })));
-    return { t: String(abs ? Math.abs(v) : v), k: 'num' };
-  }
-  const base = Math.floor(evalNum(raw as never, {}));
+    if (!cb) {
+      // outside combat: the value with nothing in play (statuses 0, the card's counters at their start).
+      // A number that is all variable ("self.block") says nothing there: a hand-written text leaves it out
+      const vars: Record<string, number> = { 'card.upgraded': described.inst?.up ? 1 : 0 };
+      for (const [k, n] of Object.entries({ ...(described.def?.vars ?? {}), ...(described.inst?.vars ?? {}) })) vars[`card.${k}`] = Number(n) || 0;
+      const v = Math.floor(evalNum(raw as never, vars));
+      if (!v) return described.text ? { t: '' } : { t: '?', k: 'num' };
+      return { t: String(abs ? Math.abs(v) : v), k: 'num' };
+    }
+    // in combat: the current value, then strength / block modifiers like a plain number
+    base = Math.floor(evalNum(raw as never, cb.exprVars({ source: cb.player, target, vars: {}, card: described.inst, cardDef: described.inst ? described.def : undefined })));
+  } else base = Math.floor(evalNum(raw as never, {}));
   if (!cb || kind === 'plain') return { t: String(abs ? Math.abs(base) : base), k: 'num' };
   const v = kind === 'attack' ? cb.previewAttack(base, target, evalNum(e.strengthMul as never, {}, 1)) : cb.previewBlock(base);
   return { t: String(v), k: v > base ? 'up' : v < base ? 'down' : 'num' };
@@ -155,13 +165,24 @@ export function orbDesc(c: Content, id: string): string {
 }
 
 /** lines of the card's rules text (keywords last, like most card games) */
-export function describeCard(c: Content, card: CardDef, cb?: Combat, target?: Combatant): Part[][] {
+export function describeCard(c: Content, card: CardDef, cb?: Combat, target?: Combatant, inst?: CardInst): Part[][] {
+  const prev = described;
+  described = { def: card, inst };
+  try { return cardLines(c, card, cb, target); } finally { described = prev; }
+}
+function cardLines(c: Content, card: CardDef, cb?: Combat, target?: Combatant): Part[][] {
   const lines: Part[][] = [];
   if (card.cost === null) lines.push([{ t: c.text.keywords.unplayable?.name ?? '使用不可', k: 'kw' }]);
   for (const k of (card.keywords || []).filter(k => k === 'innate' || k === 'ethereal')) lines.push([{ t: c.text.keywords[k]?.name ?? k, k: 'kw' }]);
   if (card.text) {
+    // an enchanted card: the enchantment's effects get generated lines around the hand-written text,
+    // which keeps counting from the card's own first effect ({0})
+    const before = card.enchBefore ?? 0, after = card.enchAfter ?? 0;
+    const own = card.effects.slice(before, card.effects.length - after);
+    for (const e of card.effects.slice(0, before)) lines.push(describeEffect(c, e, card, cb, target));
     const vals: Record<string, Part> = {};
-    card.effects.forEach((e, i) => {
+    described.text = true;
+    own.forEach((e, i) => {
       const k = e.op === 'damage' && e.kind !== 'raw' ? 'attack' : e.op === 'block' && !e.raw ? 'block' : 'plain';
       const key = e.amount !== undefined ? 'amount' : e.stacks !== undefined ? 'stacks' : e.count !== undefined ? 'count' : e.times !== undefined ? 'times' : 'value';
       vals[String(i)] = fmtNum(e, key, k, cb, target, true);
@@ -175,7 +196,9 @@ export function describeCard(c: Content, card: CardDef, cb?: Combat, target?: Co
         else try { vals[`${i}.${p}`] = fmtNum(e, p, p === 'amount' ? k : 'plain', cb, target, true); } catch (err) { if (type) throw err; vals[`${i}.${p}`] = asText; }
       }
     });
+    described.text = false;
     card.text.split('\n').forEach(l => lines.push(fill(l, vals)));
+    if (after) for (const e of card.effects.slice(-after)) lines.push(describeEffect(c, e, card, cb, target));
   } else {
     for (const e of card.effects) lines.push(describeEffect(c, e, card, cb, target));
   }

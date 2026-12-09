@@ -55,6 +55,10 @@ export interface CardDef {
   text?: string;
   /** card-local counters with their starting values (read as card.<name>) */
   vars?: Record<string, number>;
+  /** set by cardView on an enchanted card with a hand-written text: how many effects the enchantment put before / after
+   *  the card's own. The text describes the card's own effects ({0} = its first), and the enchantment's get generated lines */
+  enchBefore?: number;
+  enchAfter?: number;
 }
 
 /**

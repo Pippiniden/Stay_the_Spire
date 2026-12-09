@@ -116,8 +116,8 @@ export function cardView(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?
     cost: typeof v.cost === 'number' && E.cost ? Math.max(0, v.cost + E.cost) : v.cost,
     effects: [...(E.before ?? []), ...v.effects, ...(E.effects ?? [])],
     keywords: kw,
-    // a hand-written text does not know about the added effects, so let the generated one take over
-    text: E.effects?.length || E.before?.length ? undefined : v.text,
+    // a hand-written text keeps describing the card's own effects; the added ones get generated lines around it
+    ...(v.text && (E.before?.length || E.effects?.length) ? { enchBefore: E.before?.length ?? 0, enchAfter: E.effects?.length ?? 0 } : {}),
   };
 }
 export const canUpgrade = (c: Content, inst: CardInst) => !inst.up && !!c.cards.get(inst.id)?.upgrade;
