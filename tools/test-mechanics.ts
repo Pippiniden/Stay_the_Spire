@@ -5,6 +5,7 @@ import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
 import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore } from '../src/engine/run.ts';
+import { runVars } from '../src/engine/run-effects.ts';
 import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
 import { lintCss, cssStarter } from '../src/engine/css-guide.ts';
@@ -249,6 +250,88 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   run.potions[0] = null;
   expect('ポーションを買う', [buyPotion(c, run, 0).ok, run.potions[0] === run.shop.potions![0].id], [true, true]);
   expect('givePotion は空きに入れる', givePotion(run, 'fire_potion'), false);
+}
+/* ----- the player's turn-start triggers can ask (scry from a relic) ----- */
+{
+  c.relics.set('t_scry', { id: 't_scry', name: '占いの札', rarity: 'special', desc: '', triggers: [{ on: 'turnStart', effects: [{ op: 'scry', count: 1 }] }] });
+  const deck: CardInst[] = ['strike', 'strike', 'strike', 'strike', 'strike', 'defend'].map(id => ({ uid: uid++, id, up: false }));
+  const cb = new Combat(c, { charId: char, hp: 70, maxHp: 70, deck, relics: ['t_scry'], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+  cb.start();
+  const top = cb.drawPile[cb.drawPile.length - 1];
+  expect('ターン開始の占術: 引く前に選択を待つ', [!!cb.choice, cb.choice?.cards.map(x => x.uid), cb.hand.length], [true, [top.uid], 0]);
+  expect('選択中はカードを使えずターンも終われない', cb.endTurn().length, 0);
+  cb.choose([top.uid]);
+  expect('選んだカードは捨て札へ、そのあと5枚引く', [cb.discard.some(x => x.uid === top.uid), cb.hand.length, !!cb.choice], [true, 5, false]);
+  const copy = cb.clone();
+  copy.endTurn();
+  expect('複製（先読み）は選ばずに自動で進む', [!!copy.choice, copy.hand.length > 0], [false, true]);
+  c.relics.delete('t_scry');
+}
+/* ----- origins (picked before the character), relics after a won fight, run counters, statuses for every fight ----- */
+{
+  c.relics.set('t_origin', { id: 't_origin', name: '出自の品', rarity: 'special', desc: '' });
+  c.relics.set('t_win', { id: 't_win', name: '勝利の記録', rarity: 'special', desc: '',
+    onBattleWon: [{ op: 'if', cond: 'elite == 1 && counter.t_win < act', then: [{ op: 'setCounter', name: 't_win', value: 'act' }, { op: 'queueEvent', event: 't_pick' }] }] });
+  c.events.set('t_pick', { id: 't_pick', name: '選ぶ', startOnly: true, pages: { start: { text: '', options: [
+    { label: '筋力', effects: [{ op: 'gainBattleStatus', status: 'strength', stacks: 1 }] },
+    { label: '敏捷', effects: [{ op: 'gainBattleStatus', status: 'dexterity', stacks: 1 }] }] } } });
+  c.origins.set('t_o', { id: 't_o', name: '出自', relics: ['t_origin', 't_win'] });
+  const run = newRun(c, char, 21, 0, 't_o');
+  const own = c.characters.get(char)!.relics;
+  expect('出自: 主人公のレリックの後に出自のレリックが足される', [run.origin, run.relics], ['t_o', [...own, 't_origin', 't_win']]);
+  const winElite = () => {
+    run.at = { floor: 0, col: run.map.floors[0].findIndex(Boolean) }; run.encounter = [...c.encounters.values()].find(e => e.pool === 'normal')!.id; run.fight = { reward: 'elite' };
+    const cb = startCombat(c, run); cb.start(); cb.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb as unknown as { phase: string }).phase = 'won';
+    finishCombat(c, run, cb);
+  };
+  winElite();
+  expect('勝った時: エリートなら報酬のあとのイベントが予約される', [run.phase, run.pending?.thenEvent, run.counters?.t_win], ['reward', 't_pick', 1]);
+  leaveNode(run, c);
+  expect('報酬を出るとイベントが始まる', [run.phase, run.event?.id], ['event', 't_pick']);
+  chooseEventOption(c, run, 0);
+  expect('選ぶと毎戦闘の状態が増え、マップへ', [run.phase, run.battleStatuses], ['map', { strength: 1 }]);
+  winElite();
+  expect('同じ幕の2回目のエリートでは起きない', run.pending?.thenEvent, undefined);
+  leaveNode(run, c);
+  run.encounter = [...c.encounters.values()].find(e => e.pool === 'normal')!.id;
+  const cb = startCombat(c, run); cb.start();
+  expect('毎戦闘の開始時に状態を得る', cb.player.statuses.strength, 1);
+  c.origins.delete('t_o');
+}
+{
+  c.relics.set('t_keep', { id: 't_keep', name: '失わない品', rarity: 'special', desc: '', keep: true });
+  const run = newRun(c, char, 22); run.relics.push('t_keep');
+  const ctx = makeCtx(c, run, 'event');
+  expect('失わないレリックは数に入らない', runVars(c, run)['relics.losable'], 0);
+  runRunEffects(ctx, [{ op: 'loseRelic' }, { op: 'loseRelic', relic: 't_keep' }]);
+  expect('ランダムでも指定でも失わない', run.relics.includes('t_keep'), true);
+  c.relics.delete('t_keep');
+}
+/* ----- relics the player uses (RelicDef.use) ----- */
+{
+  c.relics.set('t_seal', { id: 't_seal', name: '令呪', rarity: 'special', desc: '', use: { effects: [{ op: 'gainEnergy', amount: 3 }], charges: 3 } });
+  c.relics.set('t_once', { id: 't_once', name: '毎戦1回', rarity: 'special', desc: '', use: { effects: [{ op: 'gainEnergy', amount: 1 }], charges: 1, per: 'battle', when: 'turn == 1' } });
+  const run = newRun(c, char, 23); run.relics.push('t_seal', 't_once');
+  run.at = { floor: 0, col: run.map.floors[0][0].col }; run.encounter = [...c.encounters.keys()][0];
+  let cb = startCombat(c, run); cb.start();
+  const e0 = cb.energy;
+  cb.useRelic('t_seal');
+  expect('使うとエネルギー+3、残り2', [cb.energy - e0, cb.relicCharges('t_seal')?.left], [3, 2]);
+  cb.useRelic('t_once'); cb.useRelic('t_once');
+  expect('戦闘ごとの回数は1回まで', [cb.energy - e0, cb.canUseRelic('t_once')], [4, false]);
+  cb.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb as unknown as { phase: string }).phase = 'won';
+  expect('戦闘が終わったら使えない', cb.canUseRelic('t_seal'), false);
+  finishCombat(c, run, cb);
+  expect('冒険全体の回数だけ記録に残る', run.relicUses, { t_seal: 1 });
+  cb = startCombat(c, run); cb.start();
+  expect('次の戦闘: 冒険全体の回数は続き、戦闘ごとの回数は戻る', [cb.relicCharges('t_seal')?.left, cb.canUseRelic('t_once')], [2, true]);
+  cb.useRelic('t_seal'); cb.useRelic('t_seal'); cb.useRelic('t_seal');
+  expect('使い切ったら使えない', [cb.relicCharges('t_seal')?.left, cb.canUseRelic('t_seal')], [0, false]);
+  cb.endTurn();
+  expect('条件（1ターン目だけ）', cb.canUseRelic('t_once'), false);
+  const copy = cb.clone();
+  expect('複製にも回数が写る', copy.relicCharges('t_seal')?.left, 0);
+  c.relics.delete('t_seal'); c.relics.delete('t_once');
 }
 /* ----- acts ----- */
 {

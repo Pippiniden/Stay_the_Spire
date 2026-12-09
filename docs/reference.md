@@ -363,7 +363,7 @@
 | --- | --- | --- | --- |
 | `count` * | num |  | 枚数 |
 
-`*` は必須。型の意味: num=数値か式 / int=整数 / bool=真偽 / string=文字 / cond=条件式 / enum=選択肢 / status=状態ID / card=カードID / cardOrSelf=カードIDか `$self` / target=受け手 / relic=レリックID / encounter=遭遇ID / page=イベントのページ / effects=効果の入れ子
+`*` は必須。型の意味: num=数値か式 / int=整数 / bool=真偽 / string=文字 / cond=条件式 / enum=選択肢 / status=状態ID / card=カードID / cardOrSelf=カードIDか `$self` / target=受け手 / relic=レリックID / encounter=遭遇ID / page=イベントのページ / event=イベントID / effects=効果の入れ子
 
 ### 受け手（to）
 
@@ -376,9 +376,9 @@
 | `allAllies` | 味方全員 |
 | `all` | 全員 |
 
-## 冒険の効果（イベント・レリックを拾った時）
+## 冒険の効果（イベント・レリックを拾った時・戦闘に勝った時）
 
-イベントの選択肢の `effects` と、レリックの `onPickup` に並べる部品です。戦闘の外で、デッキ・HP・ゴールド・レリックを変えます。
+イベントの選択肢の `effects` と、レリックの `onPickup`（拾った時）・`onBattleWon`（戦闘に勝った時。報酬画面の前に働き、式で `elite` / `boss` が使える）に並べる部品です。戦闘の外で、デッキ・HP・ゴールド・レリックを変えます。
 
 ```json
 { "label": "{bet}ゴールド賭ける", "enableIf": "gold >= bet", "effects": [
@@ -387,7 +387,7 @@
 ] }
 ```
 
-- 式で使える変数: `gold` `hp` `maxHp` `hpPct` `floor`（今の階、1始まり）`deck` `deck.<種類>` `deck.upgradable` `relics` `relic.<ID>`（持っていれば1）`removals`（ショップで削除した回数）と、イベントの `vars`。
+- 式で使える変数: `gold` `hp` `maxHp` `hpPct` `floor`（今の階、1始まり）`deck` `deck.<種類>` `deck.upgradable` `relics` `relics.losable`（ランダムな loseRelic で失いうる数。初期と「失わない」レリックを除く）`relic.<ID>`（持っていれば1）`removals`（ショップで削除した回数）`counter.<名前>`（setCounter / addCounter の数）`battleStatus.<状態ID>`（gainBattleStatus の量）と、イベントの `vars`。
 - カードを選ばせる効果（取り除く・強化・変化・複製・見せて選ばせる）は画面で選ぶまで待ち、残りの効果はそのあとに続きます。
 
 ### HP・ゴールド
@@ -427,6 +427,13 @@
 | 項目 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- |
 | `amount` * | num |  | 量 |
+
+#### `gainBattleStatus` — 毎戦闘の開始時に状態を得る（この冒険の間ずっと）
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `status` * | status |  | 状態 |
+| `stacks` * | num | `1` | 量（マイナスで減らす。今の量は式で battleStatus.<状態ID>） |
 
 ### デッキ
 
@@ -527,10 +534,30 @@
 
 | 項目 | 型 | 既定 | 説明 |
 | --- | --- | --- | --- |
-| `relic` | relic |  | レリック（空なら持っている中からランダム（初期レリックは除く）） |
+| `relic` | relic |  | レリック（空なら持っている中からランダム（初期レリックは除く）。「失わない」レリックは指定しても残る） |
 | `starter` | bool | `false` | 初期レリックを失う（ボスのレリックとの交換用） |
 
 ### 組み合わせ・進行
+
+#### `setCounter` — 冒険の数を決める
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `name` * | string |  | 名前（式では counter.<名前>（まだ無ければ0）） |
+| `value` * | num | `0` | 値 |
+
+#### `addCounter` — 冒険の数を増やす
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `name` * | string |  | 名前（式では counter.<名前>（まだ無ければ0）） |
+| `amount` | num | `1` | 量 |
+
+#### `queueEvent` — 報酬のあとでイベントを始める
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `event` * | event |  | イベント（レリックの「戦闘に勝った時」で選択肢を出したい時に。報酬画面を出たあとに始まる（幕のボスのあとは出ない）） |
 
 #### `if` — もし〜なら
 
@@ -573,6 +600,8 @@
 
 - `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）
 - 状態のトリガーでは `stacks` が自分の量、`"status": "$self"` が自分の状態IDを指します。
+- レリックの `use`（`effects` / `charges` / `per` / `when`）は、戦闘中にプレイヤーが押して使う効果です。トリガーではなく、ここの効果をそのまま並べます（カードを選ぶ効果も画面で選べます）。
+- トリガーの効果はふつうプレイヤーに選ばせず自動で決まります（カードを選ぶ効果はランダム、占術は呪い・状態異常だけ捨てる）。ただし主人公自身の状態・レリック・オーブの `turnStart` だけは、カードを引く前にプレイヤーに選ばせます（レリックで毎ターン占術 など）。
 
 ### いつ（on）
 
@@ -849,7 +878,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `sword_return` | 剣の還元 | 強化 | カードが廃棄されるたびにブロックを{stacks}得る |
 | `realm_blessing` | 王国の祝福 | 強化 | 光の剣を使うたび、いちばん新しい紋章の常時効果を{stacks}回働かせる |
 | `all_england` | 全イングランド王 | 強化 | ターン開始時に次の王国の紋章を{stacks}つ生成する（巡幸） |
-| `lion_crest` | 獅子の紋章 | 強化 | ターン終了時、紋章が3つ以上並んでいればブロックを{stacks}得る |
+| `lion_crest` | 三頭の獅子 | 強化 | ターン終了時、紋章が3つ以上並んでいればブロックを{stacks}得る |
 | `douji_sync` | 同調 | 強化 | 童子切安綱との同調（{stacks}割）。攻撃のダメージが{stacks}増える。5以上: 得るブロックが半分、単体攻撃の対象がランダム。7以上: 攻撃のダメージが1.5倍、ターン終了時にHPを3失い同調が1上がる、同調を下げる効果が半分。10に達すると化け物と化して敵全体に同調×2ダメージ、HPを15失い同調が3に戻る |
 | `thunder_charge` | 雷気 | 強化 | 次にアタックを使った時、敵全体に{stacks}ダメージの雷を落とす |
 | `mystic_slayer` | 神秘殺し | 強化 | 最大HPが50以上の相手（化け物）への攻撃のダメージが{stacks}0%増える |
@@ -881,10 +910,21 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `od_called_armor` | 甲冑（呼び出し済み） | 強化 | この戦闘ではもう甲冑を呼べない（鎧との再会でだけ戻せる） |
 | `od_called_shield` | 盾（呼び出し済み） | 強化 | この戦闘ではもう盾を呼べない（鎧との再会でだけ戻せる） |
 | `od_called_helm` | 兜（呼び出し済み） | 強化 | この戦闘ではもう兜を呼べない（鎧との再会でだけ戻せる） |
+| `dormant` | 休止 | 強化 | 眠っている（あと{stacks}ターン）。HPを失うと目を覚まし、鉄の意志を失う |
+| `alert` | 警戒 | 強化 | 相手がスキルを使うたびに筋力を{stacks}得る |
+| `overflow` | 積み上げ | 強化 | 連続で刺す回数が{stacks}増える。刺すたびに1増える |
+| `painful_stab` | 傷を残す | 強化 | 攻撃でHPを削るたび、相手の捨て札に傷を{stacks}枚加える |
+| `shifting` | 揺らぎ | 強化 | HPを失うたび、その量だけ筋力を失う（自分のターン終了時に戻る） |
+| `mode_shift` | 形態変化まで | 強化 | あと{stacks}HPを失うと防御形態に変わり、ブロック20と反撃プロトコル3を得る |
+| `defense_mode` | 防御形態 | 強化 | 防御形態（あと{stacks}行動）。解けると反撃プロトコルを失う |
+| `admin_rage` | 本気 | 強化 | HPが半分を切って本気になった |
+| `fuse` | 起爆まで | 強化 | {stacks}回目の行動で爆発し、自分も消える |
+| `siphoning` | 吸収中 | 強化 | この攻撃で削ったHPだけ回復する |
+| `ai_step` | 行動の順番 | 強化 | 行動の順番を数える |
 
 ## 画面・部品・アクション
 
-画面ID: `TITLE` `CHARSELECT` `MAP` `BATTLE` `REWARD` `REST` `SHOP` `EVENT` `RESULT`
+画面ID: `TITLE` `ORIGINSELECT` `CHARSELECT` `MAP` `BATTLE` `REWARD` `REST` `SHOP` `EVENT` `RESULT`
 
 ### 部品（bind）
 
@@ -899,6 +939,11 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `sound.toggle` | 音のオン・オフ |
 | `menu.button` | ☰ メニューのボタン（on="tap: openMenu"。rules.json → ui.menu が切ってあれば隠れる） |
 | `codex.button` | 図鑑のボタン（on="tap: openCodex"。rules.json → ui.codex で切ってあれば隠れる） |
+| `originselect.title` | 出自（マスターなど）選択の見出し。文字は text の originselect.title |
+| `originselect.art` | 選んでいる出自の絵 |
+| `originselect.name` | 出自の名前と肩書 |
+| `originselect.info` | 出自の紹介と、最初にもらえるレリックの説明 |
+| `originselect.list` | 出自の一覧（タップで選ぶ。折り返して並ぶ） |
 | `charselect.title` | 主人公選択の見出し |
 | `charselect.art` | 選んでいる主人公の絵 |
 | `charselect.name` | 名前と肩書 |
@@ -911,6 +956,9 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `player.hpBlock` | HPとブロックのゲージ（戦闘） |
 | `player.statuses` | 主人公の状態アイコン |
 | `player.orbs` | オーブの枠（左から発動。数字は通常効果の値。タップで説明。枠が0の主人公では空） |
+| `player.relicUses` | 戦闘中に使えるレリック（relics の use。残りの回数を印で表示。タップで確認を開く） |
+| `relicUse.info` | 使えるレリックの確認の中身（名前・残りの回数・説明。show="relicUse" の重ね表示に置く） |
+| `relicUse.use` | 使えるレリックを使うボタン（on="tap: useRelic"。使えない時は押せない） |
 | `run.floor` | 階層 |
 | `run.gold` | 所持金 |
 | `run.relics` | レリックの一覧 |
@@ -978,7 +1026,8 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 
 | アクション | 働き |
 | --- | --- |
-| `newRun` | 新しい冒険（主人公が2人以上なら選択画面へ） |
+| `newRun` | 新しい冒険（出自があれば出自の選択へ、主人公が2人以上なら主人公の選択へ） |
+| `pickOrigin` | 選んだ出自で主人公の選択へ進む（主人公が1人ならそのまま出発） |
 | `startRun` | 選んだ主人公で冒険を始める |
 | `continueRun` | 保存した冒険の続き |
 | `abandonRun` | 保存を消す |
@@ -1002,6 +1051,8 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `usePotion` | メニューで選んだポーションを使う |
 | `discardPotion` | メニューで選んだポーションを捨てる |
 | `closePotion` | ポーションのメニューを閉じる |
+| `useRelic` | 確認中の使えるレリックを使う |
+| `closeRelicUse` | 使えるレリックの確認を閉じる |
 | `closeRelicChoice` | ボスのレリックのシートを閉じる（あとで選ぶ） |
 | `setSeed` | 次の冒険のシードを入力する（空ならランダム） |
 | `clearHistory` | 冒険の記録を消す |
@@ -1074,6 +1125,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | 値 | 意味 |
 | --- | --- |
 | `TITLE` | タイトル |
+| `ORIGINSELECT` | 出自選択 |
 | `CHARSELECT` | 主人公選択 |
 | `MAP` | マップ |
 | `REWARD` | 報酬・宝箱 |

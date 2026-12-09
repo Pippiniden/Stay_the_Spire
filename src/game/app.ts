@@ -34,6 +34,8 @@ export interface UiState {
   restDone: boolean;
   /** character highlighted on the select screen */
   charId: string;
+  /** origin (OriginDef) highlighted on its select screen; '' = none */
+  originId: string;
   /** ascension level picked on the select screen */
   asc: number;
   /** cards picked in a choice dialog */
@@ -50,6 +52,8 @@ export interface UiState {
   potion: number | null;
   /** potion waiting for an enemy to be tapped */
   potionTarget: number | null;
+  /** usable relic whose confirm panel is open (show="relicUse") */
+  relicUse: string | null;
   /** the boss relic sheet is open */
   relicPick: boolean;
   leaveWarned: boolean; // the reward screen already warned that a relic is left behind
@@ -95,7 +99,7 @@ export class App {
     this.vfx = new Vfx(content.vfx, stage);
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
-    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicPick: false, leaveWarned: false, seed: null };
+    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
     // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
     addEventListener('keydown', ev => {
       if (ev.key !== 'Escape' || this.sys.open) return;
@@ -103,6 +107,7 @@ export class App {
       const info = this.ui.info && this.screen?.nodes.find(x => x.spec.attrs.show === 'info');
       if (info) { this.close(info.spec.id); return; }
       if (this.ui.potion !== null) { this.ui.potion = null; this.refresh(); return; }
+      if (this.ui.relicUse !== null) { this.ui.relicUse = null; this.refresh(); return; }
       const top = [...this.ui.open].pop();
       if (top) this.close(top);
     });
@@ -114,13 +119,21 @@ export class App {
     return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
   }
   playableCharacters() { return [...this.content.characters.values()].filter(c => !c.locked); }
+  /** origins shown on their select screen (empty = the screen is skipped) */
+  playableOrigins() { return [...this.content.origins.values()].filter(o => !o.locked && this.playableCharacters().some(c => !o.chars?.length || o.chars.includes(c.id))); }
+  /** characters that can go with the picked origin */
+  selectableCharacters() {
+    const o = this.content.origins.get(this.ui.originId);
+    const list = this.playableCharacters().filter(c => !o?.chars?.length || o.chars.includes(c.id));
+    return list.length ? list : this.playableCharacters();
+  }
 
   /* ----- screens ----- */
   go(id: ScreenId) {
     const spec = this.layout.screens.get(id);
     if (!spec) { console.error(`画面 ${id} が layout にありません`); return; }
     this.ui.open.clear(); this.ui.info = null; this.ui.selected = null; this.ui.banner = '';
-    this.ui.picked.clear(); this.ui.shopItem = null; this.ui.shopSay = ''; this.ui.tab = 'cards'; this.ui.potion = null; this.ui.potionTarget = null; this.ui.relicPick = false;
+    this.ui.picked.clear(); this.ui.shopItem = null; this.ui.shopSay = ''; this.ui.tab = 'cards'; this.ui.potion = null; this.ui.potionTarget = null; this.ui.relicUse = null; this.ui.relicPick = false;
     if (id === 'RESULT') this.recordRun();
     const built = buildScreen(spec);
     this.screen?.root.remove();
@@ -143,6 +156,7 @@ export class App {
       if (show === 'choice' || show === 'deckChoice') return; // a choice must be answered (or cancelled with its button)
       if (show === 'shopItem') { this.ui.shopItem = null; this.refresh(); return; }
       if (show === 'potion') { this.ui.potion = null; this.refresh(); return; }
+      if (show === 'relicUse') { this.ui.relicUse = null; this.refresh(); return; }
       if (show === 'relicChoice') { this.ui.relicPick = false; this.refresh(); return; }
       this.close(id);
     }));
@@ -218,6 +232,7 @@ export class App {
       case 'deckChoiceCancel': return !!this.run?.choice?.canCancel;
       case 'shopItem': return !!this.ui.shopItem;
       case 'potion': return this.ui.potion !== null;
+      case 'relicUse': return this.ui.relicUse !== null;
       case 'relicChoice': return this.ui.relicPick && !!this.run?.pending?.relicChoices && !this.run.pending.relicTaken;
       case 'multiAct': return (this.content.rules.acts?.length ?? 1) > 1;
       case 'menu': return uiRules(this.content).menu;

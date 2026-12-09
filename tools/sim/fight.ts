@@ -22,10 +22,11 @@ export function makeDeck(ids: string[]): CardInst[] {
   return ids.map((x, i) => ({ uid: i + 1, id: x.replace(/\+$/, ''), up: x.endsWith('+') }));
 }
 
-export function runFight(c: Content, policy: Policy, charId: string, deck: CardInst[], encId: string, seed: number, track: string[] = [], asc = 0): FightOutcome {
+export function runFight(c: Content, policy: Policy, charId: string, deck: CardInst[], encId: string, seed: number, track: string[] = [], asc = 0, origin?: string): FightOutcome {
   const ch = c.characters.get(charId)!;
+  const relics = [...new Set([...ch.relics, ...(origin ? c.origins.get(origin)?.relics ?? [] : [])])];
   const enc = c.encounters.get(encId)!;
-  const cb = new Combat(c, { charId, hp: ch.hp, maxHp: ch.hp, deck, relics: [...ch.relics], enemies: enc.enemies, seeds: { battle: deriveSeed(seed, 'battle:' + encId), ai: deriveSeed(seed, 'ai:' + encId) }, asc, pool: enc.pool });
+  const cb = new Combat(c, { charId, hp: ch.hp, maxHp: ch.hp, deck, relics, enemies: enc.enemies, seeds: { battle: deriveSeed(seed, 'battle:' + encId), ai: deriveSeed(seed, 'ai:' + encId) }, asc, pool: enc.pool });
   cb.headless = true;
   cb.eventLog = track.length ? [] : null;
   cb.start();

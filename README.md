@@ -29,7 +29,7 @@ npm install
 npm run dev      # ゲーム http://localhost:5173/  エディター http://localhost:5173/editor.html
 npm test         # 戦闘の仕組みの自動テスト
 npm run check    # データの参照切れ・式の誤り・画像の欠け・画面配置の問題を調べる
-npm run sim      # ボットに300ラン遊ばせて勝率などを出す（runs=1000 char=thief bot=greedy|oracle|honest build=auto seed=1000 workers=12 asc=0 で指定。ビルド計画は tools/sim/builds.json）
+npm run sim      # ボットに300ラン遊ばせて勝率などを出す（runs=1000 char=thief bot=greedy|oracle|honest build=auto seed=1000 workers=12 asc=0 origin=kiri で指定。origin はマスターなどの出自。ビルド計画は tools/sim/builds.json）
 npm run sim:enc  # 決めたデッキで遭遇（ボス等）を何百回も戦わせる（char=connla deck="cn_volley*2,cn_tathlum+" pool=boss bot=honest asc=0）
 npm run docs     # docs/reference.md（データリファレンス）を作り直す
 npm run build    # dist/ に公開用ファイルを作る
@@ -80,7 +80,7 @@ public/packs/
   index.json          読み込むパックの順番。後のパックが同じIDを上書きする
   base/               基本パック
     pack.json         このパックのファイル一覧・プラグイン
-    cards.json  statuses.json  relics.json  enemies.json  encounters.json  characters.json  events.json  potions.json
+    cards.json  statuses.json  relics.json  enemies.json  encounters.json  characters.json  origins.json  events.json  potions.json
     rules.json  vfx.json  theme.json  audio.json  text.ja.json  layout.qlayout
     assets/manifest.json   画像・音の論理キー → ファイル
     plugins/          追加の効果（JavaScript）
@@ -130,6 +130,16 @@ public/packs/
 - 数値は `rules.json → potions`（枠・確率・レアリティ比・値段）、主人公ごとの枠は `characters.json → potionSlots`
 - レリックは `potionUsed`（ポーションを使った時）で反応でき、`addPotionSlots` で枠を増やせます
 
+**何度か使えて消えない道具**は、レリックに `use` を書きます（Fate の令呪）。戦闘画面の顔の下（部品 `player.relicUses`）に残りの回数が印で並び、タップすると確認が出て「使う」で効果が働きます。
+
+```json
+"use": { "effects": [{ "op": "gainEnergy", "amount": 3 }], "charges": 3 }
+```
+
+- `charges`: 使える回数。`per` が `"battle"` なら戦闘ごとに戻り、書かなければ冒険の間ずっと数えます（使った回数は冒険の記録 `relicUses` に残ります）
+- `when`: 使える条件の式（例 `"turn == 1"`）。敵1体に向けた効果は生きている先頭の敵に働きます
+- 失わせたくないものは `"keep": true`（レリックを失う効果やイベントの交換で消えない）
+
 ### 複数の幕
 
 `rules.json → acts` に幕を並べると、ボスを倒すたびに次の幕へ進みます（最後の幕のボスでクリア）。基本パックは2幕です。
@@ -162,6 +172,15 @@ public/packs/
 1. エディターの「主人公」→「＋ 新規」（または `characters.json` に追記）
 2. 専用カードには `"pools": ["自分のプール名"]` を付け、主人公の `cardPools` に同じ名前を書く（共通カードは `colorless`）
 3. 専用レリックも同じく `pools` で指定。`locked: true` にすると選択画面に出さない
+
+### 主人公の前に選ぶもの（出自）を足す
+
+`origins.json`（`pack.json` の `files.origins`）に並べると、タイトルの次に**出自の選択画面**（画面 `ORIGINSELECT`）が出て、そのあとで主人公を選びます。Fate パックではここで「マスター」を選びます。
+
+- 出自が持つのは最初のレリック（`relics`）だけです。主人公のレリックに足されます。効果はレリックの仕組みで作ります（レアリティを `special` にすると報酬に出ません。`"keep": true` で失わなくなります）
+- `chars` に主人公の ID を書くと、その主人公とだけ組めます（空なら全員）
+- 絵は `art`（論理キー）。10人くらいまでなら選択画面の一覧に2段で収まります
+- レリックの `onBattleWon`（戦闘に勝った時の冒険の効果）と、効果 `queueEvent`（報酬のあとでイベントを始める）・`gainBattleStatus`（以後の戦闘の開始時に状態を得る）・`setCounter` / `addCounter`（冒険の間ずっと覚えておく数）を組み合わせると、「各幕で最初のエリートを倒したら、筋力か敏捷を選んで上げる」のような育つ効果も作れます。例は Fate の `master_kiri`
 
 ### 画像・UI・音
 

@@ -219,6 +219,27 @@ export function confirmChoice(app: App) {
   void playFrames(app, cb.choose(picked));
 }
 
+/** relics the player can tap in battle (RelicDef.use), in relic order */
+export function usableRelics(app: App): string[] {
+  return (app.combat?.relics ?? app.run?.relics ?? []).filter(id => app.content.relics.get(id)?.use);
+}
+/** uses left of a usable relic: from the fight when there is one, else from the run */
+export function relicChargesOf(app: App, id: string): { left: number; max: number } {
+  const u = app.content.relics.get(id)?.use;
+  if (!u) return { left: 0, max: 0 };
+  if (app.combat) return app.combat.relicCharges(id) ?? { left: 0, max: u.charges };
+  const used = u.per === 'battle' ? 0 : app.run?.relicUses?.[id] ?? 0;
+  return { left: Math.max(0, u.charges - used), max: u.charges };
+}
+/** use a relic in battle (after the confirm panel) */
+export function useRelic(app: App, id: string) {
+  const cb = app.combat; if (!cb || app.ui.busy || cb.choice) return;
+  if (!cb.canUseRelic(id)) { app.banner(app.t('relicUse.notNow'), 900); return; }
+  app.ui.selected = null;
+  app.sound.se('relic');
+  void playFrames(app, cb.useRelic(id));
+}
+
 /** drink a potion in battle; potions aimed at one enemy wait for an enemy tap when there are several */
 export function drinkPotion(app: App, slot: number, target?: number) {
   const cb = app.combat; if (!cb || app.ui.busy || cb.choice) return;

@@ -106,9 +106,17 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'enum', key: 'rarity', label: 'レアリティ', options: RELIC_RARITIES },
       { k: 'text', key: 'desc', label: '説明文', multiline: true },
       { k: 'tags', key: 'pools', label: '出る主人公のプール', help: '空ならすべての主人公に出る', suggest: pools },
+      { k: 'bool', key: 'keep', label: '失わない（レリックを失う効果・交換で消えない）' },
       { k: 'modifiers', key: 'modifiers', label: '数値の補正（常時）' },
       { k: 'triggers', key: 'triggers', label: 'トリガー' },
       { k: 'effects', key: 'onPickup', label: '拾った時（冒険全体の効果）', run: true, help: 'イベントと同じ効果が使える（最大HP・ゴールド・カードを選んで取り除く・強化 など）' },
+      { k: 'effects', key: 'onBattleWon', label: '戦闘に勝った時（冒険全体の効果）', run: true, help: '報酬画面の前に働く。式で elite / boss（その戦闘なら1）が使える。選ばせたい時は「報酬のあとでイベントを始める」' },
+      { k: 'group', label: '戦闘中に使う', key: 'use', optional: '戦闘中に使えるようにする', make: { effects: [{ op: 'gainEnergy', amount: 1 }], charges: 1 }, help: 'ポーションのように自分のターンに押して使う。消えずに残り、回数だけ使える（令呪など）', fields: [
+        { k: 'effects', key: 'effects', label: '使った時の効果', help: '敵1体に向けた効果は、生きている先頭の敵に働く' },
+        { k: 'int', key: 'charges', label: '使える回数', min: 1 },
+        { k: 'enum', key: 'per', label: '回数の戻り方', options: [['', '戻らない（冒険全体で数える）'], ['battle', '戦闘ごとに戻る']] },
+        { k: 'cond', key: 'when', label: '使える条件', help: '空ならいつでも（例: turn == 1）' },
+      ] },
       { k: 'group', label: 'ショップ', key: 'shop', optional: 'ショップの値段を変える', fields: [
         { k: 'float', key: 'discount', label: '値引きの割合', step: 0.05, help: '0.5 で半額。複数持つと掛け合わせ' },
         { k: 'int', key: 'removalPrice', label: 'カード削除の料金（固定）', optional: true, help: '空なら通常どおり（使うたびに上がる）' },
@@ -211,6 +219,21 @@ export const KINDS: Record<ListKind, KindDef> = {
     ],
   },
 
+  origins: {
+    label: '出自（主人公の前に選ぶ）',
+    sub: it => `レリック ${(it.relics as string[])?.length ?? 0}個${(it.chars as string[])?.length ? ` · ${(it.chars as string[]).join('・')}だけ` : ''}${it.locked ? ' · 非公開' : ''}`,
+    make: id => ({ id, name: '新しい出自', title: '', art: '', intro: '', relics: [] }),
+    fields: [
+      { k: 'text', key: 'name', label: '名前' },
+      { k: 'text', key: 'title', label: '肩書' },
+      { k: 'text', key: 'intro', label: '紹介文', multiline: true },
+      { k: 'asset', key: 'art', label: '選択画面の絵', prefix: 'portrait' },
+      { k: 'text', key: 'color', label: 'テーマ色', mono: true, placeholder: '#e8913a' },
+      { k: 'refList', key: 'relics', label: '最初にもらうレリック', to: 'relics', help: '主人公のレリックに足される' },
+      { k: 'refList', key: 'chars', label: '組める主人公', to: 'characters', help: '空なら全員' },
+      { k: 'bool', key: 'locked', label: '非公開（選択画面に出さない）' },
+    ],
+  },
   characters: {
     label: '主人公',
     sub: it => `HP ${it.hp} · エネルギー ${it.energy} · デッキ ${(it.deck as string[])?.length ?? 0}枚${it.locked ? ' · 非公開' : ''}`,

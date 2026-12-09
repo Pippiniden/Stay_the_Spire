@@ -33,14 +33,18 @@ function beginActEvent(c: Content, run: RunState, act: number): boolean {
 
 /* ===== One run: map, nodes, rewards. Pure data in, pure data out (RunState is saved as JSON). ===== */
 
-export function newRun(c: Content, charId: string, seed = (Math.random() * 2 ** 32) >>> 0, asc = 0): RunState {
+/** usable origins for a character (OriginDef.chars empty = everyone) */
+export const originsFor = (c: Content, charId?: string) => [...c.origins.values()].filter(o => !o.locked && (!charId || !o.chars?.length || o.chars.includes(charId)));
+
+export function newRun(c: Content, charId: string, seed = (Math.random() * 2 ** 32) >>> 0, asc = 0, originId?: string): RunState {
   const ch = c.characters.get(charId);
   if (!ch) throw new Error(`キャラクター ${charId} がありません`);
+  const origin = originId ? c.origins.get(originId) : undefined;
   let uid = 1;
   const run: RunState = {
     v: 1, seed, char: charId, hp: ch.hp, maxHp: ch.hp, gold: ch.gold,
     deck: ch.deck.map(id => ({ uid: uid++, id, up: false })),
-    relics: [...ch.relics],
+    relics: [...new Set([...ch.relics, ...(origin?.relics ?? []).filter(r => c.relics.has(r))])],
     map: { floors: [], boss: { floor: 0, col: 0, type: 'boss', next: [], x: 0.5 } },
     at: null,
     path: [],
@@ -50,6 +54,7 @@ export function newRun(c: Content, charId: string, seed = (Math.random() * 2 ** 
     stats: { floors: 0, kills: 0, elites: 0, startedAt: new Date().toISOString() },
     act: 0, floorBase: 0,
   };
+  if (origin) run.origin = origin.id;
   asc = clampAsc(c, asc);
   if (asc) {
     run.asc = asc;
@@ -267,6 +272,7 @@ export function startCombat(c: Content, run: RunState): Combat {
   const enc = c.encounters.get(run.encounter!)!;
   const cb = new Combat(c, {
     charId: run.char, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: enc.enemies,
+    battleStatuses: run.battleStatuses, relicUses: run.relicUses,
     seeds: { battle: run.rng.battle, ai: run.rng.ai }, potions: run.potions ?? [],
     asc: run.asc ?? 0, pool: enc.pool,
   });
@@ -281,6 +287,8 @@ export function finishCombat(c: Content, run: RunState, cb: Combat): void {
   run.maxHp = cb.player.maxHp;
   run.gold += cb.runDelta.gold;
   run.potions = [...cb.potions];
+  const uses = Object.entries(cb.relicUses).filter(([id]) => c.relics.get(id)?.use?.per !== 'battle');
+  if (uses.length || run.relicUses) run.relicUses = Object.fromEntries(uses);
   run.stats.kills += cb.enemies.filter(e => !e.alive).length;
   if (cb.phase === 'lost') { run.phase = 'lost'; return; }
   const node = currentNode(run)!;
@@ -294,11 +302,12 @@ export function finishCombat(c: Content, run: RunState, cb: Combat): void {
     run.pending = { gold: rng.int(g0, g1), cards: rollCards(c, run, rng, 'boss'), relicChoices: choices.length ? choices : undefined, nextAct: true };
     run.rng.reward = rng.state;
     run.phase = 'reward';
+    afterWin(c, run, 'boss');
     return;
   }
   const fight = run.fight;
   run.fight = undefined;
-  if (fight?.reward === 'none') { run.pending = { gold: 0, cards: [] }; run.phase = 'reward'; return; }
+  if (fight?.reward === 'none') { run.pending = { gold: 0, cards: [] }; run.phase = 'reward'; afterWin(c, run, 'normal'); return; }
   const type = node.type === 'event' ? run.resolved : node.type;
   const kind = fight ? fight.reward : type === 'elite' ? 'elite' : 'normal';
   if (kind === 'elite') run.stats.elites++;
@@ -309,6 +318,20 @@ export function finishCombat(c: Content, run: RunState, cb: Combat): void {
   rollPotion(c, run, rng);
   run.rng.reward = rng.state;
   run.phase = 'reward';
+  afterWin(c, run, kind);
+}
+
+/** relics' onBattleWon (run effects; no picking here, so a choice is made with queueEvent) */
+function afterWin(c: Content, run: RunState, kind: 'normal' | 'elite' | 'boss') {
+  for (const id of [...run.relics]) {
+    const list = c.relics.get(id)?.onBattleWon;
+    if (!list?.length) continue;
+    const ctx = makeCtx(c, run, 'relic', false);
+    ctx.vars.elite = kind === 'elite' ? 1 : 0;
+    ctx.vars.boss = kind === 'boss' ? 1 : 0;
+    runRunEffects(ctx, list);
+    saveRng(run, ctx.rng);
+  }
 }
 
 /** potion drop: the chance falls after a drop and rises after a miss */
@@ -400,8 +423,12 @@ export function takeCard(run: RunState, uid: number) {
 /** back to the map (or, after an act's boss, on to the next act) */
 export function leaveNode(run: RunState, c?: Content) {
   const next = run.pending?.nextAct;
+  const then = run.pending?.thenEvent;
   run.pending = undefined; run.encounter = undefined; run.shop = undefined; run.event = undefined; run.choice = undefined;
   run.fight = undefined; run.resolved = undefined; run.phase = 'map';
+  // an event queued by a relic (queueEvent) comes first; it ends on the map, so not after an act's boss
+  const ev = then && c && !next ? c.events.get(then) : undefined;
+  if (ev?.pages?.start) startEvent(c!, run, ev);
   if (next && c) startAct(c, run, (run.act ?? 0) + 1);
 }
 

@@ -13,7 +13,7 @@ import type { Combat } from '../../../src/engine/combat.ts';
 import { Rng } from '../../../src/engine/rng.ts';
 import type { CardInst, Combatant } from '../../../src/engine/types.ts';
 import type { ChoiceReq } from '../../../src/engine/effects.ts';
-import { greedy } from './greedy.ts';
+import { greedy, answerTurnStart } from './greedy.ts';
 import type { BotCtx, FightInfo, Policy } from './types.ts';
 
 export interface SearchOptions {
@@ -27,7 +27,7 @@ export interface SearchOptions {
 }
 
 /** one step of a plan; cards and targets by uid, so a plan survives hand reordering */
-interface Act { k: 'card' | 'potion'; uid: number; target?: number; answers: number[][] }
+interface Act { k: 'card' | 'potion' | 'relic'; uid: number; target?: number; answers: number[][] }
 
 /* ---------- per-fight memory (what a player would remember) ---------- */
 interface Memory {
@@ -60,6 +60,13 @@ const WIN = 100000;
 const LEAK = 0.6;
 /** a potion still on the belt, in HP: worth keeping in normal fights, spend freely on elites / bosses */
 const POTION_VALUE = { normal: 12, hard: 4 };
+/** a use left on a relic that does not come back (RelicDef.use, per 'run'), in HP: kept for hard fights. Per-battle ones are free */
+const RELIC_USE_VALUE = { normal: 15, hard: 5 };
+function relicUsesLeft(cb: Combat): number {
+  let n = 0;
+  for (const id of cb.relics) { const u = cb.content.relics.get(id)?.use; if (u && u.per !== 'battle') n += cb.relicCharges(id)?.left ?? 0; }
+  return n;
+}
 const STATUS_VALUE: Record<string, number> = { strength: 4, dexterity: 3, artifact: 3, vulnerable: 2.5, weak: 2.5, frail: 2 };
 
 function statusTerm(cb: Combat, who: Combatant, mine: boolean): number {
@@ -75,7 +82,8 @@ function statusTerm(cb: Combat, who: Combatant, mine: boolean): number {
 }
 
 function evaluate(cb: Combat, m: Memory, info: FightInfo): number {
-  const potions = cb.potions.filter(Boolean).length * POTION_VALUE[info.hard ? 'hard' : 'normal'];
+  const potions = cb.potions.filter(Boolean).length * POTION_VALUE[info.hard ? 'hard' : 'normal']
+    + relicUsesLeft(cb) * RELIC_USE_VALUE[info.hard ? 'hard' : 'normal'];
   if (cb.phase === 'lost') return -WIN - enemyEhp(cb);
   if (cb.phase === 'won') return WIN + cb.player.hp * 10 + potions;
   // my damage per turn (observed this fight, smoothed toward 10)
@@ -129,6 +137,10 @@ function apply(cb: Combat, a: Act): boolean {
     const i = cb.hand.findIndex(x => x.uid === a.uid);
     if (i < 0 || !cb.canPlay(cb.hand[i])) return false;
     cb.play(i, a.target);
+  } else if (a.k === 'relic') {
+    const id = cb.relics[a.uid];
+    if (!id || !cb.canUseRelic(id)) return false;
+    cb.useRelic(id);
   } else {
     if (!cb.canUsePotion(a.uid)) return false;
     cb.usePotion(a.uid, a.target);
@@ -162,6 +174,12 @@ function moves(cb: Combat, info: FightInfo): Omit<Act, 'answers'>[] {
       for (const t of enemyTarget && foes.length > 1 ? foes : [foes[0]]) out.push({ k: 'potion', uid: slot, target: t });
     });
   }
+  // usable relics: per-battle ones always, run-long ones (kept for later) where potions are considered
+  cb.relics.forEach((id, i) => {
+    const u = cb.content.relics.get(id)?.use;
+    if (!u || !cb.canUseRelic(id)) return;
+    if (u.per === 'battle' || info.hard || cb.player.hp < cb.player.maxHp * 0.5) out.push({ k: 'relic', uid: i, target: foes[0] });
+  });
   return out;
 }
 
@@ -171,7 +189,7 @@ function expand(from: Combat, m: Omit<Act, 'answers'>, limit: number): { cb: Com
   const walk = (prefix: number[][]) => {
     if (out.length >= limit) return;
     const cb = from.clone();
-    if (m.k === 'card') cb.play(cb.hand.findIndex(x => x.uid === m.uid), m.target); else cb.usePotion(m.uid, m.target);
+    if (m.k === 'card') cb.play(cb.hand.findIndex(x => x.uid === m.uid), m.target); else if (m.k === 'relic') cb.useRelic(cb.relics[m.uid]); else cb.usePotion(m.uid, m.target);
     for (const ans of prefix) { if (!cb.choice) break; cb.choose(ans); }
     // the next choice: branch on its answers (up to 3 choices deep), replaying from `from` for each
     if (cb.choice && prefix.length < 3) {
@@ -190,7 +208,7 @@ const stateKey = (cb: Combat) => JSON.stringify([
   cb.player.hp, cb.player.block, cb.player.statuses, cb.energy,
   cb.enemies.map(e => [e.hp, e.block, e.alive, e.statuses, e.intent]),
   cb.hand.map(c => c.uid).sort((a, b) => a - b), cb.drawPile.map(c => c.uid), cb.discard.map(c => c.uid).sort((a, b) => a - b),
-  cb.exhaustPile.length, cb.potions, cb.orbs, cb.rng.state, cb.ai.state, cb.tally,
+  cb.exhaustPile.length, cb.potions, cb.relicUses, cb.orbs, cb.rng.state, cb.ai.state, cb.tally,
 ]);
 /** did getting here reveal hidden information (a draw, a shuffle, a dice roll)? */
 const revealed = (a: Combat, b: Combat) => a.rng.state !== b.rng.state || a.ai.state !== b.ai.state || a.drawPile.length !== b.drawPile.length;
@@ -307,6 +325,7 @@ function planTurn(cb: Combat, m: Memory, info: FightInfo, o: SearchOptions, ctx:
 }
 
 function turn(cb: Combat, ctx: BotCtx, info: FightInfo, o: SearchOptions) {
+  answerTurnStart(cb);
   const m = remember(cb);
   for (let replans = 0; replans < 30 && !cb.over && cb.phase === 'player'; replans++) {
     const p = planTurn(cb, m, info, o, ctx);

@@ -1,5 +1,5 @@
 import type {
-  CardDef, StatusDef, RelicDef, EnemyDef, EncounterDef, CharacterDef, EventDef, PotionDef, OrbDef, Rules, VfxPresets, Theme, TextTable, AudioDef,
+  CardDef, StatusDef, RelicDef, EnemyDef, EncounterDef, CharacterDef, OriginDef, EventDef, PotionDef, OrbDef, Rules, VfxPresets, Theme, TextTable, AudioDef,
   PackManifest, ContentKind, CardInst,
 } from './types.ts';
 
@@ -17,6 +17,8 @@ export interface Content {
   enemies: Map<string, EnemyDef>;
   encounters: Map<string, EncounterDef>;
   characters: Map<string, CharacterDef>;
+  /** picked before the character (OriginDef); empty = no such screen */
+  origins: Map<string, OriginDef>;
   events: Map<string, EventDef>;
   potions: Map<string, PotionDef>;
   orbs: Map<string, OrbDef>;
@@ -35,7 +37,7 @@ export interface Content {
   assets: Map<string, string>;
 }
 
-const LIST_KINDS = ['cards', 'statuses', 'relics', 'enemies', 'encounters', 'characters', 'events', 'potions', 'orbs'] as const;
+const LIST_KINDS = ['cards', 'statuses', 'relics', 'enemies', 'encounters', 'characters', 'origins', 'events', 'potions', 'orbs'] as const;
 const OBJ_KINDS = ['rules', 'vfx', 'theme', 'text', 'audio'] as const;
 
 export type ReadText = (path: string) => Promise<string>;
@@ -56,7 +58,7 @@ export async function loadContent(root: string, read: ReadText, only?: string[])
   const idx = JSON.parse(await read(`${root}/index.json`)) as { id?: string; packs: string[] };
   const c: Content = {
     gameId: idx.id || 'rlce', packs: [], cards: new Map(), statuses: new Map(), relics: new Map(), enemies: new Map(),
-    encounters: new Map(), characters: new Map(), events: new Map(), potions: new Map(), orbs: new Map(), styles: [],
+    encounters: new Map(), characters: new Map(), origins: new Map(), events: new Map(), potions: new Map(), orbs: new Map(), styles: [],
     rules: {} as Rules, vfx: {}, theme: {} as Theme,
     text: { ui: {}, keywords: {}, effects: {}, intents: {}, nodes: {}, cardTypes: {}, rarities: {} },
     audio: { se: {}, bgm: {} }, plugins: [], layout: '', assets: new Map(),

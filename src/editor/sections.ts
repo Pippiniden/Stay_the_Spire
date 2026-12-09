@@ -478,7 +478,7 @@ export function packsSection(rerender: () => void): HTMLElement {
 }
 
 /* ----- issues ----- */
-const KIND_LABEL: Record<string, string> = { cards: 'カード', statuses: '状態', relics: 'レリック', enemies: '敵', encounters: '遭遇', characters: '主人公', layout: '画面配置', theme: '見た目', plugins: 'プラグイン', assets: '素材', project: 'プロジェクト' };
+const KIND_LABEL: Record<string, string> = { cards: 'カード', statuses: '状態', relics: 'レリック', enemies: '敵', encounters: '遭遇', characters: '主人公', origins: '出自', layout: '画面配置', theme: '見た目', plugins: 'プラグイン', assets: '素材', project: 'プロジェクト' };
 export function issuesSection(go: (sec: string, id?: string) => void): HTMLElement {
   const body = h('div');
   const draw = () => {
