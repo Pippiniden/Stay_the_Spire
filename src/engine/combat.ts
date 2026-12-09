@@ -719,10 +719,21 @@ export class Combat {
     this.checkpoint();
   }
   private *turnStartGen(): Gen {
+    // first turn: innate cards are drawn before the triggers, so a turn-start scry etc. cannot touch them
+    const early = this.turn === 1 ? this.drawInnate() : 0;
     yield* this.fireGen('turnStart', this.player, {}, this.askTurnStart);
     this.decay(this.player, 'turnStart');
     if (this.over) return;
-    this.draw(Math.max(0, this.applyMods(this.player, 'drawPerTurn', this.drawPerTurn)));
+    this.draw(Math.max(0, this.applyMods(this.player, 'drawPerTurn', this.drawPerTurn) - early));
+  }
+  /** draw the innate cards (up to this turn's draw count); returns how many were drawn */
+  private drawInnate(): number {
+    const innate = this.drawPile.filter(c => this.view(c).keywords?.includes('innate'));
+    if (!innate.length) return 0;
+    this.drawPile = [...this.drawPile.filter(c => !innate.includes(c)), ...innate];
+    const before = this.hand.length;
+    this.draw(Math.max(0, Math.min(innate.length, this.applyMods(this.player, 'drawPerTurn', this.drawPerTurn))));
+    return this.hand.length - before;
   }
 
   flags(c: Combatant): Set<string> {

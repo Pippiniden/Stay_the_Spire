@@ -265,6 +265,13 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   const copy = cb.clone();
   copy.endTurn();
   expect('複製（先読み）は選ばずに自動で進む', [!!copy.choice, copy.hand.length > 0], [false, true]);
+  c.cards.set('t_innate', { id: 't_innate', name: 't', type: 'skill', rarity: 'special', cost: 0, target: 'self', keywords: ['innate'], effects: [] } as CardDef);
+  const cb2 = new Combat(c, { charId: char, hp: 70, maxHp: 70, deck: [...deck, { uid: uid++, id: 't_innate', up: false }], relics: ['t_scry'], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+  cb2.start();
+  expect('1ターン目の天賦は先に手札に入り、占術の対象にならない', [cb2.hand.map(x => x.id), cb2.choice?.cards.some(x => x.id === 't_innate')], [['t_innate'], false]);
+  cb2.choose([]);
+  expect('天賦を含めて引く枚数は変わらない', cb2.hand.length, 5);
+  c.cards.delete('t_innate');
   c.relics.delete('t_scry');
 }
 /* ----- origins (picked before the character), relics after a won fight, run counters, statuses for every fight ----- */
