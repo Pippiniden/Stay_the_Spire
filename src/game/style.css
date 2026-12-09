@@ -383,6 +383,7 @@ img { display: block; max-width: 100%; }
 .look-box button { padding: 6px 10px; border-radius: 8px; border: 1px solid #555; background: rgba(20,22,29,.92); color: #ddd; font-size: 12px; cursor: pointer; }
 .look-panel { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: rgba(20,22,29,.95); border: 1px solid #444; color: #ddd; }
 .look-panel[hidden] { display: none; }
+.look-groups { display: flex; flex-direction: column; gap: 6px; }
 .look-h { color: #999; font-size: 11px; }
 .look-list, .look-screens { display: flex; flex-wrap: wrap; gap: 6px; }
 .look-list button.on { border-color: #5fe6ff; background: #0d3a5a; color: #fff; }

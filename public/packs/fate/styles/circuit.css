@@ -158,3 +158,26 @@
     linear-gradient(180deg, rgba(10, 34, 92, .97), rgba(3, 10, 34, .98));
 }
 .sys-panel { border-radius: 0; clip-path: var(--chamfer); }
+
+/* ===== 地の上に直接乗る文字：すりガラス =====
+   背景の絵の上にそのまま乗っていた説明文などは、四角い範囲の絵をぼかして少し暗くし、その上に文字を出す。
+   文字そのものはぼかさない。枠の大きさは画面配置のまま、内側に余白を取る */
+[data-bind="title.intro"],
+[data-bind="charselect.name"], [data-bind="charselect.info"], [data-bind="charselect.ascension"],
+[data-bind="originselect.name"], [data-bind="originselect.info"],
+[data-bind="event.text"] {
+  background: rgba(2, 8, 30, .5);
+  backdrop-filter: blur(6px);
+}
+[data-bind="title.intro"], [data-bind="charselect.info"], [data-bind="originselect.info"], [data-bind="event.text"] { padding: 6px 10px; }
+/* 購買部の値段とマップのボス名は、文字の幅だけの小さな札にする */
+.price, .boss-name { background: rgba(2, 8, 30, .6); backdrop-filter: blur(4px); padding: 0 6px; }
+/* 「試験版」の小さな札は枠が横長なので、背景を敷かず縁取りにする */
+[data-bind="title.sub"] { text-shadow: 0 0 2px #020a24, 1px 1px 0 #020a24, -1px -1px 0 #020a24, 1px -1px 0 #020a24, -1px 1px 0 #020a24; }
+
+/* ===== 出自・主人公選択の名前と紹介：行が詰まらないよう間を空ける（枠の位置と大きさは layout.qlayout） ===== */
+[data-bind="charselect.name"], [data-bind="originselect.name"] { gap: 4px; }
+[data-bind="charselect.name"] .cs-title, [data-bind="originselect.name"] .cs-title,
+[data-bind="charselect.name"] b, [data-bind="originselect.name"] b { line-height: 1.2; }
+[data-bind="charselect.info"] p, [data-bind="originselect.info"] p { margin: 0 0 6px; }
+[data-bind="charselect.info"] p:last-child, [data-bind="originselect.info"] p:last-child { margin-bottom: 0; }
