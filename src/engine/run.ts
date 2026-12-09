@@ -13,7 +13,11 @@ export const actCount = (c: Content) => Math.max(1, c.rules.acts?.length ?? 1);
 export const actDef = (c: Content, i: number): ActDef => c.rules.acts?.[i] ?? { name: '' };
 /** rules.map with this act's overrides (R = the run's rules, see rulesOf) */
 export const actMap = (c: Content, i: number, R: Rules = c.rules): Rules['map'] => deepMerge(R.map, actDef(c, i).map ?? {});
-export const isLastAct = (c: Content, run: RunState) => (run.act ?? 0) >= actCount(c) - 1;
+/** no act comes after this one: it is the last, or the next act's condition (ActDef.when) is not met */
+export const isLastAct = (c: Content, run: RunState) => {
+  const next = (run.act ?? 0) + 1;
+  return next >= actCount(c) || !evalCond(actDef(c, next).when as never, runVars(c, run));
+};
 /** the region the run is in now (ActDef.regions), if the act has regions */
 export const actRegion = (c: Content, run: RunState): ActRegion | undefined => run.region ? actDef(c, run.act ?? 0).regions?.find(r => r.id === run.region) : undefined;
 /** the act's name, with its region's name when it has one */
@@ -71,7 +75,7 @@ export function newRun(c: Content, charId: string, seed = (Math.random() * 2 ** 
   run.rareOffset = rulesOf(c, run).rewards.rareOffset?.start;
   const rng = new Rng(run.rng.map);
   run.region = pickRegion(c, rng, 0);
-  run.map = generateMap(c, rng, 0, run.region, rulesOf(c, run));
+  run.map = generateMap(c, rng, 0, run.region, rulesOf(c, run), run.relics);
   run.rng.map = rng.state;
   beginActEvent(c, run, 0);
   return run;
@@ -85,7 +89,7 @@ export function startAct(c: Content, run: RunState, act: number) {
   run.act = act;
   const rng = new Rng(run.rng.map);
   run.region = pickRegion(c, rng, act);
-  run.map = generateMap(c, rng, act, run.region, R);
+  run.map = generateMap(c, rng, act, run.region, R, run.relics);
   run.rng.map = rng.state;
   run.at = null; run.path = []; run.stats.floors = 0;
   const pct = (actDef(c, act).healPercent ?? 100) * ascMods(c, run).actHeal;
@@ -95,8 +99,10 @@ export function startAct(c: Content, run: RunState, act: number) {
 }
 
 /* ----- map ----- */
-export function generateMap(c: Content, rng: Rng, act = 0, region?: string, rules: Rules = c.rules): MapData {
-  const R = actMap(c, act, rules), F = R.floors, W = R.width;
+export function generateMap(c: Content, rng: Rng, act = 0, region?: string, rules: Rules = c.rules, held: string[] = []): MapData {
+  const R = actMap(c, act, rules);
+  if (R.layout?.length) return fixedMap(c, rng, act, region, R);
+  const F = R.floors, W = R.width;
   const grid: (MapNode | null)[][] = Array.from({ length: F }, () => Array(W).fill(null));
   const edges: [number, number, number][] = []; // floor, from col, to col
   const crosses = (f: number, a: number, b: number) => edges.some(([ef, ea, eb]) => ef === f && ((ea < a && eb > b) || (ea > a && eb < b)));
@@ -152,7 +158,31 @@ export function generateMap(c: Content, rng: Rng, act = 0, region?: string, rule
   }
   // the boss is chosen now (after the layout, so maps of old seeds stay the same) and shown at the top of the map
   const boss = [...c.encounters.values()].some(e => e.pool === 'boss') ? pickEncounter(c, rng, 'boss', F, act + 1, region).id : undefined;
+  // a key relic (rules.keys.elite) on one elite, after everything else so the rest of the map stays the same
+  const key = rules.keys?.elite;
+  if (key && c.relics.has(key.relic) && !held.includes(key.relic)) {
+    const elites = grid.flat().filter((n): n is MapNode => !!n && n.type === 'elite');
+    if (elites.length) {
+      const n = rng.pick(elites);
+      n.key = key.relic;
+      if (key.buffs?.length) n.keyBuff = { ...rng.pick(key.buffs) };
+    }
+  }
   return { floors: grid, boss: { floor: F, col: Math.floor(W / 2), type: 'boss', next: [], x: 0.5 }, bossEncounter: boss };
+}
+/** rules.map.layout: one node per floor in a straight line, then the boss */
+function fixedMap(c: Content, rng: Rng, act: number, region: string | undefined, R: Rules['map']): MapData {
+  const list = R.layout!, F = list.length, col = Math.floor(R.width / 2);
+  const floors = list.map((it, f) => {
+    const o = typeof it === 'string' ? { type: it } : it;
+    const n: MapNode = { floor: f, col, type: o.type, next: f < F - 1 ? [col] : [], x: 0.5 };
+    if (o.encounter) n.encounter = o.encounter;
+    const row: (MapNode | null)[] = Array(R.width).fill(null);
+    row[col] = n;
+    return row;
+  });
+  const boss = [...c.encounters.values()].some(e => e.pool === 'boss') ? pickEncounter(c, rng, 'boss', F, act + 1, region).id : undefined;
+  return { floors, boss: { floor: F, col, type: 'boss', next: [], x: 0.5 }, bossEncounter: boss };
 }
 
 export function currentNode(run: RunState): MapNode | null {
@@ -202,7 +232,8 @@ export function enterNode(c: Content, run: RunState, node: MapNode): void {
   if (type === 'battle' || type === 'elite' || type === 'boss') {
     const pool = type === 'battle' ? 'normal' : type;
     const rng = new Rng(run.rng.reward);
-    const enc = pool === 'boss' ? bossEncounter(c, run, rng, node.floor) : pickEncounter(c, rng, pool, node.floor, (run.act ?? 0) + 1, run.region);
+    const fixed = node.type === type && node.encounter ? c.encounters.get(node.encounter) : undefined;
+    const enc = fixed ?? (pool === 'boss' ? bossEncounter(c, run, rng, node.floor) : pickEncounter(c, rng, pool, node.floor, (run.act ?? 0) + 1, run.region));
     run.rng.reward = rng.state;
     run.encounter = enc.id;
     run.phase = 'battle';
@@ -249,12 +280,17 @@ function rampUnknown(c: Content, run: RunState, out: UnknownOutcome) {
 function openChest(c: Content, run: RunState, rng: Rng): NonNullable<RunState['pending']> {
   const chests = rulesOf(c, run).chests ?? [];
   const chest = chests.length ? rng.weighted(chests, ch => ch.weight) ?? chests[0] : undefined;
-  if (!chest) return { gold: 0, cards: [], relic: pickRelic(c, run, rng) };
+  if (!chest) return { gold: 0, cards: [], relic: pickRelic(c, run, rng), ...keyInChest(c, run) };
   const rar = rng.weighted(Object.entries(chest.relic) as [RelicDef['rarity'], number][], ([, w]) => w)?.[0];
   const relic = (rar && pickRelic(c, run, rng, { rarity: rar })) || pickRelic(c, run, rng);
   // Slay the Spire: gold only comes with the chest's lowest relic rarity; here simply goldChance
   const gold = chest.gold && rng.next() * 100 < (chest.goldChance ?? 0) ? rng.int(chest.gold[0], chest.gold[1]) : 0;
-  return { gold, cards: [], relic, chest: chest.id };
+  return { gold, cards: [], relic, chest: chest.id, ...keyInChest(c, run) };
+}
+/** rules.keys.treasure: the chest also offers the key relic, to take in place of its own relic */
+function keyInChest(c: Content, run: RunState): { altRelic?: string } {
+  const id = rulesOf(c, run).keys?.treasure;
+  return id && c.relics.has(id) && !run.relics.includes(id) ? { altRelic: id } : {};
 }
 
 function pickEncounter(c: Content, rng: Rng, pool: EncounterDef['pool'], floor: number, act: number, region?: string): EncounterDef {
@@ -270,7 +306,9 @@ function pickEncounter(c: Content, rng: Rng, pool: EncounterDef['pool'], floor: 
 
 export function startCombat(c: Content, run: RunState): Combat {
   const enc = c.encounters.get(run.encounter!)!;
+  const node = currentNode(run);
   const cb = new Combat(c, {
+    enemyStatuses: node?.key && !run.relics.includes(node.key) ? node.keyBuff : undefined,
     charId: run.char, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: enc.enemies,
     battleStatuses: run.battleStatuses, relicUses: run.relicUses,
     seeds: { battle: run.rng.battle, ai: run.rng.ai }, potions: run.potions ?? [],
@@ -315,6 +353,7 @@ export function finishCombat(c: Content, run: RunState, cb: Combat): void {
   const [g0, g1] = rulesOf(c, run).rewards.gold[kind];
   run.pending = { gold: rng.int(g0, g1), cards: rollCards(c, run, rng, kind) };
   if (kind === 'elite') run.pending.relic = pickRelic(c, run, rng);
+  if (node.key && c.relics.has(node.key) && !run.relics.includes(node.key)) run.pending.keyRelic = node.key;
   rollPotion(c, run, rng);
   run.rng.reward = rng.state;
   run.phase = 'reward';
@@ -402,6 +441,18 @@ export function takeRelic(c: Content, run: RunState) {
   const p = run.pending; if (!p?.relic || p.relicTaken) return;
   run.relics.push(p.relic); p.relicTaken = true;
   return applyRunEffects(c, run, c.relics.get(p.relic)?.onPickup);
+}
+/** treasure room: take the key relic (rules.keys.treasure) in place of the chest's relic */
+export function takeAltRelic(c: Content, run: RunState) {
+  const p = run.pending; if (!p?.altRelic || p.relicTaken) return;
+  run.relics.push(p.altRelic); p.relicTaken = true;
+  return applyRunEffects(c, run, c.relics.get(p.altRelic)?.onPickup);
+}
+/** an elite's key relic (rules.keys.elite) */
+export function takeKeyRelic(c: Content, run: RunState) {
+  const p = run.pending; if (!p?.keyRelic || p.keyTaken) return;
+  run.relics.push(p.keyRelic); p.keyTaken = true;
+  return applyRunEffects(c, run, c.relics.get(p.keyRelic)?.onPickup);
 }
 /** false when the belt is full (discard one first) */
 export function takePotion(run: RunState): boolean {

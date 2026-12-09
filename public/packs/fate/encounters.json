@@ -33,5 +33,8 @@
   {"id":"e3_phantom","pool":"elite","enemies":["phantom"],"acts":[3]},
   {"id":"e3_timeout","pool":"elite","enemies":["timeout"],"acts":[3]},
   {"id":"b3_admin","pool":"boss","enemies":["admin"],"bg":"bg.boss_act3","acts":[3]},
-  {"id":"b3_twin_stars","pool":"boss","enemies":["pulse","quasar"],"bg":"bg.boss_act3","acts":[3]}
+  {"id":"b3_twin_stars","pool":"boss","enemies":["pulse","quasar"],"bg":"bg.boss_act3","acts":[3]},
+  {"id":"e4_flamegate","pool":"elite","enemies":["x4_flamegate"],"acts":[4]},
+  {"id":"e4_icebreaker","pool":"elite","enemies":["x4_icebreaker"],"acts":[4]},
+  {"id":"b4_sovereign","pool":"boss","enemies":["x4_sovereign"],"acts":[4],"bg":"bg.boss_act4"}
 ]

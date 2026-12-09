@@ -1,5 +1,5 @@
 /* Plays one whole run with a policy and reports what happened. No printing here: the CLI aggregates. */
-import { newRun, reachable, enterNode, startCombat, finishCombat, takeGold, takeRelic, takeCard, leaveNode, restHeal, upgradeCard, takePotion, takeRelicChoice, actCount } from '../../src/engine/run.ts';
+import { newRun, reachable, enterNode, startCombat, finishCombat, takeGold, takeRelic, takeCard, leaveNode, restHeal, upgradeCard, takePotion, takeRelicChoice } from '../../src/engine/run.ts';
 import type { Content } from '../../src/engine/content.ts';
 import { Rng, deriveSeed } from '../../src/engine/rng.ts';
 import { eventOptions, chooseEventOption, resolveChoice, choiceCandidates, buyCard, startRemoval, shopPrice } from '../../src/engine/run-effects.ts';
@@ -131,7 +131,7 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
   }
   r.won = run.phase === 'won';
   r.tags = policy.tags?.(run, ctx);
-  if (r.won) r.actsCleared = actCount(c);
+  if (r.won) r.actsCleared = (run.act ?? 0) + 1; // a run can be won before the last act (ActDef.when)
   r.floor = (run.floorBase ?? 0) + run.stats.floors;
   return r;
 }

@@ -3,7 +3,7 @@ import type { Node } from './layout.ts';
 import type { WidgetName, RunWidgetName } from './registry-names.ts';
 import type { CardInst, Combatant, MapNode } from '../engine/types.ts';
 import { canUpgrade } from '../engine/content.ts';
-import { currentNode, reachable, enterNode, takeGold, takeRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
+import { currentNode, reachable, enterNode, takeGold, takeRelic, takeAltRelic, takeKeyRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
 import { statusText, glossary } from '../engine/describe.ts';
 import { img, assetUrl } from './assets.ts';
 import { renderCard, fillCard, cardFullText } from './cards.ts';
@@ -188,7 +188,8 @@ function drawMap(n: Node, app: App) {
       const b = document.createElement('button');
       b.type = 'button';
       const key = m.type === 'boss' ? `${F}:${m.col}` : `${m.floor}:${m.col}`;
-      b.className = `map-node n-${m.type} ${skinClass(m.type === 'boss' ? 'map.node.boss' : 'map.node')}${next.has(m) ? ' reach' : ''}${visited.has(key) ? ' visited' : ''}${cur === m ? ' current' : ''}`;
+      const carried = m.key && !run.relics.includes(m.key) ? app.content.relics.get(m.key) : undefined;
+      b.className = `map-node n-${m.type} ${skinClass(m.type === 'boss' ? 'map.node.boss' : 'map.node')}${next.has(m) ? ' reach' : ''}${visited.has(key) ? ' visited' : ''}${cur === m ? ' current' : ''}${carried ? ' has-key' : ''}`;
       Object.assign(b.style, { left: `${p.x}px`, top: `${p.y}px` });
       const label = app.content.text.nodes[m.type] ?? m.type;
       const boss = m.type === 'boss' ? bossOf(app) : undefined;
@@ -200,8 +201,10 @@ function drawMap(n: Node, app: App) {
         b.setAttribute('aria-label', `${label} ${boss.name}`);
       } else {
         b.appendChild(img(app.content, `node.${m.type}`, label));
-        b.setAttribute('aria-label', label);
+        b.setAttribute('aria-label', carried ? `${label} ${carried.name}` : label);
       }
+      // an elite carrying a key relic (rules.keys.elite): the relic's icon on the node
+      if (carried) { b.appendChild(img(app.content, carried.icon, carried.name, 'node-key')); }
       if (next.has(m)) b.addEventListener('click', () => { app.sound.se('click'); stepTo(app, m); }); else b.disabled = true;
       inner.appendChild(b);
     }
@@ -678,12 +681,15 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     update(n, app) {
       const p = app.run?.pending; const c = app.content;
       const full = !(app.run?.potions ?? []).includes(null);
-      paint(n.el, JSON.stringify(p ? [p.goldTaken, p.relicTaken, p.gold, p.relic, p.potion, p.potionTaken, full, p.relicChoices] : null), () => {
+      paint(n.el, JSON.stringify(p ? [p.goldTaken, p.relicTaken, p.gold, p.relic, p.potion, p.potionTaken, full, p.relicChoices, p.altRelic, p.keyRelic, p.keyTaken] : null), () => {
         n.el.innerHTML = '';
         if (!p) return;
         const item = (html: string, se: string, on: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.className = `reward-item ${skinClass('reward.item')}`; b.innerHTML = html; b.addEventListener('click', ev => { ev.stopPropagation(); on(); app.sound.se(se); app.save(); app.refresh(); }); n.el.appendChild(b); };
         if (p.gold && !p.goldTaken) item(`<span class="coin"></span>${esc(app.t('reward.gold', { gold: p.gold }))}`, 'coin', () => takeGold(app.run!));
         if (p.relic && !p.relicTaken) { const r = c.relics.get(p.relic)!; item(`<img src="${assetUrl(c, r.icon, r.name)}" alt=""><span><b>${esc(r.name)}</b><small>${esc(r.desc)}</small></span>`, 'relic', () => takeRelic(c, app.run!)); }
+        // a key relic in a chest is taken in place of the chest's relic
+        if (p.altRelic && !p.relicTaken) { const r = c.relics.get(p.altRelic); if (r) item(`<img src="${assetUrl(c, r.icon, r.name)}" alt=""><span><b>${esc(r.name)}</b><small>${esc(p.relic ? app.t('reward.keyInstead') : r.desc)}</small></span>`, 'relic', () => takeAltRelic(c, app.run!)); }
+        if (p.keyRelic && !p.keyTaken) { const r = c.relics.get(p.keyRelic); if (r) item(`<img src="${assetUrl(c, r.icon, r.name)}" alt=""><span><b>${esc(r.name)}</b><small>${esc(r.desc)}</small></span>`, 'relic', () => takeKeyRelic(c, app.run!)); }
         if (p.potion && !p.potionTaken) {
           const d = c.potions.get(p.potion);
           if (d) item(`<img src="${assetUrl(c, d.icon, d.name)}" alt=""><span><b>${esc(app.t('reward.potion', { name: d.name }))}</b><small>${esc(full ? app.t('potion.full') : potionText(c, d))}</small></span>`, full ? 'click' : 'relic', () => { if (!takePotion(app.run!)) app.banner(app.t('potion.full'), 1100); });

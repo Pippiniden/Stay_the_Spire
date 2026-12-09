@@ -4,7 +4,7 @@ import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore } from '../src/engine/run.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
 import { runVars } from '../src/engine/run-effects.ts';
 import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
@@ -679,12 +679,75 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
 {
   // rest-site actions from relics
   const run = newRun(c, char, 81); leaveEvent(run);
-  expect('レリックが無ければ追加の行動は無い', restActions(c, run).length, 0);
+  const fromRules = new Set((c.rules.rest.actions ?? []).map(a => a.id));
+  const fromRelics = () => restActions(c, run).map(a => a.id).filter(id => !fromRules.has(id));
+  expect('レリックが無ければ追加の行動は無い', fromRelics().length, 0);
   run.relics.push('training_log');
   const hp = run.maxHp;
-  expect('訓練ログで「鍛錬する」', restActions(c, run).map(a => a.id), ['train']);
+  expect('訓練ログで「鍛錬する」', fromRelics(), ['train']);
   doRestAction(c, run, 'train', false);
   expect('鍛錬で最大HP+3', run.maxHp, hp + 3);
+}
+
+{
+  // keys (Slay the Spire): an act that needs relics (ActDef.when), a fixed map (map.layout), key elite / chest / rest action
+  const R = c.rules;
+  const saved = { acts: R.acts, keys: R.keys, rest: R.rest };
+  const enc = (pool: string) => [...c.encounters.values()].find(e => e.pool === pool)!.id;
+  c.relics.set('__key_a', { id: '__key_a', name: 'A', rarity: 'special', desc: '' });
+  c.relics.set('__key_b', { id: '__key_b', name: 'B', rarity: 'special', desc: '' });
+  c.relics.set('__key_c', { id: '__key_c', name: 'C', rarity: 'special', desc: '' });
+  R.acts = [{ name: '1' }, { name: '2', when: 'relic.__key_a == 1 && relic.__key_b == 1 && relic.__key_c == 1', map: { layout: ['rest', 'shop', { type: 'elite', encounter: enc('elite') }] } }];
+  R.keys = { elite: { relic: '__key_a', buffs: [{ strength: 5 }] }, treasure: '__key_b' };
+  R.rest = { ...R.rest, actions: [{ id: '__forge', label: 'f', when: 'relic.__key_c == 0', effects: [{ op: 'gainRelic', relic: '__key_c' }] }] };
+  // key elite: one elite of the map carries the key; its enemies start buffed; beating it adds the key to the reward
+  let run = newRun(c, char, 1);
+  for (let s = 2; s < 60 && !run.map.floors.flat().some(n => n?.type === 'elite'); s++) run = newRun(c, char, s);
+  leaveEvent(run);
+  const keyed = run.map.floors.flat().filter(n => n?.key);
+  expect('鍵を持つエリートは地図に1つ', [keyed.length, keyed[0]?.type, keyed[0]?.key, keyed[0]?.keyBuff], [1, 'elite', '__key_a', { strength: 5 }]);
+  run.at = { floor: keyed[0]!.floor, col: keyed[0]!.col }; run.encounter = enc('elite'); run.phase = 'battle';
+  const cb = startCombat(c, run); cb.start();
+  const own = c.enemies.get(cb.enemies[0].def)!.statuses?.strength ?? 0;
+  expect('鍵を持つエリートは強化されている', cb.enemies[0].statuses.strength, own + 5);
+  cb.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb as unknown as { phase: string }).phase = 'won';
+  finishCombat(c, run, cb);
+  expect('鍵は報酬に追加される', [run.pending?.keyRelic, !!run.pending?.relic], ['__key_a', true]);
+  takeKeyRelic(c, run);
+  expect('鍵を取る', [run.relics.includes('__key_a'), run.pending?.relicTaken ?? false], [true, false]);
+  leaveNode(run, c);
+  expect('鍵を持っていれば地図に鍵のエリートは出ない', generateMap(c, new Rng(5), 0, undefined, R, run.relics).floors.flat().some(n => n?.key), false);
+  // chest: the key in place of the chest's relic
+  run.at = null; enterNode(c, run, { floor: 0, col: 0, type: 'treasure', next: [], x: 0.5 });
+  const chestRelic = run.pending?.relic;
+  expect('宝箱に鍵も入っている', [run.pending?.altRelic, !!chestRelic], ['__key_b', true]);
+  takeAltRelic(c, run); takeRelic(c, run);
+  expect('鍵を取ると宝箱のレリックは取れない', [run.relics.includes('__key_b'), run.relics.includes(chestRelic!)], [true, false]);
+  leaveNode(run, c);
+  // rest action
+  expect('休憩で鍵を得る行動', restActions(c, run).map(a => a.id), ['__forge']);
+  doRestAction(c, run, '__forge', false);
+  expect('休憩で鍵を得た・次からは出ない', [run.relics.includes('__key_c'), restActions(c, run).length], [true, 0]);
+  // the act's boss: without every key the run ends here, with them the next act opens on a fixed map
+  const bossWin = (r: typeof run) => {
+    r.at = { floor: r.map.floors.length, col: r.map.boss.col }; r.encounter = enc('boss'); r.phase = 'battle';
+    const b = startCombat(c, r); b.start(); b.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (b as unknown as { phase: string }).phase = 'won';
+    finishCombat(c, r, b);
+  };
+  const noKeys = newRun(c, char, 3); leaveEvent(noKeys); noKeys.relics.push('__key_a', '__key_b');
+  bossWin(noKeys);
+  expect('鍵が揃わなければ第1幕のボスでクリア', noKeys.phase, 'won');
+  bossWin(run);
+  expect('鍵が揃えば次の幕へ', [run.phase, run.pending?.nextAct], ['reward', true]);
+  leaveNode(run, c); leaveEvent(run);
+  expect('決まった地図: 1本道', run.map.floors.map(row => row.filter(Boolean).map(n => n!.type).join()), ['rest', 'shop', 'elite']);
+  enterNode(c, run, run.map.floors[0].find(Boolean)!); leaveNode(run, c);
+  enterNode(c, run, run.map.floors[1].find(Boolean)!); leaveNode(run, c);
+  enterNode(c, run, run.map.floors[2].find(Boolean)!);
+  expect('決まった地図: 遭遇も決まっている', run.encounter, enc('elite'));
+  Object.assign(R, saved);
+  if (!saved.keys) delete R.keys;
+  for (const k of ['__key_a', '__key_b', '__key_c']) c.relics.delete(k);
 }
 
 {

@@ -345,5 +345,14 @@
   "relic.command_seal": "icon/relic_command_seal.webp",
   "relic.command_seal.1": "icon/command_seal_1.webp",
   "relic.command_seal.2": "icon/command_seal_2.webp",
-  "relic.command_seal.3": "icon/command_seal_3.webp"
+  "relic.command_seal.3": "icon/command_seal_3.webp",
+  "relic.regalia_coral": "icon/relic_regalia_coral.webp",
+  "relic.regalia_flame": "icon/relic_regalia_flame.webp",
+  "relic.regalia_iron": "icon/relic_regalia_iron.webp",
+  "enemy.x4_flamegate": "enemy/dragon.webp",
+  "enemy.x4_icebreaker": "enemy/knight.webp",
+  "enemy.x4_sovereign": "enemy/abyss_warden.webp",
+  "bg.battle_act4": "bg/battle_act3.webp",
+  "bg.boss_act4": "bg/boss_act3.webp",
+  "event.regalia_gate": "event/rift.webp"
 }

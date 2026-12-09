@@ -126,9 +126,26 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
   for (const p of ['normal', 'elite', 'boss']) if (![...c.encounters.values()].some(e => e.pool === p)) err('encounters', p, `「${p}」の遭遇が1つもありません`);
   // acts: every act needs its own normal / elite / boss encounters (encounters without "acts" count for every act)
   const acts = Math.max(1, c.rules.acts?.length ?? 1);
-  for (let a = 1; a <= acts; a++) for (const p of ['normal', 'elite', 'boss']) {
-    if (![...c.encounters.values()].some(e => e.pool === p && (!e.acts?.length || e.acts.includes(a)))) (p === 'boss' ? err : warn)('encounters', `act${a}`, `第${a}幕に「${p}」の遭遇がありません${p === 'boss' ? '' : '（他の幕の遭遇を使います）'}`);
+  const NODE_TYPES = ['battle', 'elite', 'rest', 'treasure', 'shop', 'event'];
+  for (let a = 1; a <= acts; a++) {
+    const def = c.rules.acts?.[a - 1];
+    const layout = (def?.map?.layout ?? []).map(it => typeof it === 'string' ? { type: it, encounter: undefined } : it);
+    for (const p of ['normal', 'elite', 'boss']) {
+      // a fixed map only needs the fights it has that do not name their encounter
+      if (layout.length && p !== 'boss' && !layout.some(n => n.type === (p === 'normal' ? 'battle' : p) && !n.encounter) && !(p === 'normal' && layout.some(n => n.type === 'event'))) continue;
+      if (![...c.encounters.values()].some(e => e.pool === p && (!e.acts?.length || e.acts.includes(a)))) (p === 'boss' ? err : warn)('encounters', `act${a}`, `第${a}幕に「${p}」の遭遇がありません${p === 'boss' ? '' : '（他の幕の遭遇を使います）'}`);
+    }
+    layout.forEach((n, i) => {
+      if (!NODE_TYPES.includes(n.type)) err('rules', `act${a}`, `決まった地図の${i + 1}番目: マスの種類「${n.type}」は使えません`);
+      if (n.encounter && !c.encounters.has(n.encounter)) err('rules', `act${a}`, `決まった地図の${i + 1}番目: 遭遇「${n.encounter}」がありません`);
+    });
+    if (def?.when) { const m = checkExpr(def.when); if (m) err('rules', `act${a}`, `進める条件: ${m}`); }
   }
+  const keys = c.rules.keys;
+  if (keys?.elite && !c.relics.has(keys.elite.relic)) err('rules', 'keys', `エリートが持つ鍵のレリック「${keys.elite.relic}」がありません`);
+  keys?.elite?.buffs?.forEach(b => Object.keys(b).forEach(s => { if (!c.statuses.has(s)) err('rules', 'keys', `鍵を持つエリートの強化「${s}」は状態にありません`); }));
+  if (keys?.treasure && !c.relics.has(keys.treasure)) err('rules', 'keys', `宝箱の鍵のレリック「${keys.treasure}」がありません`);
+  for (const r of c.rules.rest?.actions ?? []) if (r.when) { const m = checkExpr(r.when); if (m) err('rules', r.id, `休憩の行動の条件: ${m}`); }
   for (const e of c.encounters.values()) e.acts?.forEach(a => { if (a < 1 || a > acts) warn('encounters', e.id, `第${a}幕はルールにありません（幕は ${acts} つ）`); });
   for (const e of c.events.values()) e.acts?.forEach(a => { if (a < 1 || a > acts) warn('events', e.id, `第${a}幕はルールにありません（幕は ${acts} つ）`); });
   if (acts > 1 && ![...c.relics.values()].some(r => r.rarity === 'boss')) warn('relics', '-', 'ボスのレリックが1つもないので、幕の間の報酬にレリックが出ません');

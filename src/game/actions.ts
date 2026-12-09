@@ -77,7 +77,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
       if (p.gold && !p.goldTaken) { takeGold(app.run); app.sound.se('coin'); }
       if (p.potion && !p.potionTaken) takePotion(app.run); // stays behind only when the belt is full
       // a relic can ask for choices when taken, so it is never taken silently: warn once, a second press leaves it
-      const relicLeft = !p.relicTaken && (!!p.relic || !!p.relicChoices?.length);
+      const relicLeft = (!p.relicTaken && (!!p.relic || !!p.altRelic || !!p.relicChoices?.length)) || (!!p.keyRelic && !p.keyTaken);
       if (relicLeft && !app.ui.leaveWarned) { app.ui.leaveWarned = true; app.save(); app.banner(app.t('reward.relicLeft'), 1600); app.refresh(); return false; }
     }
     app.ui.leaveWarned = false;

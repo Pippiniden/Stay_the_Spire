@@ -141,6 +141,9 @@
 | `relic.heart_of_foreign_god` | 蛮神の心臓（ボス） | 共通 | 脈打つ禍々しい心臓 |
 | `relic.egg_of_truth` | 真理の卵（ボス） | 共通 | 白く光る卵 |
 | `relic.master` | マスターの礼装（4つ共通） | マスター | 金の地色に星、外側に枠 |
+| `relic.regalia_coral` | 珊瑚のレガリア（第四層への証） | 共通 | 青い宝石の銀の指輪 |
+| `relic.regalia_flame` | 焔のレガリア（第四層への証） | 共通 | 炎形の赤い宝石の金の指輪 |
+| `relic.regalia_iron` | 鉄のレガリア（第四層への証） | 共通 | 鋲を打った鉄の指輪 |
 
 今のレリックの絵は「地色の円＋品物の絵」を重ねて作っています（128×128）。部品は `assets/icon/relic_parts/` にあります。
 - 品物の絵（汎用）: `item_star`（星）`item_robe`（上着）`item_chest`（宝箱）`item_armor`（鎧）`item_staff`（杖）`item_crystal`（結晶）`item_skull`（どくろ）`item_trophy`（杯）
@@ -337,6 +340,8 @@
 | `bg.battle` | BATTLE（第一幕） | 第一幕「第一幕 灯火の回廊」の戦場 |
 | `bg.battle_act2` | BATTLE（第二幕） | 第二幕「第二幕 沈んだ大書庫」の戦場 |
 | `bg.boss` | BATTLE（ボス） | ボス戦用 |
+| `bg.battle_act4` | BATTLE（第四層） | 「第四層 霊子の玉座」の戦場（今は第三層の絵を仮に使用） |
+| `bg.boss_act4` | BATTLE（第四層のボス） | 玉座の間（今は第三層のボスの絵を仮に使用） |
 | `bg.rest` | REST | 焚き火を囲む夜 |
 | `bg.shop` | SHOP | 店の中 |
 | `bg.event` | EVENT | 「？」マスの下地 |
@@ -424,6 +429,15 @@
 | マップのノード | `node.battle` `node.elite` `node.rest` `node.treasure` `node.shop` `node.event` `node.boss` | 128×128 透過 |
 | 敵の行動予告 | `intent.attack` `intent.defend` `intent.buff` `intent.debuff` `intent.unknown` | 128×128 透過 |
 | ポーション（12） | `potion.fire` `potion.explosive` `potion.block` `potion.dexterity` `potion.weak` `potion.fear` `potion.energy` `potion.swift` `potion.strength` `potion.poison` `potion.heal` `potion.fruit` | 128×128 透過（26px で見分けられる瓶の形と色） |
+
+### 第四層（今は仮の絵）
+
+| キー | 名前 | 今の仮の絵 | 描くもの |
+| --- | --- | --- | --- |
+| `enemy.x4_flamegate` | FLAMEGATE（エリート） | `enemy/dragon.webp` | 炎の壁でできた門番。高さ448 |
+| `enemy.x4_icebreaker` | ICEBREAKER（エリート） | `enemy/knight.webp` | 槍のような侵入プログラム。高さ448 |
+| `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | `enemy/abyss_warden.webp` | 誰も座ったことのない玉座そのもの。高さ576 |
+| `event.regalia_gate` | 玉座の門（第四層の始まり） | `event/rift.webp` | 三つのレガリアが共鳴して開く門。780×440 |
 
 ## 作ったあと
 
