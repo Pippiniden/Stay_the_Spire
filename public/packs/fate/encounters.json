@@ -1,6 +1,6 @@
 [
   {"id":"b_fork_bomb","pool":"boss","enemies":["twin_daemon","twin_daemon"],"acts":[1],"bg":"bg.boss"},
-  {"id":"b_aegis","pool":"boss","enemies":["aegis"],"acts":[1],"bg":"bg.boss"},
+  {"id":"b_aegis","pool":"boss","enemies":["utixorabbit"],"acts":[1],"bg":"bg.boss"},
   {"id":"b2_hex_queen","pool":"boss","enemies":["shade","hex_queen","shade"],"acts":[2],"bg":"bg.boss"},
   {"id":"b2_wraith_king","pool":"boss","enemies":["wraith_king"],"acts":[2],"bg":"bg.boss"},
   {"id":"b_dragon","$patch":true,"bg":"bg.boss"},

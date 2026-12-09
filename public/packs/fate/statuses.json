@@ -55,5 +55,7 @@
   {"id":"angry","$patch":true,"name":"報復モード"},
   {"id":"sharp_hide","$patch":true,"name":"反撃プロトコル"},
   {"id":"spore_cloud","$patch":true,"name":"感染拡大"},
-  {"id":"hex","$patch":true,"desc":"アタック以外を使うたびにノイズを{stacks}枚山札に加える"}
+  {"id":"hex","$patch":true,"desc":"アタック以外を使うたびにノイズを{stacks}枚山札に加える"},
+  {"id":"metallicize","name":"鉄の意志","icon":"status.metallicize","kind":"buff","stacking":"intensity","desc":"ターン終了時にブロックを{stacks}得る","triggers":[{"on":"turnEnd","effects":[{"op":"block","amount":"stacks","raw":true,"to":"self"}],"if":{}}]},
+  {"id":"metallicize_copy","name":"回避","icon":"status.nimble","kind":"buff","stacking":"intensity","desc":"ターン終了時にブロックを{stacks}得る","triggers":[{"on":"turnEnd","effects":[{"op":"block","amount":"stacks","raw":true,"to":"self"}],"if":{}}]}
 ]

@@ -354,5 +354,6 @@
   "enemy.x4_sovereign": "enemy/abyss_warden.webp",
   "bg.battle_act4": "bg/battle_act3.webp",
   "bg.boss_act4": "bg/boss_act3.webp",
-  "event.regalia_gate": "event/rift.webp"
+  "event.regalia_gate": "event/rift.webp",
+  "enemy.utixorabbit": "enemy/utixorabbit.webp"
 }
