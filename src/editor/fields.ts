@@ -355,6 +355,7 @@ export function triggersEditor(list: Trigger[], commit: (l: Trigger[]) => void):
           h('div', { class: 'ep' }, h('span', { class: 'ep-l' }, 'N回ごと'), input(cond.every as number, v => setIf('every', v ? Number(v) : undefined), { type: 'number', class: 'mono num', min: 1 })),
           h('div', { class: 'ep' }, h('span', { class: 'ep-l' }, 'ターン'), input(cond.turn as number, v => setIf('turn', v ? Number(v) : undefined), { type: 'number', class: 'mono num', min: 1, placeholder: '毎' })),
           ed.project.ids('orbs').length ? h('div', { class: 'ep' }, h('span', { class: 'ep-l' }, 'オーブ'), select(String(cond.orb ?? ''), [['', '問わない'], ...idOptions('orbs')], v => setIf('orb', v))) : null,
+          h('div', { class: 'ep' }, h('span', { class: 'ep-l' }, '状態'), select(String(cond.status ?? ''), [['', '問わない'], ...idOptions('statuses')], v => setIf('status', v))),
           h('div', { class: 'ep wide' }, h('span', { class: 'ep-l' }, '条件式'), exprInput(t.when, v => { if (v === undefined) delete t.when; else t.when = String(v); commit(list); touched(); }, { cond: true, placeholder: '例: amount > 0' }))),
         h('div', { class: 'trg-do' }, h('span', { class: 'trg-when' }, 'すること'), effectsEditor(t.effects ??= []))));
     });

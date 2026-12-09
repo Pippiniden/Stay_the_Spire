@@ -63,7 +63,7 @@ opTables(RUN_EFFECTS as unknown as Record<string, OpLike>, RUN_GROUPS, false);
 /* ----- triggers & modifiers ----- */
 p('## トリガー（triggers）', '', '状態・レリック・カード（手札にある間 `handTriggers`）に付けます。', '',
   '```json', '{ "on": "attacked", "by": "self", "when": "amount > 0", "if": { "cardType": "attack" }, "effects": [ { "op": "damage", "amount": "stacks", "kind": "raw", "to": "target" } ] }', '```', '',
-  '- `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）', '- 状態のトリガーでは `stacks` が自分の量、`"status": "$self"` が自分の状態IDを指します。', '- レリックの `use`（`effects` / `charges` / `per` / `when` / `stages`）は、戦闘中にプレイヤーが押して使う効果です。トリガーではなく、ここの効果をそのまま並べます（カードを選ぶ効果も画面で選べます）。', '- トリガーの効果はふつうプレイヤーに選ばせず自動で決まります（カードを選ぶ効果はランダム、占術は呪い・状態異常だけ捨てる）。ただし主人公自身の状態・レリック・オーブの `turnStart` だけは、カードを引く前にプレイヤーに選ばせます（レリックで毎ターン占術 など）。', '');
+  '- `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）/ `status`（増えた・与えた状態の種類。statusGained・debuffApplied で使う）', '- 状態のトリガーでは `stacks` が自分の量、`"status": "$self"` が自分の状態IDを指します。', '- レリックの `use`（`effects` / `charges` / `per` / `when` / `stages`）は、戦闘中にプレイヤーが押して使う効果です。トリガーではなく、ここの効果をそのまま並べます（カードを選ぶ効果も画面で選べます）。', '- トリガーの効果はふつうプレイヤーに選ばせず自動で決まります（カードを選ぶ効果はランダム、占術は呪い・状態異常だけ捨てる）。ただし主人公自身の状態・レリック・オーブの `turnStart` だけは、カードを引く前にプレイヤーに選ばせます（レリックで毎ターン占術 など）。', '');
 optTable('いつ（on）', EVENTS);
 optTable('誰に起きた時（by）', BY);
 p('## 数値補正（modifiers）', '', '状態・レリック・カード（手札にある間 `handModifiers`）に付けます。', '', '```json', '{ "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }', '```', '',

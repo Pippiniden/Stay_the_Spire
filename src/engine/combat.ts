@@ -26,6 +26,8 @@ export interface CombatSetup {
   enemyStatuses?: Record<string, number>;
   /** RunState.relicUses: times each usable relic has been used this run */
   relicUses?: Record<string, number>;
+  /** the run's gold when the fight starts (`gold` in expressions, plus what was gained in this fight) */
+  gold?: number;
 }
 
 /** what the screen needs after each step; plain data so it can be cloned and replayed */
@@ -51,7 +53,7 @@ export interface Frame { events: CombatEvent[]; view: CombatView }
 export interface IntentInfo { intent: Intent; name: string; damage?: number; times?: number }
 
 type Gen = Generator<ChoiceReq, void, CardInst[]>;
-interface FireExtra { other?: Combatant; amount?: number; blocked?: number; card?: CardInst; cardDef?: CardDef; orb?: OrbInst }
+interface FireExtra { other?: Combatant; amount?: number; blocked?: number; card?: CardInst; cardDef?: CardDef; orb?: OrbInst; status?: string }
 
 /** most orb slots a player can have */
 const MAX_ORB_SLOTS = 10;
@@ -143,10 +145,13 @@ export class Combat {
   private handMods: boolean;
   /** RunState.battleStatuses, given in start() */
   private battleStatuses: Record<string, number>;
+  /** the run's gold at the start of the fight */
+  private goldAtStart: number;
 
   constructor(content: Content, s: CombatSetup) {
     this.content = content;
     this.battleStatuses = { ...(s.battleStatuses ?? {}) };
+    this.goldAtStart = s.gold ?? 0;
     this.handMods = [...content.cards.values()].some(d => d.handModifiers?.length || d.upgrade?.handModifiers?.length);
     this.listened = new Set<string>();
     for (const d of content.statuses.values()) d.triggers?.forEach(t => this.listened.add(t.on));
@@ -292,14 +297,18 @@ export class Combat {
       v.handTriggers?.filter(t => t.on === 'turnEnd').forEach(t => this.runSync(this.runEffects(t.effects, { source: this.player, vars: {}, card: c, cardDef: v })));
     }
     const keep: CardInst[] = [];
+    const keepAll = this.flags(this.player).has('retainHand');
     for (const c of this.hand) {
       const kw = this.view(c).keywords || [];
       c.costTurn = undefined;
-      if (kw.includes('retain')) keep.push(c);
+      if (kw.includes('retain') || keepAll && !kw.includes('ethereal')) keep.push(c);
       else if (kw.includes('ethereal')) this.exhaustCard(c);
       else this.discard.push(c);
     }
     this.hand = keep;
+    // retained cards count the turns they have been held, then anything reacting to a retained card runs
+    for (const c of keep) c.held = (c.held ?? 0) + 1;
+    for (const c of keep) if (this.hand.includes(c)) this.fire('cardRetained', this.player, { card: c, cardDef: this.view(c) });
     this.fire('turnEnd', this.player);
     this.decay(this.player, 'turnEnd');
     if (this.over) return this.flush();
@@ -337,7 +346,7 @@ export class Combat {
 
   /* ===== read helpers ===== */
 
-  view(c: Pick<CardInst, 'id' | 'up' | 'ench'>): CardDef { return cardView(this.content, c); }
+  view(c: Pick<CardInst, 'id' | 'up' | 'ench' | 'kw'>): CardDef { return cardView(this.content, c); }
   text(key: string): string { return this.content.text.ui[key] ?? key; }
 
   snapshot(): CombatView {
@@ -368,7 +377,7 @@ export class Combat {
   exprVars(ctx: Pick<EffectCtx, 'source' | 'target' | 'vars' | 'card' | 'cardDef' | 'orb'>): Record<string, number> {
     const v: Record<string, number> = {
       ...ctx.vars,
-      turn: this.turn, energy: this.energy, asc: this.asc,
+      turn: this.turn, energy: this.energy, asc: this.asc, gold: this.goldAtStart + this.runDelta.gold,
       'hand.count': this.hand.length, hand: this.hand.length,
       'draw.count': this.drawPile.length, 'discard.count': this.discard.length, 'exhaust.count': this.exhaustPile.length,
       enemies: this.enemies.filter(e => e.alive).length,
@@ -377,13 +386,16 @@ export class Combat {
     // nested effects pass the parent's variables in: recount from zero
     for (const k in v) if (k.startsWith('hand.tag.')) delete v[k];
     const types: Record<string, number> = { attack: 0, skill: 0, power: 0, status: 0, curse: 0 };
+    let retain = 0;
     for (const c of this.hand) {
       const d = this.view(c);
       if (d.type in types) types[d.type]++;
+      if (d.keywords?.includes('retain')) retain++;
       // hand.tag.<tag>: cards in hand with that tag (a tag nobody holds reads as 0)
       if (d.tags) for (const g of d.tags) v[`hand.tag.${g}`] = (v[`hand.tag.${g}`] ?? 0) + 1;
     }
     for (const t in types) v[`hand.${t}`] = types[t];
+    v['hand.retain'] = retain;
     // enemies.attacking: living enemies whose intent is an attack
     v['enemies.attacking'] = this.enemies.filter(e => e.alive && this.content.enemies.get(e.def)?.moves[e.intent ?? '']?.intent.startsWith('attack')).length;
     const put = (prefix: string, c?: Combatant) => {
@@ -391,13 +403,20 @@ export class Combat {
       v[`${prefix}.hp`] = c.hp; v[`${prefix}.maxHp`] = c.maxHp; v[`${prefix}.block`] = c.block;
       v[`${prefix}.hpPct`] = c.maxHp ? Math.floor(c.hp / c.maxHp * 100) : 0;
       v[`${prefix}.hpLostThisTurn`] = c.hpLostThisTurn ?? 0;
-      for (const [k, n] of Object.entries(c.statuses)) v[`${prefix}.${k}`] = n;
+      let buffs = 0, debuffs = 0;
+      for (const [k, n] of Object.entries(c.statuses)) {
+        v[`${prefix}.${k}`] = n;
+        if (this.isDebuff(k, n)) debuffs++;
+        else if (this.content.statuses.get(k)?.kind === 'buff' && !this.content.statuses.get(k)?.flags?.includes('hidden')) buffs++;
+      }
+      v[`${prefix}.buffs`] = buffs; v[`${prefix}.debuffs`] = debuffs;
       if (c.side === 'enemy') v[`${prefix}.intentAttack`] = this.content.enemies.get(c.def)?.moves[c.intent ?? '']?.intent.startsWith('attack') ? 1 : 0;
     };
     put('self', ctx.source); put('target', ctx.target); put('player', this.player);
     if (ctx.card) {
       for (const [k, n] of Object.entries({ ...(ctx.cardDef?.vars ?? {}), ...(ctx.card.vars ?? {}) })) v[`card.${k}`] = n;
       v['card.upgraded'] = ctx.card.up ? 1 : 0;
+      v['card.held'] = ctx.card.held ?? 0;
       for (const g of (ctx.cardDef ?? this.view(ctx.card)).tags ?? []) v[`card.tag.${g}`] = 1;
       const cost = this.costOf(ctx.card); v['card.cost'] = typeof cost === 'number' ? cost : 0;
     }
@@ -560,8 +579,8 @@ export class Combat {
     if (next === cur) return;
     this.emit({ t: 'status', target: t.uid, status: id, delta: next - cur });
     if (next - cur > 0 || (d.allowNegative && next - cur < 0)) {
-      this.fire('statusGained', t, { other: src, amount: next - cur });
-      if (src && src !== t && this.isDebuff(id, next - cur)) this.fire('debuffApplied', src, { other: t, amount: Math.abs(next - cur) });
+      this.fire('statusGained', t, { other: src, amount: next - cur, status: id });
+      if (src && src !== t && this.isDebuff(id, next - cur)) this.fire('debuffApplied', src, { other: t, amount: Math.abs(next - cur), status: id });
     }
   }
   removeStatus(t: Combatant, id: string) { const n = t.statuses[id]; if (n) { delete t.statuses[id]; this.emit({ t: 'status', target: t.uid, status: id, delta: -n }); } }
@@ -579,16 +598,19 @@ export class Combat {
         this.fire('shuffle', this.player);
       }
       const c = this.drawPile.pop()!;
+      c.held = undefined;
       this.hand.push(c); got.push(c.uid);
       const v = this.view(c);
       this.fire('cardDrawn', this.player, { card: c, cardDef: v });
     }
     if (got.length) this.emit({ t: 'draw', cards: got });
   }
+  /** a new card made during combat (not in any pile yet; not added to the deck) */
+  makeCard(id: string, up = false): CardInst { return { uid: ++this.uidSeq, id, up, temp: true }; }
   addCards(id: string, pile: string, count: number, o: { up?: boolean; free?: boolean } = {}) {
     if (!this.content.cards.has(id)) return;
     for (let i = 0; i < count; i++) {
-      const c: CardInst = { uid: ++this.uidSeq, id, up: !!o.up, temp: true };
+      const c = this.makeCard(id, !!o.up);
       if (o.free) c.costTurn = 0;
       if (pile === 'hand' && this.hand.length < this.content.rules.maxHand) this.hand.push(c);
       else if (pile === 'draw') this.drawPile.splice(this.rng.int(0, this.drawPile.length), 0, c);
@@ -625,10 +647,12 @@ export class Combat {
   }
 
   /** pick cards from a pile: asks the player when allowed, otherwise picks automatically */
-  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string; tag?: string }): Generator<ChoiceReq, CardInst[], CardInst[]> {
+  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string; tag?: string; keyword?: string; pred?: (c: CardInst) => boolean }): Generator<ChoiceReq, CardInst[], CardInst[]> {
     let cands = o.pile === 'all' ? [...this.hand, ...this.drawPile, ...this.discard] : [...this.pileOf(o.pile)];
     if (ctx.card) cands = cands.filter(c => c !== ctx.card);
     if (o.tag) cands = cands.filter(c => this.view(c).tags?.includes(o.tag!));
+    if (o.keyword) cands = cands.filter(c => this.view(c).keywords?.includes(o.keyword!));
+    if (o.pred) cands = cands.filter(o.pred);
     if (o.filter === 'upgradable') cands = cands.filter(c => !c.up && !!this.content.cards.get(c.id)?.upgrade);
     else if (o.filter === 'costed') cands = cands.filter(c => typeof this.costOf(c) === 'number');
     else if (o.filter) cands = cands.filter(c => this.view(c).type === o.filter);
@@ -689,16 +713,41 @@ export class Combat {
       const alive = this.enemies.filter(e => e.alive);
       if (alive.length > 1 && this.applyMods(this.player, 'randomTarget', 0) > 0) target = this.rng.pick(alive);
     }
+    this.countPlay(v);
+    yield* this.runEffects(v.effects, { source: this.player, target, vars: { X: x }, card: inst, cardDef: v, canAsk: true }, v);
+    yield* this.afterPlay(inst, v, target);
+  }
+  private countPlay(v: CardDef) {
     this.tally.cardsThisTurn++; this.tally.cardsThisCombat++;
     if (v.type === 'attack') this.tally.attacksThisTurn++;
     if (v.type === 'skill') this.tally.skillsThisTurn++;
     if (v.type === 'power') this.tally.powersThisTurn++;
-    yield* this.runEffects(v.effects, { source: this.player, target, vars: { X: x }, card: inst, cardDef: v, canAsk: true }, v);
-    inst.costTurn = undefined;
+  }
+  /** after a card's effects: into the discard / exhaust pile, then the cardPlayed triggers */
+  private *afterPlay(inst: CardInst, v: CardDef, target?: Combatant): Gen {
+    inst.costTurn = undefined; inst.held = undefined;
     if (v.type !== 'power') {
       if (v.keywords?.includes('exhaust')) this.exhaustCard(inst); else this.discard.push(inst);
     }
     if (!this.over) this.fire('cardPlayed', this.player, { card: inst, cardDef: v, other: target });
+  }
+
+  /** play a card from the hand without paying its cost (the playCard effect). X-cost cards get X = 0.
+      The target is `target` when it is alive, else a random living enemy */
+  *playFree(inst: CardInst, target: Combatant | undefined, canAsk: boolean): Gen {
+    const i = this.hand.indexOf(inst);
+    if (i < 0 || this.over) return;
+    const v = this.view(inst);
+    this.hand.splice(i, 1);
+    this.emit({ t: 'card', card: inst });
+    let t: Combatant | undefined;
+    if (v.target === 'enemy') {
+      const alive = this.enemies.filter(e => e.alive);
+      t = target && target.alive && target.side === 'enemy' ? target : alive.length ? this.rng.pick(alive) : undefined;
+    }
+    this.countPlay(v);
+    yield* this.runEffects(v.effects, { source: this.player, target: t, vars: { X: 0 }, card: inst, cardDef: v, canAsk }, v);
+    yield* this.afterPlay(inst, v, t);
   }
 
   private exhaustCard(c: CardInst) {
@@ -837,6 +886,7 @@ export class Combat {
         if (tr.if?.cardTypeNot && tr.if.cardTypeNot === type) return;
         if (tr.if?.turn && tr.if.turn !== self.turn) return;
         if (tr.if?.orb && tr.if.orb !== x.orb?.id) return;
+        if (tr.if?.status && tr.if.status !== x.status) return;
         const target = rel === 'self' ? x.other ?? (owner.side === 'player' ? undefined : self.player) : subject;
         const ctx: EffectCtx = { source: owner, target, vars: { ...vars, amount: x.amount ?? 0, blocked: x.blocked ?? 0 }, card: x.card, cardDef: x.cardDef, statusId, orb: orb ?? x.orb };
         if (tr.when && !evalCond(tr.when, self.exprVars(ctx))) return;

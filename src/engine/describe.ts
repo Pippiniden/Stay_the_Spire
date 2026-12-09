@@ -114,6 +114,11 @@ export function describeEffect(c: Content, e: Effect, card: CardDef | null, cb?:
       const els = join(((e.else as Effect[]) || []).map(x => describeEffect(c, x, card, cb, target)), '、');
       return fill(tpl(els.length ? 'if.else' : 'if'), { then, else: els, cond: { t: String(e.condText ?? e.cond ?? '') } });
     }
+    case 'addKeyword': {
+      const kw: Part = { t: c.text.keywords[String(e.keyword ?? 'retain')]?.name ?? String(e.keyword ?? ''), k: 'kw' };
+      const which = String(e.which ?? 'hand');
+      return fill(tpl(`addKeyword.${which}`, 'addKeyword'), { keyword: kw, count: fmtNum(e, 'count', 'plain') });
+    }
     default: {
       const t = tpl(e.op);
       const vals: Record<string, Part> = {};

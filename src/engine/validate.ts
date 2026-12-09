@@ -11,7 +11,7 @@ import { WIDGET_NAMES, ACTION_NAMES, SCREEN_IDS, SKIN_PARTS } from '../game/regi
 
 export interface Issue { sev: 'error' | 'warn'; kind: string; id: string; msg: string }
 
-const EVENTS = ['battleStart', 'battleEnd', 'turnStart', 'turnEnd', 'cardPlayed', 'cardDrawn', 'cardExhausted', 'cardDiscarded', 'shuffle', 'attacked', 'attackDealt', 'damaged', 'blockGained', 'debuffApplied', 'statusGained', 'death', 'potionUsed', 'orbChanneled', 'orbEvoked'];
+const EVENTS = ['battleStart', 'battleEnd', 'turnStart', 'turnEnd', 'cardPlayed', 'cardDrawn', 'cardExhausted', 'cardDiscarded', 'shuffle', 'attacked', 'attackDealt', 'damaged', 'blockGained', 'debuffApplied', 'statusGained', 'death', 'potionUsed', 'orbChanneled', 'orbEvoked', 'cardRetained'];
 const STATS = ['attackDealt', 'attackTaken', 'blockGained', 'hpLoss', 'drawPerTurn', 'energyPerTurn', 'healReceived', 'randomTarget'];
 const TARGETS = ['target', 'self', 'allEnemies', 'randomEnemy', 'allAllies', 'all'];
 
@@ -52,6 +52,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
   const triggers = (kind: string, id: string, list: Trigger[] | undefined) => (list || []).forEach((t, i) => {
     if (!EVENTS.includes(t.on)) err(kind, id, `トリガー${i + 1}: イベント「${t.on}」はありません`);
     if (t.if?.orb && !c.orbs.has(t.if.orb)) err(kind, id, `トリガー${i + 1}: オーブ「${t.if.orb}」がありません`);
+    if (t.if?.status && !c.statuses.has(t.if.status)) err(kind, id, `トリガー${i + 1}: 状態「${t.if.status}」がありません`);
     if (t.when) { const m = checkExpr(t.when); if (m) err(kind, id, `トリガー${i + 1} の条件: ${m}`); }
     effects(kind, id, `トリガー${i + 1}`, t.effects);
   });

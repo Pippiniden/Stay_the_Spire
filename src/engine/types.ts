@@ -76,7 +76,7 @@ export type EventName =
   | 'battleStart' | 'battleEnd' | 'turnStart' | 'turnEnd'
   | 'cardPlayed' | 'cardDrawn' | 'cardExhausted' | 'cardDiscarded' | 'shuffle'
   | 'attacked' | 'attackDealt' | 'damaged' | 'blockGained' | 'debuffApplied' | 'statusGained' | 'death'
-  | 'potionUsed' | 'orbChanneled' | 'orbEvoked';
+  | 'potionUsed' | 'orbChanneled' | 'orbEvoked' | 'cardRetained';
 /** whose event fires the trigger, relative to the owner: self (default), opponent, ally, any */
 export type EventBy = 'self' | 'opponent' | 'ally' | 'any';
 export interface Trigger {
@@ -85,7 +85,7 @@ export interface Trigger {
   /** expression that must be non-zero, e.g. "amount > 0", "stacks <= 1", "card.type == 'attack'" is written as cardType */
   when?: string;
   /** simple conditions; all must hold */
-  if?: { cardType?: CardType; cardTypeNot?: CardType; every?: number; turn?: number; orb?: string };
+  if?: { cardType?: CardType; cardTypeNot?: CardType; every?: number; turn?: number; orb?: string; status?: string };
   effects: Effect[];
 }
 
@@ -125,6 +125,7 @@ export interface OrbInst { uid: number; id: string; vars?: Record<string, number
  *  preventHpLoss   the next HP loss is cancelled and this status loses 1
  *  cannotPlay:<type>  cards of that type cannot be played (attack / skill / power)
  *  hidden          not shown in the status row
+ *  retainHand      the hand is not discarded at the end of the turn (ethereal cards still go)
  */
 export type StatusFlag = string;
 export type Decay = 'none' | 'turnStart' | 'turnEnd' | 'clearTurnStart' | 'clearTurnEnd';
@@ -639,6 +640,10 @@ export interface CardInst {
   ench?: string;
   /** created during combat; not added to the deck */
   temp?: boolean;
+  /** combat-only: turns this card has stayed in hand (retained) since it was drawn; card.held in expressions */
+  held?: number;
+  /** combat-only: keywords given to this card (addKeyword) on top of its own */
+  kw?: string[];
 }
 
 export interface Combatant {
