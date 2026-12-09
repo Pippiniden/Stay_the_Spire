@@ -116,6 +116,7 @@ export const KINDS: Record<ListKind, KindDef> = {
         { k: 'int', key: 'charges', label: '使える回数', min: 1 },
         { k: 'enum', key: 'per', label: '回数の戻り方', options: [['', '戻らない（冒険全体で数える）'], ['battle', '戦闘ごとに戻る']] },
         { k: 'cond', key: 'when', label: '使える条件', help: '空ならいつでも（例: turn == 1）' },
+        { k: 'tags', key: 'stages', label: '回数ごとの絵', help: '素材のキーを使える回数だけ。重ねて表示し、使った分（最初のものから）を暗くする。空なら印で表示' },
       ] },
       { k: 'group', label: 'ショップ', key: 'shop', optional: 'ショップの値段を変える', fields: [
         { k: 'float', key: 'discount', label: '値引きの割合', step: 0.05, help: '0.5 で半額。複数持つと掛け合わせ' },

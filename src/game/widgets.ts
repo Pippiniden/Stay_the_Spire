@@ -433,14 +433,25 @@ function relicUseRow(n: Node, app: App) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = `relic-use${s.left ? '' : ' spent'}${s.ok ? '' : ' off'}`; b.dataset.id = s.id;
       b.setAttribute('aria-label', `${r.name} ${app.t('relicUse.left', { n: s.left, max: s.max })}`);
-      b.appendChild(img(c, r.icon, r.name));
-      const pips = document.createElement('span'); pips.className = 'pips';
-      for (let i = 0; i < s.max; i++) { const p = document.createElement('i'); if (i >= s.left) p.className = 'used'; pips.appendChild(p); }
-      b.appendChild(pips);
+      const stages = r.use?.stages;
+      if (stages?.length) { b.classList.add('staged'); b.appendChild(stageStack(app, stages, s.max - s.left)); }
+      else {
+        b.appendChild(img(c, r.icon, r.name));
+        const pips = document.createElement('span'); pips.className = 'pips';
+        for (let i = 0; i < s.max; i++) { const p = document.createElement('i'); if (i >= s.left) p.className = 'used'; pips.appendChild(p); }
+        b.appendChild(pips);
+      }
       b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicUse = s.id; app.refresh(); });
       n.el.appendChild(b);
     }
   });
+}
+
+/** RelicUse.stages: one image per use stacked on each other; the used ones (from the first) get class "used" */
+function stageStack(app: App, stages: string[], used: number): HTMLElement {
+  const box = document.createElement('span'); box.className = 'stages';
+  stages.forEach((k, i) => { const im = img(app.content, k, ''); if (i < used) im.classList.add('used'); box.appendChild(im); });
+  return box;
 }
 
 function pileButton(pile: 'draw' | 'discard' | 'exhaust'): Widget {
@@ -574,8 +585,10 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       paint(n.el, JSON.stringify([id, ch]), () => {
         n.el.innerHTML = '';
         if (!r || !ch) return;
-        const pips = Array.from({ length: ch.max }, (_, i) => `<i${i >= ch.left ? ' class="used"' : ''}></i>`).join('');
-        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3><span class="pips">${pips}</span><small>${esc(app.t('relicUse.left', { n: ch.left, max: ch.max }))}</small><p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
+        const stages = r.use?.stages;
+        const pips = stages?.length ? '' : `<span class="pips">${Array.from({ length: ch.max }, (_, i) => `<i${i >= ch.left ? ' class="used"' : ''}></i>`).join('')}</span>`;
+        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${pips}<small>${esc(app.t('relicUse.left', { n: ch.left, max: ch.max }))}</small><p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
+        if (stages?.length) n.el.querySelector('.info-relic > img')!.replaceWith(stageStack(app, stages, ch.max - ch.left));
       });
     },
   },

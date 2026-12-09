@@ -81,6 +81,8 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
       effects('relics', d.id, '使った時', d.use.effects);
       if (!(d.use.charges >= 1)) err('relics', d.id, '使える回数は1以上にしてください');
       if (d.use.when) { const m = checkExpr(d.use.when); if (m) err('relics', d.id, `使える条件: ${m}`); }
+      d.use.stages?.forEach(k => asset('relics', d.id, k));
+      if (d.use.stages?.length && d.use.stages.length !== d.use.charges) warn('relics', d.id, `回数ごとの絵が${d.use.stages.length}枚ですが、使える回数は${d.use.charges}です（足りない分は印で出ません）`);
     }
   }
   for (const ev of c.events.values()) {

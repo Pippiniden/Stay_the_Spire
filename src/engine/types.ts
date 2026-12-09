@@ -182,6 +182,8 @@ export interface RelicUse {
   per?: 'run' | 'battle';
   /** expression: usable only while true (e.g. "turn == 1") */
   when?: string;
+  /** one image (asset key) per use, drawn on top of each other in place of the pips; the first is used up first and is shown dimmed */
+  stages?: string[];
 }
 
 /** one choice at a rest site besides resting and upgrading */

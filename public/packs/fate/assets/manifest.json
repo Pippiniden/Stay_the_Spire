@@ -342,5 +342,8 @@
   "master.kiri": "portrait/aethelstan_normal.webp",
   "master.yafune": "portrait/aethelstan_normal.webp",
   "relic.master": "icon/relic_master.webp",
-  "relic.command_seal": "icon/relic_command_seal.webp"
+  "relic.command_seal": "icon/relic_command_seal.webp",
+  "relic.command_seal.1": "icon/command_seal_1.webp",
+  "relic.command_seal.2": "icon/command_seal_2.webp",
+  "relic.command_seal.3": "icon/command_seal_3.webp"
 }
