@@ -64,7 +64,7 @@ export function describeEffect(c: Content, e: Effect, card: CardDef | null, cb?:
   switch (e.op) {
     case 'damage': {
       const times = e.times !== undefined && e.times !== 1;
-      const scope = all ? '.all' : e.to === 'randomEnemy' ? '.random' : e.to === 'lowestHpEnemy' ? '.lowest' : '';
+      const scope = all ? '.all' : e.to === 'randomEnemy' ? '.random' : '';
       return fill(tpl(`damage${scope}${times ? '.times' : ''}`, `damage${times ? '.times' : ''}`, 'damage'), {
         amount: fmtNum(e, 'amount', e.kind === 'raw' ? 'plain' : 'attack', cb, all ? undefined : target), times: fmtNum(e, 'times', 'plain'),
       });

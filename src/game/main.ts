@@ -48,23 +48,7 @@ function waitForFiles(): Promise<LoadMsg> {
   });
 }
 
-/** true when the site has been updated since this script was built: the page is then loaded again */
-async function reloadIfOutdated(): Promise<boolean> {
-  if (!import.meta.env.PROD) return false;
-  try {
-    const r = await fetch('version.json', { cache: 'no-store' });
-    const id = r.ok ? String((await r.json()).id) : '';
-    const url = new URL(location.href);
-    // ?v= makes the browser fetch the page again; if that was already tried, start anyway
-    if (!id || id === __BUILD_ID__ || url.searchParams.get('v') === id) return false;
-    url.searchParams.set('v', id);
-    location.replace(url);
-    return true;
-  } catch { return false; } // offline etc.: play with what there is
-}
-
 async function boot() {
-  if (!embedded && await reloadIfOutdated()) return;
   const stage = document.getElementById('stage')!;
   let msg: LoadMsg | null = null;
   let content: Content;

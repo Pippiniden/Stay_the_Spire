@@ -521,7 +521,6 @@ export class Combat {
       case 'target': return ctx.target ? (ctx.target.alive ? [ctx.target] : []) : foes.slice(0, 1);
       case 'allEnemies': return foes;
       case 'randomEnemy': return foes.length ? [this.rng.pick(foes)] : [];
-      case 'lowestHpEnemy': return foes.length ? [foes.reduce((a, b) => b.hp < a.hp ? b : a)] : [];
       case 'allAllies': return friends;
       case 'all': return all;
     }
@@ -713,7 +712,6 @@ export class Combat {
       // randomTarget (e.g. a berserk status): the chosen enemy is ignored
       const alive = this.enemies.filter(e => e.alive);
       if (alive.length > 1 && this.applyMods(this.player, 'randomTarget', 0) > 0) target = this.rng.pick(alive);
-      if (alive.length > 1 && this.applyMods(this.player, 'strongestTarget', 0) > 0) target = alive.reduce((a, b) => b.hp > a.hp ? b : a);
     }
     this.countPlay(v);
     yield* this.runEffects(v.effects, { source: this.player, target, vars: { X: x }, card: inst, cardDef: v, canAsk: true }, v);
@@ -735,7 +733,7 @@ export class Combat {
   }
 
   /** play a card from the hand without paying its cost (the playCard effect). X-cost cards get X = 0.
-      The target is `target` when it is alive, else the first living enemy (never a random one) */
+      The target is `target` when it is alive, else a random living enemy */
   *playFree(inst: CardInst, target: Combatant | undefined, canAsk: boolean): Gen {
     const i = this.hand.indexOf(inst);
     if (i < 0 || this.over) return;
@@ -745,7 +743,7 @@ export class Combat {
     let t: Combatant | undefined;
     if (v.target === 'enemy') {
       const alive = this.enemies.filter(e => e.alive);
-      t = target && target.alive && target.side === 'enemy' ? target : alive[0];
+      t = target && target.alive && target.side === 'enemy' ? target : alive.length ? this.rng.pick(alive) : undefined;
     }
     this.countPlay(v);
     yield* this.runEffects(v.effects, { source: this.player, target: t, vars: { X: 0 }, card: inst, cardDef: v, canAsk }, v);
