@@ -175,6 +175,41 @@
 | `name` * | string |  | 変数名（式から card.名前 で読める） |
 | `add` * | num |  | 増減 |
 
+#### `playCard` — 手札のカードを使う（コストなし）
+
+既定の受け手: なし
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `select` | enum | `"choose"` | 選び方 `choose`=プレイヤーが選ぶ / `random`=ランダム / `top`=上から / `all`=すべて |
+| `count` | num | `1` | 枚数 |
+| `filter` | enum | `""` | 種類 `""`=どれでも / `attack`=アタック / `skill`=スキル / `power`=パワー / `status`=状態異常 / `curse`=呪い |
+| `keyword` | enum | `""` | キーワードで絞る `""`=どれでも / `retain`=保留 / `exhaust`=廃棄 / `ethereal`=エセリアル / `innate`=天賦 |
+| `tag` | string |  | タグ（このタグを持つカードだけ（空ならどれでも）） |
+
+#### `addKeyword` — カードにキーワードを付ける（この戦闘中）
+
+既定の受け手: なし
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `keyword` * | enum | `"retain"` | キーワード `retain`=保留 / `exhaust`=廃棄 / `ethereal`=エセリアル / `innate`=天賦 |
+| `which` | enum | `"hand"` | どのカード `this`=このカード / `hand`=手札から選ぶ / `handAll`=手札すべて |
+| `select` | enum | `"choose"` | 選び方（手札から選ぶ時） `choose`=プレイヤーが選ぶ / `random`=ランダム / `top`=上から / `all`=すべて |
+| `count` | num | `1` | 枚数（手札から選ぶ時） |
+
+#### `discover` — 候補から1枚選んで加える
+
+既定の受け手: なし
+
+| 項目 | 型 | 既定 | 説明 |
+| --- | --- | --- | --- |
+| `tag` * | string |  | 候補のタグ（このタグを持つカードから選ぶ） |
+| `options` | num | `3` | 候補の数 |
+| `pile` | enum | `"hand"` | 加える先 `hand`=手札 / `drawTop`=山札の一番上 / `discard`=捨て札 |
+| `upgraded` | bool | `false` | 強化済み |
+| `free` | bool | `false` | このターンはコスト0 |
+
 #### `replayCard` — このカードをもう一度使う
 
 既定の受け手: なし
@@ -598,7 +633,7 @@
 { "on": "attacked", "by": "self", "when": "amount > 0", "if": { "cardType": "attack" }, "effects": [ { "op": "damage", "amount": "stacks", "kind": "raw", "to": "target" } ] }
 ```
 
-- `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）
+- `when`: 条件式（成り立つ時だけ）。`if`: `cardType` / `cardTypeNot` / `every`（N回に1回）/ `turn`（Nターン目）/ `orb`（生成・発動したオーブの種類）/ `status`（増えた・与えた状態の種類。statusGained・debuffApplied で使う）
 - 状態のトリガーでは `stacks` が自分の量、`"status": "$self"` が自分の状態IDを指します。
 - レリックの `use`（`effects` / `charges` / `per` / `when` / `stages`）は、戦闘中にプレイヤーが押して使う効果です。トリガーではなく、ここの効果をそのまま並べます（カードを選ぶ効果も画面で選べます）。
 - トリガーの効果はふつうプレイヤーに選ばせず自動で決まります（カードを選ぶ効果はランダム、占術は呪い・状態異常だけ捨てる）。ただし主人公自身の状態・レリック・オーブの `turnStart` だけは、カードを引く前にプレイヤーに選ばせます（レリックで毎ターン占術 など）。
@@ -626,6 +661,7 @@
 | `potionUsed` | ポーションを使った時 |
 | `orbChanneled` | オーブを生成した時 |
 | `orbEvoked` | オーブを発動した時 |
+| `cardRetained` | カードを保留した時（ターン終了時に手札に残った） |
 
 ### 誰に起きた時（by）
 
@@ -680,6 +716,7 @@
 | `cannotPlay:skill` | スキルを使えない |
 | `cannotPlay:power` | パワーを使えない |
 | `hidden` | 状態アイコンに出さない |
+| `retainHand` | ターン終了時に手札を捨てない（エセリアルは消える） |
 
 ### 重なり方（stacking）
 
@@ -746,11 +783,12 @@
 ```
 式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
-hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
+hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ hand.retain（保留のカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
 cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
-self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn
+self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn / self.buffs・self.debuffs（強化・弱体の種類の数）
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
-card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）
+card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）/ card.held（保留して手札に残ったターン数）
+gold（所持金。戦闘中に得た分も入る）
 orbs.count（オーブの数）/ orbs.slots（枠の数）/ orbs.empty（空き枠）/ orbs.unique（種類の数）/ orbs.<オーブID>（その種類の数）
 orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数・左から何番目か）
 演算: + - * / %、比較 < <= > >= == !=、&& || !、a ? b : c、min max floor ceil round abs
@@ -921,6 +959,21 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `fuse` | 起爆まで | 強化 | {stacks}回目の行動で爆発し、自分も消える |
 | `siphoning` | 吸収中 | 強化 | この攻撃で削ったHPだけ回復する |
 | `ai_step` | 行動の順番 | 強化 | 行動の順番を数える |
+| `metallicize_copy` | 回避 | 強化 | ターン終了時にブロックを{stacks}得る |
+| `tib_stock` | 備蓄 | 強化 | 国庫に貯めた余力（{stacks}）。カードの燃料になる。ふだんは10まで |
+| `tib_tax` | 搾取 | 弱体 | ターン開始時にHPを{stacks}失い、量が1減る。効くたびにティベリウスの備蓄が1増える |
+| `tib_accused` | 告発 | 弱体 | 倒れた時、残っていた搾取を他の敵全員に移す |
+| `tib_frugal` | 倹約 | 強化 | このターン、あと{stacks}枚までカードを使える |
+| `tib_halt` | 仕事納め | 弱体 | このターンはもうカードを使えない |
+| `tib_miser` | 吝嗇家 | 強化 | ターン終了時、エネルギーが余っていれば備蓄をさらに{stacks}得る |
+| `tib_treasury` | 国庫の運用 | 強化 | ターン開始時、備蓄が5以上ならカードを{stacks}枚多く引く |
+| `tib_despot` | 専制君主 | 強化 | 備蓄の上限がなくなる。ターン開始時、備蓄10につきエネルギーを1得る |
+| `tib_domain` | 静寂なる楽土 | 強化 | ターン開始時、敵全体に搾取{stacks} |
+| `tib_fear` | 恐怖による支配 | 強化 | 敵に弱体を与えるたび、その敵に搾取{stacks} |
+| `tib_recluse` | 隠遁 | 強化 | ターン終了時に手札を捨てない |
+| `tib_bother` | 実に面倒だ | 強化 | カードを保留するたびに備蓄を{stacks}得る |
+| `tib_duty` | 責任感 | 強化 | 保留したカードは、持ち越すたびにこの戦闘中コストが1下がる |
+| `tib_tired` | 疲労 | 弱体 | 次のターン開始時、カードを引かない |
 
 ## 画面・部品・アクション
 

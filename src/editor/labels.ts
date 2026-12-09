@@ -19,6 +19,7 @@ export const FLAGS: Opt[] = [
   ['cannotPlay:skill', 'スキルを使えない'],
   ['cannotPlay:power', 'パワーを使えない'],
   ['hidden', '状態アイコンに出さない'],
+  ['retainHand', 'ターン終了時に手札を捨てない（エセリアルは消える）'],
 ];
 export const STATS: Opt[] = [
   ['attackDealt', '与える攻撃ダメージ'], ['attackTaken', '受ける攻撃ダメージ'], ['blockGained', '得るブロック'],
@@ -31,7 +32,7 @@ export const EVENTS: Opt[] = [
   ['cardPlayed', 'カードを使った時'], ['cardDrawn', 'カードを引いた時'], ['cardExhausted', 'カードが廃棄された時'], ['cardDiscarded', '手札からカードを捨てた時'], ['shuffle', '山札をシャッフルした時'],
   ['attacked', '攻撃された時（ブロックされても）'], ['attackDealt', '攻撃した時'], ['damaged', 'HPを失った時'], ['blockGained', 'ブロックを得た時'],
   ['debuffApplied', '相手に弱体を与えた時'], ['statusGained', '状態が増えた時'], ['death', '倒れた時'], ['potionUsed', 'ポーションを使った時'],
-  ['orbChanneled', 'オーブを生成した時'], ['orbEvoked', 'オーブを発動した時'],
+  ['orbChanneled', 'オーブを生成した時'], ['orbEvoked', 'オーブを発動した時'], ['cardRetained', 'カードを保留した時（ターン終了時に手札に残った）'],
 ];
 export const BY: Opt[] = [['self', '自分に起きた時'], ['opponent', '相手に起きた時'], ['ally', '味方に起きた時'], ['any', '誰に起きても']];
 export const INTENTS: Opt[] = [
@@ -54,11 +55,12 @@ export const BGM_SLOTS: Opt[] = [...SCREENS.filter(([k]) => k !== 'BATTLE'), ['b
 
 export const VAR_HELP = `式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
-hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
+hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ hand.retain（保留のカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
 cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
-self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn
+self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn / self.buffs・self.debuffs（強化・弱体の種類の数）
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
-card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）
+card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）/ card.held（保留して手札に残ったターン数）
+gold（所持金。戦闘中に得た分も入る）
 orbs.count（オーブの数）/ orbs.slots（枠の数）/ orbs.empty（空き枠）/ orbs.unique（種類の数）/ orbs.<オーブID>（その種類の数）
 orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数・左から何番目か）
 演算: + - * / %、比較 < <= > >= == !=、&& || !、a ? b : c、min max floor ceil round abs`;

@@ -310,7 +310,7 @@ export function startCombat(c: Content, run: RunState): Combat {
   const cb = new Combat(c, {
     enemyStatuses: node?.key && !run.relics.includes(node.key) ? node.keyBuff : undefined,
     charId: run.char, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: enc.enemies,
-    battleStatuses: run.battleStatuses, relicUses: run.relicUses,
+    battleStatuses: run.battleStatuses, relicUses: run.relicUses, gold: run.gold,
     seeds: { battle: run.rng.battle, ai: run.rng.ai }, potions: run.potions ?? [],
     asc: run.asc ?? 0, pool: enc.pool,
   });

@@ -440,6 +440,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
 {
   c.cards.set('t_evoke', { id: 't_evoke', name: 't', type: 'skill', rarity: 'special', cost: 0, target: 'enemy', keywords: ['innate'], effects: [{ op: 'evoke', orb: 't_orb' }] } as CardDef);
   c.cards.set('t_noop', { id: 't_noop', name: 't', type: 'skill', rarity: 'special', cost: 0, target: 'enemy', keywords: ['innate'], effects: [] } as CardDef);
+  c.cards.set('t_disc', { id: 't_disc', name: 't', type: 'skill', rarity: 'special', cost: 1, target: 'none', tags: ['t_disc'], effects: [] } as CardDef);
   const potionId = [...c.potions.keys()][0];
   type Snap = { ehp: number; hp: number; maxHp: number; block: number; energy: number; hand: number; exhaust: number; discard: number; gold: number; plasma: number; slots: number; st: Record<string, number> };
   const snap = (cb: Combat): Snap => ({ ehp: cb.enemies[0].hp, hp: cb.player.hp, maxHp: cb.player.maxHp, block: cb.player.block, energy: cb.energy, hand: cb.hand.length, exhaust: cb.exhaustPile.length, discard: cb.discard.length, gold: cb.runDelta.gold, plasma: cb.orbs.filter(o => o.id === 'plasma').length, slots: cb.orbSlots, st: { ...cb.player.statuses } });
@@ -462,6 +463,10 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
     modifyCost: [{ op: 'modifyCost', which: 'handAll', mode: 'set', value: 0, duration: 'turn' }, cb => [cb.hand.every(x => cb.costOf(x) === 0 || cb.costOf(x) === null), true]],
     cardVar: [{ op: 'cardVar', name: 'n', add: 1 }, (cb, _b, h) => [cb.discard.find(x => x.id === 't_noop')?.vars?.n ?? 0, h === 'trigger' ? 1 : 0]],
     replayCard: [{ op: 'replayCard' }, () => [true, true]],
+    // plays a strike from the hand when there is one (the hand is random here)
+    playCard: [{ op: 'playCard', select: 'random', count: 1, filter: 'attack' }, cb => [cb.discard.filter(x => x.id === 'strike').length, [...cb.hand, ...cb.discard].some(x => x.id === 'strike') ? 1 : 0]],
+    addKeyword: [{ op: 'addKeyword', keyword: 'retain', which: 'handAll' }, cb => [cb.hand.every(x => cb.view(x).keywords?.includes('retain')), true]],
+    discover: [{ op: 'discover', tag: 't_disc', options: 3 }, cb => [cb.hand.filter(x => x.id === 't_disc').length, 1]],
     gainEnergy: [{ op: 'gainEnergy', amount: 1 }, (cb, b) => [cb.energy, b.energy + 1]],
     gainPotion: [{ op: 'gainPotion', potion: potionId }, cb => [cb.potions.includes(potionId), true]],
     gainGold: [{ op: 'gainGold', amount: 5 }, (cb, b) => [cb.runDelta.gold, b.gold + 5]],
@@ -511,7 +516,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
       } catch (err) { expect(`オーブの${how}で ${op} が止まらない`, String(err), ''); }
     }
   }
-  c.orbs.delete('t_orb'); c.cards.delete('t_evoke'); c.cards.delete('t_noop');
+  c.orbs.delete('t_orb'); c.cards.delete('t_evoke'); c.cards.delete('t_noop'); c.cards.delete('t_disc');
   expect('オーブ×全効果のテスト数', ran, Object.keys(CASES).length * 3);
 }
 { // choices: an evoke from a card asks the player; the same effect in an end-of-turn passive is decided automatically
@@ -1006,6 +1011,86 @@ if (c.characters.has('raikou')) {
   { const cb = rk(['rk_odachi']); playOn(cb, 'rk_odachi'); expect('頼光: 童子切の攻撃で同調+1', [cb.enemies[0].hp, cb.player.statuses.douji_sync], [86, 1]); }
   { const cb = rk(['rk_seimei_charm']); cb.player.statuses.douji_sync = 8; playOn(cb, 'rk_seimei_charm'); expect('頼光: 同調7以上は晴明の符の下げ幅が半分', cb.player.statuses.douji_sync, 6); }
   { const cb = rk(['rk_strike']); cb.player.statuses.third_eye = 7; cb.endTurn(); expect('頼光: 同調7未満では第三の眼は働かない', cb.player.statuses.thunder_charge ?? 0, 0); }
+}
+
+/* ----- Tiberius (fate): stockpile, tax, retained cards; engine: card.held, playCard, addKeyword, discover, gold, buffs, if.status ----- */
+if (c.characters.has('tiberius')) {
+  const tb = (hand: string[], o: { relics?: string[]; enemies?: number; gold?: number } = {}) => {
+    const deck: CardInst[] = hand.map(id => ({ uid: uid++, id: id.replace('+', ''), up: id.endsWith('+') }));
+    const cb = new Combat(c, { charId: 'tiberius', hp: 68, maxHp: 68, deck, relics: o.relics ?? [], enemies: Array(o.enemies ?? 1).fill('dummy'), seeds: { battle: 1, ai: 1 }, gold: o.gold });
+    cb.start();
+    return cb;
+  };
+  const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
+  const stock = (cb: Combat) => cb.player.statuses.tib_stock ?? 0;
+  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で余ったエネルギー2が備蓄4に', stock(cb), 4); }
+  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); cb.addStatus(cb.player, 'tib_stock', 30); expect('ティベ: 備蓄は10まで', stock(cb), 10); cb.addStatus(cb.player, 'tib_despot', 1); cb.addStatus(cb.player, 'tib_stock', 5); expect('ティベ: 専制君主で上限なし', stock(cb), 15); }
+  {
+    const cb = tb(['tib_expense', 'tib_strike']);
+    expect('ティベ: 必要経費は備蓄2未満では使えない', cb.canPlay(cb.hand.find(x => x.id === 'tib_expense')!), false);
+    cb.addStatus(cb.player, 'tib_stock', 3); playOn(cb, 'tib_expense');
+    expect('ティベ: 必要経費で備蓄−2・エネルギー+1', [stock(cb), cb.energy], [1, 4]);
+  }
+  {
+    const cb = tb(['tib_tomorrow']); cb.endTurn();
+    expect('ティベ: 保留したターン数を数える', cb.hand[0]?.held, 1);
+    playOn(cb, 'tib_tomorrow'); expect('ティベ: 明日やるは持ち越すたびに+3', cb.player.block, 8);
+    expect('ティベ: 使うと数え直し', cb.discard[0]?.held, undefined);
+  }
+  {
+    const cb = tb(['tib_strike', 'tib_defend']); cb.addStatus(cb.player, 'tib_recluse', 1); cb.addStatus(cb.player, 'tib_bother', 1); cb.endTurn();
+    expect('ティベ: 隠遁で手札を捨てない／保留1枚ごとに備蓄', [cb.hand.length, stock(cb)], [2, 2]);
+  }
+  {
+    const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 5); cb.endTurn();
+    expect('ティベ: 搾取で敵のHP−5、量−1、備蓄+1', [cb.enemies[0].hp, cb.enemies[0].statuses.tib_tax, stock(cb)], [95, 4, 1]);
+  }
+  {
+    const cb = tb(['tib_strike'], { enemies: 2 }); cb.addStatus(cb.enemies[0], 'tib_tax', 5); cb.addStatus(cb.enemies[0], 'tib_accused', 1);
+    cb.loseHp(cb.enemies[0], 999);
+    expect('ティベ: 告発された敵が倒れると搾取が他の敵へ', cb.enemies[1].statuses.tib_tax, 5);
+  }
+  { const cb = tb(['tib_senate']); cb.addStatus(cb.player, 'tib_fear', 2); playOn(cb, 'tib_senate'); expect('ティベ: 恐怖による支配は弱体のときだけ搾取（状態で絞るトリガー）', cb.enemies[0].statuses.tib_tax, 2); }
+  {
+    const cb = tb(['tib_frugal_edict', 'tib_strike', 'tib_strike', 'tib_strike']); cb.energy = 9;
+    playOn(cb, 'tib_frugal_edict'); playOn(cb, 'tib_strike'); playOn(cb, 'tib_strike');
+    expect('ティベ: 倹約令のあとは2枚まで', [stock(cb), cb.canPlay(cb.hand.find(x => x.id === 'tib_strike')!)], [4, false]);
+  }
+  {
+    const cb = tb(['tib_approve', 'tib_pileup']); cb.endTurn();
+    const e0 = cb.energy; playOn(cb, 'tib_approve');
+    expect('ティベ: 決裁で保留カードを選ぶ', cb.choice?.cards.map(x => x.id), ['tib_pileup']);
+    cb.choose([cb.choice!.cards[0].uid]);
+    expect('ティベ: 決裁で積み上がる仕事（4+4）をコストなしで', [100 - cb.enemies[0].hp, e0 - cb.energy], [8, 0]);
+  }
+  {
+    const cb = tb(['tib_finish', 'tib_pileup', 'tib_tomorrow', 'tib_strike', 'tib_strike', 'tib_strike']); cb.endTurn();
+    playOn(cb, 'tib_finish');
+    expect('ティベ: 一気に片付けるで保留カードをすべて使う', [100 - cb.enemies[0].hp, cb.player.block], [8, 8]);
+  }
+  {
+    const cb = tb(['tib_postpone', 'tib_strike', 'tib_defend']); playOn(cb, 'tib_postpone');
+    const pick = cb.choice!.cards.find(x => x.id === 'tib_strike')!; cb.choose([pick.uid]);
+    cb.endTurn();
+    expect('ティベ: 後回しで保留を付けたカードは手札に残る', cb.hand.some(x => x.uid === pick.uid), true);
+    expect('ティベ: 付けた保留はカードの表示にも出る', cb.view(pick).keywords?.includes('retain'), true);
+  }
+  {
+    const cb = tb(['tib_privilege']); playOn(cb, 'tib_privilege');
+    expect('ティベ: 皇帝特権は3枚から選ぶ', cb.choice?.cards.length, 3);
+    const pick = cb.choice!.cards[0]; cb.choose([pick.uid]);
+    expect('ティベ: 選んだカードがコスト0で手札に', [cb.hand.some(x => x.uid === pick.uid), cb.costOf(pick)], [true, 0]);
+  }
+  { const cb = tb(['tib_hoard'], { gold: 300 }); playOn(cb, 'tib_hoard'); expect('ティベ: 所持金を式で読める（6+10）', cb.player.block, 16); }
+  {
+    const cb = tb(['tib_longinus']); cb.addStatus(cb.enemies[0], 'strength', 2); cb.enemies[0].block = 10; playOn(cb, 'tib_longinus');
+    expect('ティベ: 強化状態の敵にはブロック無視で20', [cb.enemies[0].hp, cb.enemies[0].block], [80, 10]);
+  }
+  {
+    const cb = tb(['tib_strike', 'tib_strike', 'tib_strike', 'tib_strike', 'tib_strike'], { relics: ['tib_capri'] }); cb.energy = 9;
+    for (let i = 0; i < 4; i++) playOn(cb, 'tib_strike');
+    expect('ティベ: カプリ島の別荘でエネルギー4、使えるのは4枚まで', cb.canPlay(cb.hand[0]), false);
+  }
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

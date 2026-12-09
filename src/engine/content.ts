@@ -100,7 +100,13 @@ export async function loadContent(root: string, read: ReadText, only?: string[])
 }
 
 /** the effective definition of a card instance (upgrade and enchantment applied) */
-export function cardView(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?: string }): CardDef {
+export function cardView(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?: string; kw?: string[] }): CardDef {
+  const v = cardViewBase(c, inst);
+  // keywords given during combat (addKeyword)
+  if (!inst.kw?.length) return v;
+  return { ...v, keywords: [...new Set([...(v.keywords ?? []), ...inst.kw])] };
+}
+function cardViewBase(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?: string }): CardDef {
   const d = c.cards.get(inst.id);
   if (!d) return { id: inst.id, name: `?${inst.id}`, type: 'status', rarity: 'special', cost: null, target: 'none', effects: [] };
   let v = d;

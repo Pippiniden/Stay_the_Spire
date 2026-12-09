@@ -11,7 +11,9 @@
      After a chance action really happens, the turn is re-planned with what was revealed. */
 import type { Combat } from '../../../src/engine/combat.ts';
 import { Rng } from '../../../src/engine/rng.ts';
-import type { CardInst, Combatant } from '../../../src/engine/types.ts';
+import { evalNum } from '../../../src/engine/expr.ts';
+import type { Content } from '../../../src/engine/content.ts';
+import type { CardInst, Combatant, Effect } from '../../../src/engine/types.ts';
 import type { ChoiceReq } from '../../../src/engine/effects.ts';
 import { greedy, answerTurnStart } from './greedy.ts';
 import type { BotCtx, FightInfo, Policy } from './types.ts';
@@ -68,11 +70,63 @@ function relicUsesLeft(cb: Combat): number {
   return n;
 }
 const STATUS_VALUE: Record<string, number> = { strength: 4, dexterity: 3, artifact: 3, vulnerable: 2.5, weak: 2.5, frail: 2 };
+// SIM_STATUS_VALUES="id=v,id=v" sets the worth (HP per stack) of statuses for one run, to try values
+for (const kv of (process.env.SIM_STATUS_VALUES ?? '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); STATUS_VALUE[k] = Number(v); }
+
+/** poison-like statuses (lose HP equal to the stacks at the start of the turn, then go down by 1): they are counted as
+    damage still to come (n + (n−1) + … + 1), not as a status. Found from the data, so a pack's own poison counts too */
+const dotCache = new WeakMap<Content, Set<string>>();
+function dotStatuses(c: Content): Set<string> {
+  let s = dotCache.get(c);
+  if (s) return s;
+  s = new Set();
+  for (const d of c.statuses.values()) {
+    if (d.decay !== 'turnStart') continue;
+    const hurts = d.triggers?.some(t => t.on === 'turnStart' && (t.by ?? 'self') === 'self'
+      && t.effects.some(e => e.op === 'loseHp' && e.amount === 'stacks' && (e.to ?? 'self') === 'self'));
+    if (hurts) s.add(d.id);
+  }
+  dotCache.set(c, s);
+  return s;
+}
+function dotDamage(cb: Combat, e: Combatant): number {
+  let n = 0;
+  for (const id of dotStatuses(cb.content)) { const k = e.statuses[id] ?? 0; if (k > 0) n += k * (k + 1) / 2; }
+  return n;
+}
+
+/** what a card would do if played now (damage, block, draws, energy; in HP-ish units), from its own numbers.
+    Used for cards kept in hand over the turn (retain), whose worth the leaf would not see otherwise */
+function cardOutput(cb: Combat, c: CardInst): number {
+  const v = cb.view(c);
+  if (v.cost === null || v.type === 'curse' || v.type === 'status') return 0;
+  const foe = cb.enemies.find(e => e.alive);
+  const vars = cb.exprVars({ source: cb.player, target: foe, vars: { X: cb.energy }, card: c, cardDef: v });
+  const n = (x: unknown) => { try { return Math.max(0, evalNum(x as never, vars, 0)); } catch { return 0; } };
+  const walk = (list: Effect[]): number => {
+    let t = 0;
+    for (const e of list) {
+      if (e.op === 'damage') t += n(e.amount) * Math.max(1, n(e.times ?? 1)) * (e.to === 'allEnemies' || v.target === 'all_enemies' ? Math.max(1, cb.enemies.filter(x => x.alive).length) : 1);
+      else if (e.op === 'block') t += n(e.amount);
+      else if (e.op === 'draw') t += 3 * n(e.count);
+      else if (e.op === 'gainEnergy') t += 5 * n(e.amount);
+      else if (e.op === 'if') t += Math.max(walk((e.then as Effect[]) ?? []), walk((e.else as Effect[]) ?? []));
+      else if (e.op === 'repeat') t += n(e.times) * walk((e.effects as Effect[]) ?? []);
+      else t += 1;
+    }
+    return t;
+  };
+  const cost = cb.costOf(c);
+  return Math.max(0, walk(v.effects) - 2 * (typeof cost === 'number' ? cost : 0));
+}
+/** share of a kept card's output counted now: it is a sure card next turn, but still has to be paid for */
+const RETAINED_SHARE = Number(process.env.SIM_RETAINED_SHARE ?? 1);
 
 function statusTerm(cb: Combat, who: Combatant, mine: boolean): number {
+  const dots = dotStatuses(cb.content);
   let v = 0;
   for (const [id, n] of Object.entries(who.statuses)) {
-    if (!n || id === 'poison') continue;
+    if (!n || dots.has(id)) continue;
     const bad = cb.isDebuff(id, n);
     const per = STATUS_VALUE[id] ?? (bad ? 1.5 : 2);
     // my buffs and their debuffs are good for me
@@ -95,8 +149,7 @@ function evaluate(cb: Combat, m: Memory, info: FightInfo): number {
     // both modes score by what has been seen: the move an enemy has just picked for next turn says little about the
     // rest of the fight (a buff turn would make it look harmless), and the same yardstick keeps oracle a true upper bound
     const dmg = Math.max(2, avg);
-    const poison = e.statuses.poison ?? 0;
-    const ehp = Math.max(1, e.hp + e.block - Math.min(e.hp - 1, poison * (poison + 1) / 2));
+    const ehp = Math.max(1, e.hp + e.block - Math.min(e.hp - 1, dotDamage(cb, e)));
     return { dmg, ehp };
   }).sort((a, b) => b.dmg / b.ehp - a.dmg / a.ehp);
   let t = 0, future = 0;
@@ -105,6 +158,13 @@ function evaluate(cb: Combat, m: Memory, info: FightInfo): number {
   v += statusTerm(cb, cb.player, true);
   for (const e of cb.enemies) if (e.alive) v += statusTerm(cb, e, false);
   v += cb.orbs.length * 3;
+  // cards kept from the last turn (they have been held at least one turn end)
+  // only as many as next turn's energy can pay for (best first): a hand kept whole is not worth every card in it
+  const kept = cb.hand.filter(c => (c.held ?? 0) > 0).map(c => ({ out: cardOutput(cb, c), cost: cb.costOf(c) }))
+    .map(k => ({ ...k, cost: typeof k.cost === 'number' ? Math.max(0, k.cost) : 1 }))
+    .sort((a, b) => b.out / Math.max(0.5, b.cost) - a.out / Math.max(0.5, a.cost));
+  let budget = cb.maxEnergy;
+  for (const k of kept) { if (k.cost > budget || k.out <= 0) continue; budget -= k.cost; v += RETAINED_SHARE * k.out; }
   return v;
 }
 

@@ -68,6 +68,7 @@ export interface EffectOp {
 const PILES: [string, string][] = [['hand', '手札'], ['draw', '山札'], ['discard', '捨て札'], ['exhaust', '廃棄']];
 const SELECT: [string, string][] = [['choose', 'プレイヤーが選ぶ'], ['random', 'ランダム'], ['top', '上から'], ['all', 'すべて']];
 const ORB_WHICH: [string, string][] = [['first', 'いちばん古い（左端）から'], ['last', 'いちばん新しい（右端）から'], ['random', 'ランダム'], ['all', 'すべて']];
+const KEYWORD_FILTER: [string, string][] = [['', 'どれでも'], ['retain', '保留'], ['exhaust', '廃棄'], ['ethereal', 'エセリアル'], ['innate', '天賦']];
 const CARD_TYPES: [string, string][] =[['', 'どれでも'], ['attack', 'アタック'], ['skill', 'スキル'], ['power', 'パワー'], ['status', '状態異常'], ['curse', '呪い']];
 
 export const num = (e: Effect, k: string, ctx: EffectCtx, d = 0) => Math.floor(evalNum(e[k] as never, ctx.vars, d));
@@ -246,6 +247,70 @@ export const EFFECTS: Record<string, EffectOp> = {
       if (!ctx.card) return;
       const k = String(e.name); const v = (ctx.card.vars ??= {});
       v[k] = (v[k] ?? ctx.cardDef?.vars?.[k] ?? 0) + num(e, 'add', ctx);
+    },
+  },
+  playCard: {
+    label: '手札のカードを使う（コストなし）', group: 'cards',
+    params: {
+      select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT },
+      count: { type: 'num', default: 1, label: '枚数' },
+      filter: { type: 'enum', default: '', label: '種類', options: CARD_TYPES },
+      keyword: { type: 'enum', default: '', label: 'キーワードで絞る', options: KEYWORD_FILTER },
+      tag: { type: 'string', label: 'タグ', help: 'このタグを持つカードだけ（空ならどれでも）' },
+    },
+    defaultTo: null,
+    text: '手札のカードを{count}枚コストなしで使う',
+    *run(cb, ctx, e) {
+      const cards = yield* cb.pickCards(ctx, {
+        pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''),
+        tag: String(e.tag ?? ''), keyword: String(e.keyword ?? ''), pred: c => cb.view(c).cost !== null, prompt: cb.text('choice.play'),
+      });
+      // one after another; the card chosen as the target is reused while it lives (a random enemy otherwise)
+      const target = ctx.target?.side === 'enemy' ? ctx.target : undefined;
+      for (const c of cards) { if (cb.over) return; yield* cb.playFree(c, target, !!ctx.canAsk); }
+    },
+  },
+  addKeyword: {
+    label: 'カードにキーワードを付ける（この戦闘中）', group: 'cards',
+    params: {
+      keyword: { type: 'enum', required: true, default: 'retain', label: 'キーワード', options: KEYWORD_FILTER.slice(1) },
+      which: { type: 'enum', default: 'hand', label: 'どのカード', options: [['this', 'このカード'], ['hand', '手札から選ぶ'], ['handAll', '手札すべて']] },
+      select: { type: 'enum', default: 'choose', label: '選び方（手札から選ぶ時）', options: SELECT },
+      count: { type: 'num', default: 1, label: '枚数（手札から選ぶ時）' },
+    },
+    defaultTo: null,
+    *run(cb, ctx, e) {
+      const k = String(e.keyword ?? 'retain');
+      let cards: CardInst[] = [];
+      if (e.which === 'this') cards = ctx.card ? [ctx.card] : [];
+      else if (e.which === 'handAll') cards = cb.hand.filter(c => c !== ctx.card);
+      else cards = yield* cb.pickCards(ctx, { pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: '', pred: c => !cb.view(c).keywords?.includes(k), prompt: cb.text('choice.keyword') });
+      for (const c of cards) if (!c.kw?.includes(k)) c.kw = [...(c.kw ?? []), k];
+    },
+  },
+  discover: {
+    label: '候補から1枚選んで加える', group: 'cards',
+    params: {
+      tag: { type: 'string', required: true, label: '候補のタグ', help: 'このタグを持つカードから選ぶ' },
+      options: { type: 'num', default: 3, label: '候補の数' },
+      pile: { type: 'enum', default: 'hand', label: '加える先', options: [['hand', '手札'], ['drawTop', '山札の一番上'], ['discard', '捨て札']] },
+      upgraded: { type: 'bool', default: false, label: '強化済み' },
+      free: { type: 'bool', default: false, label: 'このターンはコスト0' },
+    },
+    defaultTo: null,
+    text: '候補{options}枚から1枚選んで手札に加える',
+    *run(cb, ctx, e) {
+      const tag = String(e.tag ?? '');
+      const ids = [...cb.content.cards.values()].filter(d => d.tags?.includes(tag)).map(d => d.id);
+      const shown = cb.rng.shuffle(ids).slice(0, Math.max(1, num(e, 'options', ctx, 3))).map(id => cb.makeCard(id, !!e.upgraded));
+      if (!shown.length) return;
+      const picked: CardInst[] = ctx.canAsk && shown.length > 1 ? yield { prompt: cb.text('choice.discover'), cards: shown, min: 1, max: 1 } : [cb.rng.pick(shown)];
+      const c = picked[0]; if (!c) return;
+      if (e.free) c.costTurn = 0;
+      const pile = String(e.pile ?? 'hand');
+      if (pile === 'hand' && cb.hand.length < cb.content.rules.maxHand) cb.hand.push(c);
+      else if (pile === 'drawTop') cb.drawPile.push(c);
+      else cb.discard.push(c);
     },
   },
   replayCard: {
