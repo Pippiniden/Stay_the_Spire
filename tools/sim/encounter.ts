@@ -5,6 +5,7 @@
             each optionally named "name:cards" (an empty list = the starting deck alone)
    - enc:   encounter ids separated by ',' — or pool=boss|elite|normal (with act=1..3 to narrow)
    - asc:   ascension level (enemy HP / damage, asc in expressions)
+   - origin: origin whose relics are added (origins.json; Fate's masters)
    - track: card ids whose plays per fight are counted
    Fight i uses the same dice for every deck and bot (paired comparison). */
 import { isMainThread } from 'node:worker_threads';
@@ -38,7 +39,7 @@ if (!isMainThread) {
       const deck = makeDeck([...c.characters.get(job.charId)!.deck, ...job.decks[t.deck].cards]);
       const tally: Tally = { deck: t.deck, enc: t.enc, n: 0, won: 0, hpLoss: 0, turns: 0, capped: 0, plays: {} };
       for (let i = t.from; i < t.to; i++) {
-        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, job.track, Number(job.args.asc ?? 0));
+        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, job.track, Number(job.args.asc ?? 0), job.args.origin ? String(job.args.origin) : undefined);
         tally.n++; tally.won += +f.won; tally.capped += +f.capped; tally.hpLoss += f.hpLoss; tally.turns += f.turns;
         for (const [id, v] of Object.entries(f.plays)) tally.plays[id] = (tally.plays[id] ?? 0) + v;
       }

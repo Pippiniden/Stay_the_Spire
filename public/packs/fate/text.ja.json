@@ -4,6 +4,8 @@
     "game.title": "Stay the Spire",
     "game.subtitle": "試験版",
     "codex.tab.relics": "礼装",
+    "originselect.title": "マスターを選ぶ",
+    "charselect.title": "サーヴァントを選ぶ",
     "charselect.relics": "最初の礼装: {relics}",
     "shop.tab.other": "礼装・サービス",
     "shop.relicsTitle": "礼装",

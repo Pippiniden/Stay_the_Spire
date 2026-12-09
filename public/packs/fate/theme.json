@@ -37,6 +37,7 @@
   },
   "backgrounds": {
     "TITLE": "bg.title",
+    "ORIGINSELECT": "bg.title",
     "CHARSELECT": "bg.title",
     "MAP": "bg.map",
     "BATTLE": "bg.battle",

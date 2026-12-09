@@ -156,14 +156,32 @@ export interface RelicDef {
   pools?: string[];
   /** false = not listed in the codex */
   codex?: boolean;
+  /** never lost (effect loseRelic skips it, even when named): e.g. the relic of an origin */
+  keep?: boolean;
   modifiers?: Modifier[];
   triggers?: Trigger[];
   /** run-level effects when picked up (the same effects as events) */
   onPickup?: Effect[];
+  /** run-level effects after each won fight (before the reward screen). Expressions also see `elite` / `boss` (1 when it was one).
+   *  The player cannot pick here: to offer a choice, use queueEvent */
+  onBattleWon?: Effect[];
   /** shop price changes while you own it */
   shop?: { discount?: number; removalPrice?: number };
   /** extra actions offered at rest sites while you own it (Shovel / Peace Pipe-like) */
   restActions?: RestAction[];
+  /** the player can use it in battle (on their turn) a limited number of times, like a potion that stays */
+  use?: RelicUse;
+}
+
+/** a relic the player taps in battle: effects run with the player as the source (effects aimed at one enemy hit the first living one) */
+export interface RelicUse {
+  effects: Effect[];
+  /** uses before it runs out */
+  charges: number;
+  /** 'run' (default) = the uses never come back; 'battle' = full again at the start of every fight */
+  per?: 'run' | 'battle';
+  /** expression: usable only while true (e.g. "turn == 1") */
+  when?: string;
 }
 
 /** one choice at a rest site besides resting and upgrading */
@@ -320,6 +338,24 @@ export interface CharacterDef {
   potions?: string[];
   /** orb slots at the start of each fight (0 / missing = no orbs) */
   orbSlots?: number;
+}
+
+/** picked on its own screen before the character (a background / patron, e.g. a Fate "master"): only adds starting relics */
+export interface OriginDef {
+  id: string;
+  name: string;
+  title?: string;
+  /** asset key of the picture on the select screen */
+  art?: string;
+  intro?: string;
+  /** relics added at the start of a run (after the character's own) */
+  relics: string[];
+  /** characters that can go with it; empty = everyone */
+  chars?: string[];
+  /** UI accent colour */
+  color?: string;
+  /** hidden on the select screen */
+  locked?: boolean;
 }
 
 export type NodeType = 'battle' | 'elite' | 'rest' | 'treasure' | 'shop' | 'event' | 'boss';
@@ -564,7 +600,7 @@ export interface PackManifest {
   /** CSS files loaded after the built-in styles (see docs/css-guide.md) */
   styles?: string[];
 }
-export type ContentKind = 'cards' | 'statuses' | 'relics' | 'enemies' | 'encounters' | 'characters' | 'events' | 'potions' | 'orbs' | 'rules' | 'vfx' | 'theme' | 'text' | 'audio';
+export type ContentKind = 'cards' | 'statuses' | 'relics' | 'enemies' | 'encounters' | 'characters' | 'origins' | 'events' | 'potions' | 'orbs' | 'rules' | 'vfx' | 'theme' | 'text' | 'audio';
 
 /* ===== Runtime state ===== */
 
@@ -664,6 +700,8 @@ export interface RunState {
   v: 1;
   seed: number;
   char: string;
+  /** OriginDef id picked before the character */
+  origin?: string;
   hp: number;
   maxHp: number;
   gold: number;
@@ -692,6 +730,8 @@ export interface RunState {
     nextAct?: boolean;
     /** treasure room: which chest (rules.chests) */
     chest?: string;
+    /** an event that starts when the reward screen is left (effect queueEvent) */
+    thenEvent?: string;
   };
   /** potion belt (null = empty slot) */
   potions?: (string | null)[];
@@ -713,6 +753,12 @@ export interface RunState {
   /** how many times a card was removed at a shop (raises the price) */
   removals?: number;
   seenEvents?: string[];
+  /** named numbers kept for the whole run (effects setCounter / addCounter, `counter.<name>` in expressions) */
+  counters?: Record<string, number>;
+  /** statuses the player gets at the start of every fight for the rest of the run (effect gainBattleStatus) */
+  battleStatuses?: Record<string, number>;
+  /** relic id → times used so far (RelicDef.use with per 'run') */
+  relicUses?: Record<string, number>;
   /** ascension level (missing = 0) */
   asc?: number;
   stats: { floors: number; kills: number; elites: number; startedAt: string };

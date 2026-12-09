@@ -15,7 +15,7 @@ export type ParamType =
   | 'enum'       // one of options
   | 'status' | 'card' | 'cardOrSelf'
   | 'target'
-  | 'relic' | 'encounter' | 'page' | 'potion'   // run effects: relic id, encounter id, event page id, potion id
+  | 'relic' | 'encounter' | 'page' | 'potion' | 'event'   // run effects: relic id, encounter id, event page id, potion id, event id
   | 'orb'        // orb id
   | 'effects';   // nested effect list
 

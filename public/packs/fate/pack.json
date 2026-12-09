@@ -10,6 +10,7 @@
     "events": "events.json",
     "enemies": "enemies.json",
     "characters": "characters.json",
+    "origins": "origins.json",
     "orbs": "orbs.json",
     "text": "text.ja.json",
     "theme": "theme.json",

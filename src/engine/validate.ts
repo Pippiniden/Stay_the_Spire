@@ -39,6 +39,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
         if (spec.type === 'potion' && !c.potions.has(String(v))) err(kind, id, `${at}: ポーション「${v}」がありません`);
         if (spec.type === 'orb' && !c.orbs.has(String(v))) err(kind, id, `${at}: オーブ「${v}」がありません`);
         if (spec.type === 'encounter' && !c.encounters.has(String(v))) err(kind, id, `${at}: 遭遇「${v}」がありません`);
+        if (spec.type === 'event' && !c.events.has(String(v))) err(kind, id, `${at}: イベント「${v}」がありません`);
         if (spec.type === 'page' && pages && !pages.includes(String(v))) err(kind, id, `${at}: ページ「${v}」がありません`);
         if (spec.type === 'effects') effects(kind, id, `${at}.${k}`, v as Effect[]);
       }
@@ -75,7 +76,13 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
     triggers('statuses', d.id, d.triggers); modifiers('statuses', d.id, d.modifiers); asset('statuses', d.id, d.icon);
     if (d.max !== undefined) { const m = checkExpr(d.max); if (m) err('statuses', d.id, `上限: ${m}`); }
   }
-  for (const d of c.relics.values()) { triggers('relics', d.id, d.triggers); modifiers('relics', d.id, d.modifiers); asset('relics', d.id, d.icon); runEffects('relics', d.id, '拾った時', d.onPickup); }
+  for (const d of c.relics.values()) { triggers('relics', d.id, d.triggers); modifiers('relics', d.id, d.modifiers); asset('relics', d.id, d.icon); runEffects('relics', d.id, '拾った時', d.onPickup); runEffects('relics', d.id, '戦闘に勝った時', d.onBattleWon);
+    if (d.use) {
+      effects('relics', d.id, '使った時', d.use.effects);
+      if (!(d.use.charges >= 1)) err('relics', d.id, '使える回数は1以上にしてください');
+      if (d.use.when) { const m = checkExpr(d.use.when); if (m) err('relics', d.id, `使える条件: ${m}`); }
+    }
+  }
   for (const ev of c.events.values()) {
     const pages = Object.keys(ev.pages ?? {});
     if (!ev.pages?.start) { err('events', ev.id, '最初のページ「start」がありません'); continue; }
@@ -143,6 +150,12 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
   const channels = [...c.cards.values()].some(d => JSON.stringify(d).includes('"op":"channel"'));
   if (channels && ![...c.characters.values()].some(ch => (ch.orbSlots ?? 0) > 0) && ![...c.cards.values(), ...c.relics.values()].some(d => JSON.stringify(d).includes('"op":"orbSlots"'))) warn('orbs', '-', 'オーブを生成するカードがありますが、オーブの枠を持つ主人公がいません（主人公の「オーブの枠」）');
   if (!c.characters.size) err('characters', '-', '主人公が1人もいません');
+  for (const d of c.origins.values()) {
+    d.relics?.forEach(id => { if (!c.relics.has(id)) err('origins', d.id, `レリック「${id}」がありません`); });
+    d.chars?.forEach(id => { if (!c.characters.has(id)) err('origins', d.id, `主人公「${id}」がありません`); });
+    asset('origins', d.id, d.art);
+    if (!d.locked && ![...c.characters.values()].some(ch => !ch.locked && (!d.chars?.length || d.chars.includes(ch.id)))) warn('origins', d.id, '組める主人公がいないので選べません');
+  }
   for (const d of c.characters.values()) {
     d.deck.forEach(id => { if (!c.cards.has(id)) err('characters', d.id, `初期デッキのカード「${id}」がありません`); });
     d.relics.forEach(id => { if (!c.relics.has(id)) err('characters', d.id, `レリック「${id}」がありません`); });
@@ -165,7 +178,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
   doc.errors.forEach(e => err('layout', '-', e));
   const screens = doc.items.filter(i => i.kind === 'screen').map(i => (i as { s: Parameters<typeof lintScreen>[0] }).s);
   const w = c.rules.map.weights;
-  const used: Record<string, boolean> = { CHARSELECT: false, SHOP: (w.shop ?? 0) > 0 || (c.rules.unknown?.shop ?? 0) > 0, EVENT: (w.event ?? 0) > 0 };
+  const used: Record<string, boolean> = { CHARSELECT: false, ORIGINSELECT: [...c.origins.values()].some(o => !o.locked), SHOP: (w.shop ?? 0) > 0 || (c.rules.unknown?.shop ?? 0) > 0, EVENT: (w.event ?? 0) > 0 };
   for (const id of SCREEN_IDS) if (!screens.some(s => s.id === id) && used[id] !== false) err('layout', id, `画面 ${id} がありません`);
   if ((w.event ?? 0) > 0 && !c.events.size && (c.rules.unknown?.event ?? 1) > 0) warn('events', '-', '「？」マスが出ますがイベントが1つもありません（戦闘になります）');
   const widgets = new Set([...WIDGET_NAMES, ...(extra.widgets ?? [])]);

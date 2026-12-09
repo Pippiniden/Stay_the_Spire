@@ -5,6 +5,25 @@ import { canUpgrade } from '../../../src/engine/content.ts';
 import { removalPrice, shopPrice } from '../../../src/engine/run-effects.ts';
 import type { Policy } from './types.ts';
 
+/** a choice left open when the turn starts (scry from a relic, etc.): these send the picked cards away
+    (to the discard pile), so pick what a careful player would not want to draw — curses, statuses,
+    unplayable cards, then unupgraded starter cards — and fill up to the minimum with the same order */
+export function answerTurnStart(cb: Combat) {
+  for (let g = 0; cb.choice && g < 10; g++) {
+    const req = cb.choice;
+    const badness = (c: typeof req.cards[number]) => {
+      const v = cb.view(c);
+      if (v.type === 'curse' || v.type === 'status' || v.cost === null) return 0;
+      if (v.rarity === 'starter' && !c.up) return 1;
+      return 2;
+    };
+    const sorted = [...req.cards].sort((a, b) => badness(a) - badness(b));
+    const want = sorted.filter(c => badness(c) < 2).slice(0, req.max);
+    const pick = want.length >= req.min ? want : sorted.slice(0, req.min);
+    cb.choose(pick.map(c => c.uid));
+  }
+}
+
 /** drink potions in hard fights (elite / boss) on turn 1, or when HP runs low */
 function potions(cb: Combat, hard: boolean) {
   if (!(hard && cb.turn === 1) && cb.player.hp > cb.player.maxHp * 0.35) return;
@@ -16,8 +35,21 @@ function potions(cb: Combat, hard: boolean) {
   });
 }
 
+/** usable relics: per-battle ones at once; run-long ones (they do not come back) in hard fights on turn 1, or when HP runs low */
+function relicUses(cb: Combat, hard: boolean) {
+  const save = !(hard && cb.turn === 1) && cb.player.hp > cb.player.maxHp * 0.35;
+  for (const id of cb.relics) {
+    const u = cb.content.relics.get(id)?.use;
+    if (!u || (save && u.per !== 'battle') || !cb.canUseRelic(id)) continue;
+    cb.useRelic(id);
+    while (cb.choice) cb.choose(cb.choice.cards.slice(0, cb.choice.max).map(x => x.uid));
+  }
+}
+
 function turn(cb: Combat, hard: boolean) {
+  answerTurnStart(cb);
   potions(cb, hard);
+  relicUses(cb, hard);
   for (let guard = 0; guard < 40 && cb.phase === 'player' && !cb.over; guard++) {
     const incoming = cb.enemies.filter(e => e.alive).reduce((s, e) => { const i = cb.intentInfo(e); return s + (i?.damage ?? 0) * (i?.times ?? 1); }, 0);
     const needBlock = incoming - cb.player.block;

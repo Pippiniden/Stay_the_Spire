@@ -133,6 +133,8 @@ export function runVars(c: Content, run: RunState): Record<string, number> {
   const v: Record<string, number> = {
     gold: run.gold, hp: run.hp, maxHp: run.maxHp, hpPct: Math.round(run.hp / Math.max(1, run.maxHp) * 100),
     floor: run.stats.floors, deck: run.deck.length, 'deck.count': run.deck.length, relics: run.relics.length,
+    // what a random loseRelic can take (not a starter, not a kept one)
+    'relics.losable': run.relics.filter(id => { const d = c.relics.get(id); return !!d && !d.keep && d.rarity !== 'starter'; }).length,
     removals: run.removals ?? 0, asc: run.asc ?? 0,
     act: (run.act ?? 0) + 1, totalFloor: (run.floorBase ?? 0) + run.stats.floors,
     potions: (run.potions ?? []).filter(Boolean).length, potionSlots: (run.potions ?? []).length,
@@ -140,6 +142,8 @@ export function runVars(c: Content, run: RunState): Record<string, number> {
   };
   for (const t of ['attack', 'skill', 'power', 'status', 'curse']) v[`deck.${t}`] = run.deck.filter(x => cardView(c, x).type === t).length;
   for (const r of run.relics) v[`relic.${r}`] = 1;
+  for (const [k, x] of Object.entries(run.counters ?? {})) v[`counter.${k}`] = x;
+  for (const [k, x] of Object.entries(run.battleStatuses ?? {})) v[`battleStatus.${k}`] = x;
   return v;
 }
 
@@ -275,14 +279,37 @@ export const RUN_EFFECTS: Record<string, RunOp> = {
     } },
   addPotionSlots: { label: 'ポーションの枠を増やす', group: 'relic', params: { count: { type: 'num', default: 1, label: '数' } },
     run(ctx, e) { const belt = ctx.run.potions ??= []; for (let i = 0; i < n(e, 'count', ctx, 1); i++) belt.push(null); } },
-  loseRelic: { label: 'レリックを失う', group: 'relic', params: { relic: { type: 'relic', label: 'レリック', help: '空なら持っている中からランダム（初期レリックは除く）' }, starter: { type: 'bool', default: false, label: '初期レリックを失う（ボスのレリックとの交換用）' } },
+  loseRelic: { label: 'レリックを失う', group: 'relic', params: { relic: { type: 'relic', label: 'レリック', help: '空なら持っている中からランダム（初期レリックは除く）。「失わない」レリックは指定しても残る' }, starter: { type: 'bool', default: false, label: '初期レリックを失う（ボスのレリックとの交換用）' } },
     run(ctx, e) {
       const r = ctx.run;
       const starter = !!e.starter;
-      const pool = r.relics.filter(x => (ctx.c.relics.get(x)?.rarity === 'starter') === starter);
+      const pool = r.relics.filter(x => !ctx.c.relics.get(x)?.keep && (ctx.c.relics.get(x)?.rarity === 'starter') === starter);
       const id = e.relic ? String(e.relic) : pool.length ? ctx.rng.pick(pool) : '';
+      if (ctx.c.relics.get(id)?.keep) return;
       const i = r.relics.indexOf(id); if (i >= 0) r.relics.splice(i, 1);
     } },
+
+  gainBattleStatus: { label: '毎戦闘の開始時に状態を得る（この冒険の間ずっと）', group: 'resource',
+    params: { status: { type: 'status', required: true, label: '状態' }, stacks: { type: 'num', required: true, default: 1, label: '量', help: 'マイナスで減らす。今の量は式で battleStatus.<状態ID>' } },
+    text: '以後の戦闘の開始時に{status}を{stacks}得る',
+    run(ctx, e) {
+      const id = String(e.status); if (!ctx.c.statuses.has(id)) return;
+      const m = ctx.run.battleStatuses ??= {};
+      const v = (m[id] ?? 0) + n(e, 'stacks', ctx, 1);
+      if (v) m[id] = v; else delete m[id];
+    } },
+  setCounter: { label: '冒険の数を決める', group: 'flow',
+    params: { name: { type: 'string', required: true, label: '名前', help: '式では counter.<名前>（まだ無ければ0）' }, value: { type: 'num', required: true, default: 0, label: '値' } },
+    text: '',
+    run(ctx, e) { (ctx.run.counters ??= {})[String(e.name)] = n(e, 'value', ctx); } },
+  addCounter: { label: '冒険の数を増やす', group: 'flow',
+    params: { name: { type: 'string', required: true, label: '名前', help: '式では counter.<名前>（まだ無ければ0）' }, amount: { type: 'num', default: 1, label: '量' } },
+    text: '',
+    run(ctx, e) { const m = ctx.run.counters ??= {}; const k = String(e.name); m[k] = (m[k] ?? 0) + n(e, 'amount', ctx, 1); } },
+  queueEvent: { label: '報酬のあとでイベントを始める', group: 'flow',
+    params: { event: { type: 'event', required: true, label: 'イベント', help: 'レリックの「戦闘に勝った時」で選択肢を出したい時に。報酬画面を出たあとに始まる（幕のボスのあとは出ない）' } },
+    text: '',
+    run(ctx, e) { const id = String(e.event); if (ctx.run.pending && ctx.c.events.has(id)) ctx.run.pending.thenEvent = id; } },
 
   if: { label: 'もし〜なら', group: 'flow', params: { cond: { type: 'cond', required: true, label: '条件', help: '例: gold >= 100' }, then: { type: 'effects', label: 'なら' }, else: { type: 'effects', label: 'でなければ' } },
     run(ctx, e) { return (evalCond(e.cond as never, { ...runVars(ctx.c, ctx.run), ...ctx.vars }) ? e.then : e.else) as Effect[] ?? []; } },
@@ -532,6 +559,7 @@ export function describeRun(c: Content, list: Effect[] | undefined, vars?: Recor
       if (k === 'card') vals[k] = c.cards.get(String(v))?.name ?? String(v ?? '');
       else if (k === 'relic') vals[k] = c.relics.get(String(v))?.name ?? '';
       else if (k === 'potion') vals[k] = c.potions.get(String(v))?.name ?? '';
+      else if (k === 'status') vals[k] = c.statuses.get(String(v))?.name ?? String(v ?? '');
       else if (k === 'encounter') vals[k] = (c.encounters.get(String(v))?.enemies ?? []).map(id => c.enemies.get(id)?.name ?? id).join('・');
       else if (k === 'rarity') vals[k] = v ? c.text.rarities[String(v)] ?? String(v) : '';
       else if (k === 'type' || k === 'filter') vals[k] = v ? c.text.cardTypes[String(v)] ?? String(v) : '';

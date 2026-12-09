@@ -1,0 +1,6 @@
+[
+  {"id":"rinko","name":"柿崎凜子","title":"マスター","art":"master.rinko","intro":"","relics":["master_rinko","command_seal"]},
+  {"id":"twilight","name":"トワイライト","title":"マスター","art":"master.twilight","intro":"","relics":["master_twilight","command_seal"]},
+  {"id":"kiri","name":"ドクトル・キリ","title":"マスター","art":"master.kiri","intro":"","relics":["master_kiri","command_seal"]},
+  {"id":"yafune","name":"比良坂夜舟","title":"マスター","art":"master.yafune","intro":"","relics":["master_yafune","command_seal"]}
+]

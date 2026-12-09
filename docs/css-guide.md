@@ -94,7 +94,7 @@ z-index は 100 以下。重ね表示は 40、知らせの帯は 45、演出の�
 
 `[data-screen="MAP"]`
 
-画面ごとの背景。画面IDは TITLE CHARSELECT MAP BATTLE REWARD REST SHOP EVENT RESULT。絵の背景は theme.json の backgrounds か幕の backgrounds で指定する（ここでは色やグラデーション）。絵の上に走査線や暗がりなどの飾りを重ねたい時は、変数 --bg-over に画像を1枚（グラデーションか data: の SVG）入れる。画面いっぱいに引き伸ばして絵の上に敷かれ、部品より下なので文字にはかからない。
+画面ごとの背景。画面IDは TITLE ORIGINSELECT CHARSELECT MAP BATTLE REWARD REST SHOP EVENT RESULT。絵の背景は theme.json の backgrounds か幕の backgrounds で指定する（ここでは色やグラデーション）。絵の上に走査線や暗がりなどの飾りを重ねたい時は、変数 --bg-over に画像を1枚（グラデーションか data: の SVG）入れる。画面いっぱいに引き伸ばして絵の上に敷かれ、部品より下なので文字にはかからない。
 
 ```css
 [data-screen="MAP"] {

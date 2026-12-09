@@ -336,5 +336,11 @@
   "enemy.boss_twin_daemon": "enemy/cultist.webp",
   "enemy.boss_aegis": "enemy/golem.webp",
   "enemy.boss_hex_queen": "enemy/witch.webp",
-  "enemy.boss_wraith_king": "enemy/lantern_wraith.webp"
+  "enemy.boss_wraith_king": "enemy/lantern_wraith.webp",
+  "master.rinko": "portrait/aethelstan_normal.webp",
+  "master.twilight": "portrait/aethelstan_normal.webp",
+  "master.kiri": "portrait/aethelstan_normal.webp",
+  "master.yafune": "portrait/aethelstan_normal.webp",
+  "relic.master": "icon/relic_master.webp",
+  "relic.command_seal": "icon/relic_command_seal.webp"
 }

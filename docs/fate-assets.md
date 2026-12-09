@@ -129,6 +129,12 @@
 | `relic.excitation_powder` | 励振火薬（レア） | 共通 | 火花を散らす火薬袋 |
 | `relic.heart_of_foreign_god` | 蛮神の心臓（ボス） | 共通 | 脈打つ禍々しい心臓 |
 | `relic.egg_of_truth` | 真理の卵（ボス） | 共通 | 白く光る卵 |
+| `relic.master` | マスターの礼装（4つ共通） | マスター | 金の地色に星、外側に枠 |
+
+今のレリックの絵は「地色の円＋品物の絵」を重ねて作っています（128×128）。部品は `assets/icon/relic_parts/` にあります。
+- 品物の絵（汎用）: `item_star`（星）`item_robe`（上着）`item_chest`（宝箱）`item_armor`（鎧）`item_staff`（杖）`item_crystal`（結晶）`item_skull`（どくろ）`item_trophy`（杯）
+- `disk`: 地色の円（色を塗り替えて使う）。`frame`: 外側の枠。枠はマスターの礼装だけに付け、ほかの礼装と見分ける
+- 品物の絵は、枠なしなら円の直径の86%、枠ありなら70%の大きさで真ん中に置く
 
 ## 3. カードの絵（★★）
 

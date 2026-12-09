@@ -8,7 +8,7 @@ import { statusText, glossary } from '../engine/describe.ts';
 import { img, assetUrl } from './assets.ts';
 import { renderCard, fillCard, cardFullText } from './cards.ts';
 import { skinClass } from './skins.ts';
-import { beginBattle, selectCard, playCard, tapEnemy } from './battle.ts';
+import { beginBattle, selectCard, playCard, tapEnemy, usableRelics, relicChargesOf } from './battle.ts';
 import { potionText } from '../engine/run-effects.ts';
 import { evalNum } from '../engine/expr.ts';
 import { rulesOf, ascensionLevels } from '../engine/ascension.ts';
@@ -132,6 +132,7 @@ export const sortCards = (app: App, list: CardInst[]) => [...list].sort((a, b) =
 });
 
 const char = (app: App) => app.content.characters.get(app.run?.char ?? app.ui.charId) ?? [...app.content.characters.values()][0];
+const origin = (app: App) => app.content.origins.get(app.run?.origin ?? app.ui.originId) ?? app.playableOrigins()[0];
 const hpOf = (app: App) => app.view ? { hp: app.view.player.hp, max: app.view.player.maxHp } : { hp: app.run?.hp ?? 0, max: app.run?.maxHp ?? 1 };
 
 /* ----- map ----- */
@@ -420,6 +421,28 @@ function relicRow(n: Node, app: App) {
   });
 }
 
+/** usable relics (RelicDef.use) with their uses left as pips; a tap opens the confirm panel */
+function relicUseRow(n: Node, app: App) {
+  const ids = usableRelics(app), c = app.content, cb = app.combat;
+  n.el.classList.add('relic-uses');
+  const state = ids.map(id => { const ch = relicChargesOf(app, id); return { id, ...ch, ok: !!cb && !app.ui.busy && cb.canUseRelic(id) }; });
+  paint(n.el, JSON.stringify(state), () => {
+    n.el.innerHTML = '';
+    for (const s of state) {
+      const r = c.relics.get(s.id)!;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `relic-use${s.left ? '' : ' spent'}${s.ok ? '' : ' off'}`; b.dataset.id = s.id;
+      b.setAttribute('aria-label', `${r.name} ${app.t('relicUse.left', { n: s.left, max: s.max })}`);
+      b.appendChild(img(c, r.icon, r.name));
+      const pips = document.createElement('span'); pips.className = 'pips';
+      for (let i = 0; i < s.max; i++) { const p = document.createElement('i'); if (i >= s.left) p.className = 'used'; pips.appendChild(p); }
+      b.appendChild(pips);
+      b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicUse = s.id; app.refresh(); });
+      n.el.appendChild(b);
+    }
+  });
+}
+
 function pileButton(pile: 'draw' | 'discard' | 'exhaust'): Widget {
   return { update(n, app) { const k = app.view?.[pile].length ?? 0; paint(n.el, String(k), () => { n.el.innerHTML = `<small>${esc(app.t(`pile.${pile}`))}</small><b>${k}</b>`; }); } };
 }
@@ -436,6 +459,37 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'codex.button': { update(n, app) { n.el.hidden = !app.flag('codex'); paint(n.el, 'codex', () => { n.el.textContent = app.content.text.ui['codex.title'] ?? '図鑑'; }); } },
   'sound.toggle': { update(n, app) { paint(n.el, String(app.sound.muted), () => { n.el.innerHTML = `<span class="snd ${app.sound.muted ? 'off' : 'on'}"></span>`; n.el.setAttribute('aria-label', app.t(app.sound.muted ? 'sound.off' : 'sound.on')); }); } },
 
+  'originselect.title': text(app => app.t('originselect.title')),
+  'originselect.art': { update(n, app) { const o = origin(app); if (!o) return; paint(n.el, o.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.style.setProperty('--accent', o.color ?? 'var(--c-ember)'); n.el.appendChild(img(app.content, o.art ?? '', o.name)); }); } },
+  'originselect.name': { update(n, app) { const o = origin(app); if (!o) return; paint(n.el, o.id, () => { n.el.innerHTML = `<span class="cs-title">${esc(o.title ?? '')}</span><b>${esc(o.name)}</b>`; }); } },
+  'originselect.info': {
+    update(n, app) {
+      const o = origin(app); if (!o) return;
+      paint(n.el, o.id, () => {
+        const relics = o.relics.map(id => app.content.relics.get(id)).filter(r => !!r)
+          .map(r => `<p class="cs-stats"><b>${esc(r!.name)}</b>：${esc(r!.desc)}</p>`).join('');
+        n.el.innerHTML = `<p>${esc(o.intro ?? '')}</p>${relics}`;
+      });
+    },
+  },
+  'originselect.list': {
+    update(n, app) {
+      const list = app.playableOrigins();
+      paint(n.el, list.map(o => o.id).join(',') + '|' + app.ui.originId, () => {
+        n.el.innerHTML = '';
+        for (const o of list) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `cs-pick os-pick portrait${o.id === app.ui.originId ? ' on' : ''}`;
+          b.style.setProperty('--accent', o.color ?? 'var(--c-ember)');
+          b.appendChild(img(app.content, o.art ?? '', o.name));
+          b.setAttribute('aria-label', o.name);
+          b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.originId = o.id; app.sound.se('click'); app.refresh(); });
+          n.el.appendChild(b);
+        }
+      });
+    },
+  },
   'charselect.title': text(app => app.t('charselect.title')),
   'charselect.art': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.style.setProperty('--accent', ch.color ?? 'var(--c-ember)'); n.el.appendChild(img(app.content, ch.selectArt ?? ch.portrait.normal, ch.name)); }); } },
   'charselect.name': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = `<span class="cs-title">${esc(ch.title ?? '')}</span><b>${esc(ch.name)}</b>`; }); } },
@@ -450,7 +504,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   },
   'charselect.list': {
     update(n, app) {
-      const list = app.playableCharacters();
+      const list = app.selectableCharacters();
       paint(n.el, list.map(c => c.id).join(',') + '|' + app.ui.charId, () => {
         n.el.innerHTML = '';
         for (const ch of list) {
@@ -512,6 +566,28 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'player.hpBlock': { update(n, app) { const p = app.view?.player; if (p) gauge(n.el, p.hp, p.maxHp, p.block, true); } },
   'player.statuses': { update(n, app) { statusIcons(app, n.el, app.view?.player.statuses ?? {}, () => app.showInfo({ kind: 'player' })); } },
   'player.orbs': { update(n, app) { orbIcons(app, n.el); } },
+  'player.relicUses': { update: relicUseRow },
+  'relicUse.info': {
+    update(n, app) {
+      const id = app.ui.relicUse, r = id ? app.content.relics.get(id) : undefined;
+      const ch = id ? relicChargesOf(app, id) : null;
+      paint(n.el, JSON.stringify([id, ch]), () => {
+        n.el.innerHTML = '';
+        if (!r || !ch) return;
+        const pips = Array.from({ length: ch.max }, (_, i) => `<i${i >= ch.left ? ' class="used"' : ''}></i>`).join('');
+        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3><span class="pips">${pips}</span><small>${esc(app.t('relicUse.left', { n: ch.left, max: ch.max }))}</small><p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
+      });
+    },
+  },
+  'relicUse.use': {
+    update(n, app) {
+      const id = app.ui.relicUse, cb = app.combat;
+      const ok = !!id && !!cb && !app.ui.busy && cb.canUseRelic(id);
+      (n.el as HTMLButtonElement).disabled = !ok;
+      const t = ok ? app.t('relicUse.use') : app.t('relicUse.notNow');
+      if (n.el.textContent !== t) n.el.textContent = t;
+    },
+  },
 
   'run.floor': text(app => {
     const run = app.run, at = run?.at;

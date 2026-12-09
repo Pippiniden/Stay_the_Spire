@@ -1,7 +1,7 @@
 import type { App } from './app.ts';
 import type { ActionName, RunActionName } from './registry-names.ts';
 import { newRun, leaveNode, restHeal, takeGold, takePotion } from '../engine/run.ts';
-import { beginBattle, endTurn, confirmChoice } from './battle.ts';
+import { beginBattle, endTurn, confirmChoice, useRelic } from './battle.ts';
 import { ascUnlocked, anyAscUnlocked, selectedAsc } from './progress.ts';
 
 /* ===== Actions the layout can call with on="tap: name(args) → TARGET".
@@ -24,24 +24,38 @@ export function resumeRun(app: App): void {
 }
 
 export function startRunWith(app: App, charId: string, seed?: number, asc = selectedAsc(app, charId)) {
-  app.run = newRun(app.content, charId, seed, asc);
+  const origin = app.content.origins.has(app.ui.originId) ? app.ui.originId : undefined;
+  app.run = newRun(app.content, charId, seed, asc, origin);
   app.save();
   resumeRun(app); // the map, or the start event (Neow) when the rules have one
 }
 
+/** the character select screen, or straight into the run when there is nothing to pick */
+function toCharSelect(app: App): false {
+  const chars = app.selectableCharacters();
+  if (!chars.some(c => c.id === app.ui.charId)) app.ui.charId = chars[0].id;
+  // the select screen also appears for one character once an ascension level is unlocked
+  if ((chars.length > 1 || anyAscUnlocked(app)) && app.layout.screens.has('CHARSELECT')) {
+    app.ui.asc = ascUnlocked(app, app.ui.charId);
+    app.go('CHARSELECT'); return false;
+  }
+  startRunWith(app, chars[0].id, app.ui.seed ?? undefined, 0);
+  return false;
+}
+
 const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Action> = {
   newRun(app) {
-    const chars = app.playableCharacters();
-    // the select screen also appears for one character once an ascension level is unlocked
-    if ((chars.length > 1 || anyAscUnlocked(app)) && app.layout.screens.has('CHARSELECT')) {
-      app.ui.charId ||= chars[0].id;
-      app.ui.asc = ascUnlocked(app, app.ui.charId);
-      app.go('CHARSELECT'); return false;
+    // origins (a Fate "master" etc.) are picked first, on their own screen
+    const origins = app.playableOrigins();
+    if (origins.length && app.layout.screens.has('ORIGINSELECT')) {
+      if (!origins.some(o => o.id === app.ui.originId)) app.ui.originId = origins[0].id;
+      app.go('ORIGINSELECT'); return false;
     }
-    startRunWith(app, chars[0].id, undefined, 0);
-    return false;
+    app.ui.originId = '';
+    return toCharSelect(app);
   },
-  startRun(app) { startRunWith(app, app.ui.charId || app.playableCharacters()[0].id, app.ui.seed ?? undefined); return false; },
+  pickOrigin(app) { return toCharSelect(app); },
+  startRun(app) { startRunWith(app, app.ui.charId || app.selectableCharacters()[0].id, app.ui.seed ?? undefined); return false; },
   continueRun(app) {
     const r = app.loadSave(); if (!r) return false;
     app.run = r;
@@ -53,6 +67,8 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
   showPile(app, args) { app.ui.pile = (args[0] as 'draw' | 'discard' | 'exhaust') || 'draw'; },
   endTurn(app) { endTurn(app); },
   confirmChoice(app) { confirmChoice(app); },
+  useRelic(app) { const id = app.ui.relicUse; app.ui.relicUse = null; app.refresh(); if (id) useRelic(app, id); return false; },
+  closeRelicUse(app) { app.ui.relicUse = null; app.refresh(); return false; },
   leaveNode(app) {
     if (!app.run) return;
     const p = app.run.pending;

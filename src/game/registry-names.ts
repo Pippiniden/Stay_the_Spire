@@ -2,7 +2,7 @@
    `npm run check` warns when layout.qlayout uses a name that is not here, and the editor offers them.
    Plugins can add more at run time (registerWidget / registerAction). */
 
-export const SCREEN_IDS = ['TITLE', 'CHARSELECT', 'MAP', 'BATTLE', 'REWARD', 'REST', 'SHOP', 'EVENT', 'RESULT'] as const;
+export const SCREEN_IDS = ['TITLE', 'ORIGINSELECT', 'CHARSELECT', 'MAP', 'BATTLE', 'REWARD', 'REST', 'SHOP', 'EVENT', 'RESULT'] as const;
 export type ScreenId = typeof SCREEN_IDS[number];
 
 /** shop, event and the out-of-combat card picker (src/game/run-screens.ts) */
@@ -44,6 +44,11 @@ export const WIDGET_INFO = {
   'sound.toggle': '音のオン・オフ',
   'menu.button': '☰ メニューのボタン（on="tap: openMenu"。rules.json → ui.menu が切ってあれば隠れる）',
   'codex.button': '図鑑のボタン（on="tap: openCodex"。rules.json → ui.codex で切ってあれば隠れる）',
+  'originselect.title': '出自（マスターなど）選択の見出し。文字は text の originselect.title',
+  'originselect.art': '選んでいる出自の絵',
+  'originselect.name': '出自の名前と肩書',
+  'originselect.info': '出自の紹介と、最初にもらえるレリックの説明',
+  'originselect.list': '出自の一覧（タップで選ぶ。折り返して並ぶ）',
   'charselect.title': '主人公選択の見出し',
   'charselect.art': '選んでいる主人公の絵',
   'charselect.name': '名前と肩書',
@@ -56,6 +61,9 @@ export const WIDGET_INFO = {
   'player.hpBlock': 'HPとブロックのゲージ（戦闘）',
   'player.statuses': '主人公の状態アイコン',
   'player.orbs': 'オーブの枠（左から発動。数字は通常効果の値。タップで説明。枠が0の主人公では空）',
+  'player.relicUses': '戦闘中に使えるレリック（relics の use。残りの回数を印で表示。タップで確認を開く）',
+  'relicUse.info': '使えるレリックの確認の中身（名前・残りの回数・説明。show="relicUse" の重ね表示に置く）',
+  'relicUse.use': '使えるレリックを使うボタン（on="tap: useRelic"。使えない時は押せない）',
   'run.floor': '階層',
   'run.gold': '所持金',
   'run.relics': 'レリックの一覧',
@@ -100,7 +108,8 @@ export type WidgetName = keyof typeof WIDGET_INFO;
 export const WIDGET_NAMES = Object.keys(WIDGET_INFO) as WidgetName[];
 
 export const ACTION_INFO = {
-  newRun: '新しい冒険（主人公が2人以上なら選択画面へ）',
+  newRun: '新しい冒険（出自があれば出自の選択へ、主人公が2人以上なら主人公の選択へ）',
+  pickOrigin: '選んだ出自で主人公の選択へ進む（主人公が1人ならそのまま出発）',
   startRun: '選んだ主人公で冒険を始める',
   continueRun: '保存した冒険の続き',
   abandonRun: '保存を消す',
@@ -124,6 +133,8 @@ export const ACTION_INFO = {
   usePotion: 'メニューで選んだポーションを使う',
   discardPotion: 'メニューで選んだポーションを捨てる',
   closePotion: 'ポーションのメニューを閉じる',
+  useRelic: '確認中の使えるレリックを使う',
+  closeRelicUse: '使えるレリックの確認を閉じる',
   closeRelicChoice: 'ボスのレリックのシートを閉じる（あとで選ぶ）',
   setSeed: '次の冒険のシードを入力する（空ならランダム）',
   clearHistory: '冒険の記録を消す',

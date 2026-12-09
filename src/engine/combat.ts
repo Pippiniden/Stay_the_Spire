@@ -20,6 +20,10 @@ export interface CombatSetup {
   asc?: number;
   /** the encounter's pool: which ascension modifiers apply */
   pool?: EnemyPool;
+  /** statuses the player starts every fight with (RunState.battleStatuses) */
+  battleStatuses?: Record<string, number>;
+  /** RunState.relicUses: times each usable relic has been used this run */
+  relicUses?: Record<string, number>;
 }
 
 /** what the screen needs after each step; plain data so it can be cloned and replayed */
@@ -103,6 +107,8 @@ export class Combat {
   exhaustPile: CardInst[] = [];
   /** potion belt; written back to the run when the fight ends */
   potions: (string | null)[] = [];
+  /** usable relics: times used (per 'run' ones count the whole run and are written back; per 'battle' ones start at 0) */
+  relicUses: Record<string, number> = {};
   /** orbs held, oldest first; a new orb with full slots evokes orbs[0] */
   orbs: OrbInst[] = [];
   orbSlots: number;
@@ -125,15 +131,20 @@ export class Combat {
   private counters = new Map<string, number>();
   /** simulator / search: skip the per-step snapshots, so the public API returns no frames (about 20% faster) */
   headless = false;
+  /** the player's turn-start triggers may ask the player (false = they decide by themselves, as when canAsk is off). Copies (clone) never ask */
+  askTurnStart = true;
   /** headless only: when an array, every event is appended here instead of being dropped */
   eventLog: CombatEvent[] | null = null;
   /** events some status / relic / orb reacts to (built at the start of the fight); fire() skips the rest at once */
   private listened: Set<string>;
   /** some card has handModifiers: only then are the hand's cards looked at when numbers are modified */
   private handMods: boolean;
+  /** RunState.battleStatuses, given in start() */
+  private battleStatuses: Record<string, number>;
 
   constructor(content: Content, s: CombatSetup) {
     this.content = content;
+    this.battleStatuses = { ...(s.battleStatuses ?? {}) };
     this.handMods = [...content.cards.values()].some(d => d.handModifiers?.length || d.upgrade?.handModifiers?.length);
     this.listened = new Set<string>();
     for (const d of content.statuses.values()) d.triggers?.forEach(t => this.listened.add(t.on));
@@ -151,6 +162,7 @@ export class Combat {
     this.orbSlots = Math.max(0, Math.min(MAX_ORB_SLOTS, ch.orbSlots ?? 0));
     this.relics = [...s.relics];
     this.potions = [...(s.potions ?? [])];
+    for (const [id, n] of Object.entries(s.relicUses ?? {})) if (content.relics.get(id)?.use?.per !== 'battle') this.relicUses[id] = n;
     s.enemies.forEach((id, i) => {
       const d = content.enemies.get(id)!;
       const hp = Math.max(1, Math.round(this.ai.int(d.hp[0], d.hp[1]) * am.enemyHp[pool]));
@@ -165,6 +177,7 @@ export class Combat {
   /* ===== public API (each returns the frames to animate) ===== */
 
   start(): Frame[] {
+    for (const [id, n] of Object.entries(this.battleStatuses)) this.addStatus(this.player, id, n);
     this.fire('battleStart', this.player);
     for (const e of this.enemies) this.fire('battleStart', e);
     this.enemies.forEach(e => this.chooseIntent(e));
@@ -231,6 +244,30 @@ export class Combat {
     this.potions[i] = id;
     this.emit({ t: 'potion', potion: id, slot: i });
     return true;
+  }
+  /* ----- relics the player uses ----- */
+  /** uses left / total of a usable relic the player has (null = not usable) */
+  relicCharges(id: string): { left: number; max: number } | null {
+    const u = this.content.relics.get(id)?.use;
+    if (!u || !this.relics.includes(id)) return null;
+    return { left: Math.max(0, u.charges - (this.relicUses[id] ?? 0)), max: u.charges };
+  }
+  canUseRelic(id: string): boolean {
+    const u = this.content.relics.get(id)?.use, ch = this.relicCharges(id);
+    if (!u || !ch || ch.left <= 0 || this.phase !== 'player' || this.over || this.pending) return false;
+    return !u.when || evalCond(u.when, this.exprVars({ source: this.player, vars: {} }));
+  }
+  useRelic(id: string): Frame[] {
+    if (!this.canUseRelic(id)) return [];
+    this.drive(this.relicUseGen(id));
+    return this.flush();
+  }
+  private *relicUseGen(id: string): Gen {
+    const u = this.content.relics.get(id)!.use!;
+    this.relicUses[id] = (this.relicUses[id] ?? 0) + 1;
+    this.emit({ t: 'relic', relic: id });
+    const target = this.enemies.find(e => e.alive);
+    yield* this.runEffects(u.effects, { source: this.player, target, vars: {}, canAsk: true });
   }
   private *potionGen(slot: number, targetUid?: number): Gen {
     const id = this.potions[slot]!;
@@ -676,11 +713,16 @@ export class Combat {
     for (const e of this.enemies) e.hpLostThisTurn = 0;
     this.energy = Math.max(0, this.applyMods(this.player, 'energyPerTurn', this.maxEnergy));
     this.emit({ t: 'turn', side: 'player', turn: this.turn });
-    this.fire('turnStart', this.player);
+    // the player's own turn-start triggers may ask (scry from a relic): the draw waits for the answer
+    if (this.askTurnStart) this.drive(this.turnStartGen());
+    else this.runSync(this.turnStartGen());
+    this.checkpoint();
+  }
+  private *turnStartGen(): Gen {
+    yield* this.fireGen('turnStart', this.player, {}, this.askTurnStart);
     this.decay(this.player, 'turnStart');
     if (this.over) return;
     this.draw(Math.max(0, this.applyMods(this.player, 'drawPerTurn', this.drawPerTurn)));
-    this.checkpoint();
   }
 
   flags(c: Combatant): Set<string> {
@@ -760,7 +802,10 @@ export class Combat {
   }
 
   /** run triggers of every status / relic that listens to `ev` happening to `subject` */
-  private fire(ev: EventName, subject: Combatant, x: FireExtra = {}) {
+  private fire(ev: EventName, subject: Combatant, x: FireExtra = {}) { this.runSync(this.fireGen(ev, subject, x, false)); }
+
+  /** fire() that can pause: with `ask`, the player's own triggers may let the player pick (scry at turn start etc.) */
+  private *fireGen(ev: EventName, subject: Combatant, x: FireExtra, ask: boolean): Gen {
     if (this.over && ev !== 'battleEnd' && ev !== 'death') return;
     if (this.depth > MAX_DEPTH || !this.listened.has(ev)) return;
     const relation = (owner: Combatant) => owner === subject ? 'self' : owner.side === subject.side ? 'ally' : 'opponent';
@@ -769,41 +814,48 @@ export class Combat {
       if (!owner.alive && !(ev === 'death' && owner === subject)) continue;
       const rel = relation(owner);
       const ok = (tr: Trigger) => tr.on === ev && (tr.by ?? 'self') === rel || (tr.on === ev && tr.by === 'any');
-      const run = (key: string, tr: Trigger, vars: Record<string, number>, statusId?: string, orb?: OrbInst) => {
+      const self = this;
+      const run = function* (key: string, tr: Trigger, vars: Record<string, number>, statusId?: string, orb?: OrbInst): Gen {
         if (!ok(tr)) return;
         const type = x.cardDef?.type;
         if (tr.if?.cardType && tr.if.cardType !== type) return;
         if (tr.if?.cardTypeNot && tr.if.cardTypeNot === type) return;
-        if (tr.if?.turn && tr.if.turn !== this.turn) return;
+        if (tr.if?.turn && tr.if.turn !== self.turn) return;
         if (tr.if?.orb && tr.if.orb !== x.orb?.id) return;
-        const target = rel === 'self' ? x.other ?? (owner.side === 'player' ? undefined : this.player) : subject;
+        const target = rel === 'self' ? x.other ?? (owner.side === 'player' ? undefined : self.player) : subject;
         const ctx: EffectCtx = { source: owner, target, vars: { ...vars, amount: x.amount ?? 0, blocked: x.blocked ?? 0 }, card: x.card, cardDef: x.cardDef, statusId, orb: orb ?? x.orb };
-        if (tr.when && !evalCond(tr.when, this.exprVars(ctx))) return;
+        if (tr.when && !evalCond(tr.when, self.exprVars(ctx))) return;
         if (tr.if?.every) {
-          const n = (this.counters.get(key) || 0) + 1;
-          this.counters.set(key, n % tr.if.every);
+          const n = (self.counters.get(key) || 0) + 1;
+          self.counters.set(key, n % tr.if.every);
           if (n % tr.if.every !== 0) return;
         }
-        this.runSync(this.runEffects(tr.effects, ctx, x.cardDef));
+        if (ask && owner === self.player && rel === 'self') yield* self.runEffects(tr.effects, { ...ctx, canAsk: true }, x.cardDef);
+        else self.runSync(self.runEffects(tr.effects, ctx, x.cardDef));
       };
       for (const [id, stacks] of Object.entries({ ...owner.statuses })) {
         if (!(id in owner.statuses) && ev !== 'death') continue;
-        this.content.statuses.get(id)?.triggers?.forEach((tr, i) => run(`${owner.uid}:${id}:${i}`, tr, { stacks }, id));
+        const trs = this.content.statuses.get(id)?.triggers ?? [];
+        for (let i = 0; i < trs.length; i++) yield* run(`${owner.uid}:${id}:${i}`, trs[i], { stacks }, id);
       }
       if (owner.side === 'player') {
         for (const r of this.relics) {
-          this.content.relics.get(r)?.triggers?.forEach((tr, i) => {
+          const trs = this.content.relics.get(r)?.triggers ?? [];
+          for (let i = 0; i < trs.length; i++) {
             const before = this.events.length;
-            run(`relic:${r}:${i}`, tr, {});
-            if (this.events.length > before) this.emit({ t: 'relic', relic: r });
-          });
+            // the relic flashes before it asks, so the player sees where the question comes from
+            if (ask && trs[i].on === ev) this.emit({ t: 'relic', relic: r });
+            yield* run(`relic:${r}:${i}`, trs[i], {});
+            if (!ask && this.events.length > before) this.emit({ t: 'relic', relic: r });
+          }
         }
         // orbs: the passive on its event (default turnEnd), then any extra triggers; an orb evoked meanwhile stops
         for (const o of [...this.orbs]) {
           const d = this.content.orbs.get(o.id);
           if (!d || !this.orbs.includes(o)) continue;
           if (rel === 'self' && ev === (d.passiveOn ?? 'turnEnd')) this.runSync(this.orbPassive(o, { target: x.other }));
-          d.triggers?.forEach((tr, i) => { if (this.orbs.includes(o)) run(`orb:${o.uid}:${i}`, tr, {}, undefined, o); });
+          const trs = d.triggers ?? [];
+          for (let i = 0; i < trs.length; i++) if (this.orbs.includes(o)) yield* run(`orb:${o.uid}:${i}`, trs[i], {}, undefined, o);
         }
       }
     }
@@ -866,7 +918,7 @@ export class Combat {
     copy.listened = this.listened;
     copy.rng = new Rng(this.rng.state);
     copy.ai = new Rng(this.ai.state);
-    Object.assign(copy, { pending: null, frames: [], events: [], eventLog: null, headless: true });
+    Object.assign(copy, { pending: null, frames: [], events: [], eventLog: null, headless: true, askTurnStart: false });
     return copy;
   }
 
