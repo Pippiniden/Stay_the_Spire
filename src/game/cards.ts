@@ -41,7 +41,7 @@ export function renderCard(c: Content, card: CardInst | CardDef, opts: CardOpts 
 export function cardFullText(c: Content, card: CardInst, opts: CardOpts = {}): HTMLElement {
   const el = document.createElement('div');
   el.className = 'card-full';
-  el.innerHTML = partsHtml(describeCard(c, cardView(c, card), opts.combat, opts.target));
+  el.innerHTML = partsHtml(describeCard(c, cardView(c, card), opts.combat, opts.target, card));
   return el;
 }
 
@@ -50,7 +50,7 @@ export function fillCard(c: Content, el: HTMLElement, card: CardInst | CardDef, 
   const inst = 'uid' in card ? card : null;
   const d = inst ? cardView(c, inst) : (card as CardDef);
   const text = el.querySelector('.card-text');
-  if (text) text.innerHTML = partsHtml(describeCard(c, d, opts.combat, opts.target));
+  if (text) text.innerHTML = partsHtml(describeCard(c, d, opts.combat, opts.target, inst ?? undefined));
   const costEl = el.querySelector<HTMLElement>('.card-cost')!;
   const cost = inst && opts.combat ? opts.combat.costOf(inst) : d.cost;
   costEl.hidden = cost === null;

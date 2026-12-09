@@ -22,6 +22,8 @@ export interface CombatSetup {
   pool?: EnemyPool;
   /** statuses the player starts every fight with (RunState.battleStatuses) */
   battleStatuses?: Record<string, number>;
+  /** statuses every enemy starts this fight with, on top of its own (e.g. an elite carrying a key: rules.keys.elite) */
+  enemyStatuses?: Record<string, number>;
   /** RunState.relicUses: times each usable relic has been used this run */
   relicUses?: Record<string, number>;
 }
@@ -166,7 +168,9 @@ export class Combat {
     s.enemies.forEach((id, i) => {
       const d = content.enemies.get(id)!;
       const hp = Math.max(1, Math.round(this.ai.int(d.hp[0], d.hp[1]) * am.enemyHp[pool]));
-      this.enemies.push({ uid: 10 + i, side: 'enemy', def: id, name: d.name, hp, maxHp: hp, block: 0, statuses: { ...(d.statuses || {}) }, alive: true, history: [], hpLostThisTurn: 0 });
+      const st: Record<string, number> = { ...(d.statuses || {}) };
+      for (const [k, n] of Object.entries(s.enemyStatuses ?? {})) if (content.statuses.has(k)) st[k] = (st[k] ?? 0) + n;
+      this.enemies.push({ uid: 10 + i, side: 'enemy', def: id, name: d.name, hp, maxHp: hp, block: 0, statuses: st, alive: true, history: [], hpLostThisTurn: 0 });
     });
     const deck = s.deck.map(c => ({ ...c, vars: c.vars ? { ...c.vars } : undefined }));
     this.rng.shuffle(deck);

@@ -55,6 +55,10 @@ export interface CardDef {
   text?: string;
   /** card-local counters with their starting values (read as card.<name>) */
   vars?: Record<string, number>;
+  /** set by cardView on an enchanted card with a hand-written text: how many effects the enchantment put before / after
+   *  the card's own. The text describes the card's own effects ({0} = its first), and the enchantment's get generated lines */
+  enchBefore?: number;
+  enchAfter?: number;
 }
 
 /**
@@ -297,6 +301,9 @@ export interface ActDef {
   backgrounds?: Record<string, string>;
   /** screen ID or battle / elite / boss → music asset key, for this act */
   bgm?: Record<string, string>;
+  /** expression (run variables, e.g. "relic.key_a == 1 && relic.key_b == 1"): the run goes on to this act only when true
+   *  after the previous boss; otherwise that boss ends the run as a win (Slay the Spire's act 4 and its keys) */
+  when?: string;
   /** event shown when this act starts, before its map (Neow / Slay the Spire 2 Ancients). Act 1 falls back to rules.startEvent */
   startEvent?: string;
   /** chance (0–1) that a card reward card is already upgraded in this act; missing = rules.rewards.upgradedChance */
@@ -376,6 +383,18 @@ export interface Rules {
     restMinFloor: number;
     /** first floor (0-based) each node type may appear on; overrides eliteMinFloor / restMinFloor */
     minFloor?: Partial<Record<NodeType, number>>;
+    /** a fixed map: one node per floor in this order, then the boss (Slay the Spire's act 4).
+     *  floors / paths / weights are not used. An encounter id fixes the fight of a battle / elite node */
+    layout?: (NodeType | { type: NodeType; encounter?: string })[];
+  };
+  /** relics to collect for a later act (Slay the Spire's keys), offered while the player lacks them.
+   *  A rest site can give one with rules.rest.actions; the act that needs them sets ActDef.when */
+  keys?: {
+    /** one elite on each map (not fixed maps) carries this relic; beating it adds the relic to the reward.
+     *  Its enemies start with one of buffs (chosen at random) */
+    elite?: { relic: string; buffs?: Record<string, number>[] };
+    /** treasure rooms offer this relic in place of the chest's relic */
+    treasure?: string;
   };
   /** "?" nodes: weights of what they turn into */
   unknown?: Partial<Record<UnknownOutcome, number>>;
@@ -690,7 +709,14 @@ export interface DeckChoice {
   ench?: string;
 }
 
-export interface MapNode { floor: number; col: number; type: NodeType; next: number[]; x: number }
+export interface MapNode {
+  floor: number; col: number; type: NodeType; next: number[]; x: number;
+  /** the encounter fought here (fixed maps: rules.map.layout) */
+  encounter?: string;
+  /** rules.keys.elite: the key relic this elite carries, and the statuses its enemies start with */
+  key?: string;
+  keyBuff?: Record<string, number>;
+}
 export interface MapData {
   floors: (MapNode | null)[][];
   boss: MapNode;
@@ -728,6 +754,10 @@ export interface RunState {
     potion?: string; potionTaken?: boolean;
     /** boss reward: pick one of these relics */
     relicChoices?: string[];
+    /** treasure room (rules.keys.treasure): this relic may be taken in place of relic */
+    altRelic?: string;
+    /** an elite with a key (rules.keys.elite): this relic comes on top of the rest */
+    keyRelic?: string; keyTaken?: boolean;
     /** leaving this reward starts the next act */
     nextAct?: boolean;
     /** treasure room: which chest (rules.chests) */

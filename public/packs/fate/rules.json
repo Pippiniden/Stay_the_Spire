@@ -1,5 +1,5 @@
 {
-  "$comment": "幕（層）の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している。アセンションの段階（levels）も丸ごと置き換わるので、仕組みは基本パックと同じにして名前と説明だけ fate 向けにしている",
+  "$comment": "幕（層）の配列は丸ごと置き換わるので、基本パックの acts を写して背景だけ足している。第四層は三つのレガリア（keys と泉の行動で集める）が揃った時だけ進める。アセンションの段階（levels）も丸ごと置き換わるので、仕組みは基本パックと同じにして名前と説明だけ fate 向けにしている",
   "rewards": {
     "rareOffset": {
       "start": -5,
@@ -31,8 +31,53 @@
       },
       "upgradedChance": 0.5,
       "startEvent": "ev_ancient_void"
+    },
+    {
+      "name": "第四層 霊子の玉座",
+      "when": "relic.regalia_coral == 1 && relic.regalia_flame == 1 && relic.regalia_iron == 1",
+      "healPercent": 100,
+      "map": {
+        "layout": [
+          "rest",
+          "shop",
+          { "type": "elite", "encounter": "e4_flamegate" },
+          "rest",
+          { "type": "elite", "encounter": "e4_icebreaker" }
+        ]
+      },
+      "backgrounds": {
+        "BATTLE": "bg.battle_act4",
+        "REWARD": "bg.battle_act4"
+      },
+      "upgradedChance": 0.5,
+      "startEvent": "ev_regalia_gate"
     }
   ],
+  "keys": {
+    "elite": {
+      "relic": "regalia_flame",
+      "buffs": [
+        { "strength": 3 },
+        { "metallicize": 6 },
+        { "plated_armor": 10 },
+        { "regeneration": 10 }
+      ]
+    },
+    "treasure": "regalia_coral"
+  },
+  "rest": {
+    "actions": [
+      {
+        "id": "forge_regalia",
+        "label": "鉄のレガリアを授かる",
+        "desc": "休む・鍛えるの代わりに、泉から鉄のレガリアを授かる",
+        "when": "act <= 3 && relic.regalia_iron == 0",
+        "effects": [
+          { "op": "gainRelic", "relic": "regalia_iron" }
+        ]
+      }
+    ]
+  },
   "ascension": {
     "levels": [
       {

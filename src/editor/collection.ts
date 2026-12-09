@@ -4,6 +4,7 @@ import { preview } from './preview.ts';
 import { ed, touched, onContent } from './state.ts';
 import { h, input, select, button, clear, prompt, modal, toast, debounce } from './ui.ts';
 import type { ListKind } from './project.ts';
+import { csvDialog } from './csv-export.ts';
 
 /* A content kind as list + form + live preview. */
 
@@ -40,7 +41,7 @@ export function collectionSection(kind: ListKind): HTMLElement {
     h('div', { class: 'list-tools' },
       input('', v => { q = v; drawList(); }, { type: 'search', placeholder: '名前かIDで検索', 'aria-label': '検索' }),
       (def.filters ?? []).map(f => select('', [['', f.label], ...f.options], v => { filters[f.key] = v; drawList(); }, { 'aria-label': f.label })),
-      h('span', { class: 'list-actions' }, count, button('＋ 新規', async () => {
+      h('span', { class: 'list-actions' }, count, button('CSV', () => void csvDialog(kind), 'ghost sm', { title: 'この種類を CSV に書き出す（列と対象を選べる）' }), button('＋ 新規', async () => {
         const id = await prompt(`${def.label}を追加`, 'ID（英数字と _。あとから変えられます）', ed.project.uniqueId(kind, `new_${kind.slice(0, -1)}`));
         if (!id) return;
         if (ed.project.find(kind, id)) { toast('そのIDはもうあります', 'err'); return; }

@@ -164,6 +164,8 @@ img { display: block; max-width: 100%; }
 .map-node.current { opacity: 1; box-shadow: 0 0 0 3px var(--c-ember), 0 0 14px 4px rgba(232,145,58,.55); }
 .map-node.current img { filter: none; }
 .map-node.reach { opacity: 1; cursor: pointer; animation: pulse 1.4s ease-in-out infinite; }
+.map-node.has-key { box-shadow: 0 0 10px 3px rgba(232,145,58,.6); }
+.map-node img.node-key { position: absolute; right: -10px; top: -10px; width: 24px; height: 24px; filter: drop-shadow(0 0 4px rgba(232,145,58,.9)); }
 .map-node.n-boss { width: 76px; height: 76px; border-radius: 12px; }
 /* the act's boss is shown from the start: keep it bright even before it can be reached */
 .map-node.boss-known { width: 96px; height: 96px; opacity: 1; overflow: visible; }

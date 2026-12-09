@@ -168,6 +168,7 @@
     "potion.got": "{name}を手に入れた",
     "reward.potion": "{name}",
     "reward.bossRelic": "ボスのレリックを1つ選ぶ",
+    "reward.keyInstead": "宝箱のレリックの代わりに取る",
     "reward.nextAct": "次の幕へ",
     "shop.potionsTitle": "ポーション",
     "log.potion": "{name}を手に入れた",
