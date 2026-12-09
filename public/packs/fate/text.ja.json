@@ -1,20 +1,20 @@
 {
   "ui": {
     "rest.title": "回復の泉",
-    "game.title": "Stay the Spire",
-    "game.subtitle": "試験版",
+    "game.title": "Stay the Spire 試験版",
+    "game.subtitle": "Unlimited Encore",
     "codex.tab.relics": "礼装",
     "originselect.title": "マスターを選ぶ",
     "charselect.title": "サーヴァントを選ぶ",
-    "charselect.relics": "最初の礼装: {relics}",
+    "charselect.relics": "初期礼装: {relics}",
     "shop.tab.other": "礼装・サービス",
     "shop.relicsTitle": "礼装",
     "reward.bossRelic": "ボスの礼装を1つ選ぶ",
     "reward.relicLeft": "礼装が残っています",
     "reward.keyInstead": "データキャッシュの礼装の代わりに取る",
     "reward.leaveRelic": "礼装を置いて進む",
-    "result.lost": "接続が途絶えた",
-    "title.multiIntro": "{n}人の主人公から1人を選んで電子の海に挑む。",
+    "result.lost": "DELETED",
+    "title.multiIntro": "",
     "hud.actStart": "第{act}層",
     "run.gainRelic.random": "ランダムな{rarity}礼装を得る",
     "run.loseRelic": "礼装を1つ失う",
@@ -29,7 +29,7 @@
     "history.where": "第{act}層 通算{floor}階",
     "log.enchant": "{name}に{ench}が刻まれた",
     "codex.tab.potions": "コードキャスト",
-    "potion.full": "コードキャストがいっぱい（どれかを捨てる）",
+    "potion.full": "コードキャストがいっぱい",
     "shop.potionsTitle": "コードキャスト",
     "log.potionFull": "コードキャストがいっぱいで{name}を受け取れなかった",
     "shop.title": "セシルの購買部",
@@ -42,7 +42,12 @@
     "orb.random": "ランダムな紋章",
     "orb.any": "紋章",
     "menu.mute": "ミュート",
-    "menu.unmute": "ミュート解除"
+    "menu.unmute": "ミュート解除",
+    "sound.on": "ミュートON",
+    "sound.off": "ミュートOFF",
+    "menu.quit": "保存してタイトルに戻る",
+    "reward.title": "Result",
+    "treasure.title": "アイテムフォルダ"
   },
   "effects": {
     "gainGold": "{amount}QPを得る",
@@ -67,5 +72,9 @@
     "evoke": {
       "desc": "紋章の発動効果を起こし、その紋章を消す"
     }
+  },
+  "intents": {
+    "sleep": "睡眠",
+    "escape": "逃亡"
   }
 }
