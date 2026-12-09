@@ -1077,7 +1077,7 @@ if (c.characters.has('tiberius')) {
   }
   {
     const cb = tb(['tib_privilege']); playOn(cb, 'tib_privilege');
-    expect('ティベ: 皇帝特権は3枚から選ぶ', cb.choice?.cards.length, 3);
+    expect('ティベ: 皇帝特権は4種すべてから選ぶ', cb.choice?.cards.length, 4);
     const pick = cb.choice!.cards[0]; cb.choose([pick.uid]);
     expect('ティベ: 選んだカードがコスト0で手札に', [cb.hand.some(x => x.uid === pick.uid), cb.costOf(pick)], [true, 0]);
   }
@@ -1091,6 +1091,31 @@ if (c.characters.has('tiberius')) {
     for (let i = 0; i < 4; i++) playOn(cb, 'tib_strike');
     expect('ティベ: カプリ島の別荘でエネルギー4、使えるのは4枚まで', cb.canPlay(cb.hand[0]), false);
   }
+}
+
+// Fate の主人公が使うカードには、効果が運で変わるものを入れない（CLAUDE.md）。山札を混ぜる順番は対象外
+if (c.characters.has('tiberius')) {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const heroes = [...c.characters.values()].filter(ch => !ch.locked);
+  const pools = new Set(heroes.flatMap(ch => ch.cardPools));
+  const walk = (from: string, node: unknown) => {
+    if (Array.isArray(node)) { for (const x of node) walk(from, x); return; }
+    if (!node || typeof node !== 'object') return;
+    const e = node as Record<string, unknown>;
+    if (e.to === 'randomEnemy' || e.select === 'random' || e.which === 'random' || e.mode === 'random' || e.stat === 'randomTarget') found.push(`${from}: 運で決まる指定`);
+    if (e.op === 'channel' && !e.orb) found.push(`${from}: ランダムなオーブを生成`);
+    if (e.op === 'discover' && [...c.cards.values()].filter(d => d.tags?.includes(String(e.tag))).length > Number(e.options ?? 3)) found.push(`${from}: 候補の一部だけが出る`);
+    if (e.op === 'discover') for (const d of c.cards.values()) if (d.tags?.includes(String(e.tag))) visit(d.id, d);
+    if (typeof e.card === 'string') { const d = c.cards.get(e.card); if (d) visit(d.id, d); }
+    if (typeof e.status === 'string') { const d = c.statuses.get(e.status); if (d) visit(d.id, d); }
+    if (typeof e.orb === 'string') { const d = c.orbs.get(e.orb); if (d) visit(d.id, d); }
+    for (const v of Object.values(e)) walk(from, v);
+  };
+  function visit(id: string, def: unknown) { if (!seen.has(id)) { seen.add(id); walk(id, def); } }
+  for (const d of c.cards.values()) if (d.pools?.some(p => pools.has(p) && p !== 'colorless')) visit(d.id, d);
+  for (const ch of heroes) for (const id of ch.deck) visit(id, c.cards.get(id));
+  expect('Fate: カードに運で変わる効果がない', found, []);
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

@@ -91,7 +91,7 @@ export const EFFECTS: Record<string, EffectOp> = {
       const kind = e.kind === 'raw' ? 'raw' : 'attack';
       const mul = evalNum(e.strengthMul as never, ctx.vars, 1);
       for (let i = 0; i < times; i++) {
-        if (e.to === 'randomEnemy' && i > 0) who = cb.resolveTargets('randomEnemy', ctx);
+        if ((e.to === 'randomEnemy' || e.to === 'lowestHpEnemy') && i > 0) who = cb.resolveTargets(e.to, ctx);
         for (const t of who) if (t.alive) cb.attack(ctx.source, t, num(e, 'amount', ctx), { kind, strengthMul: mul });
         if (cb.over) return;
       }
@@ -265,7 +265,7 @@ export const EFFECTS: Record<string, EffectOp> = {
         pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''),
         tag: String(e.tag ?? ''), keyword: String(e.keyword ?? ''), pred: c => cb.view(c).cost !== null, prompt: cb.text('choice.play'),
       });
-      // one after another; the card chosen as the target is reused while it lives (a random enemy otherwise)
+      // one after another; the card chosen as the target is reused while it lives (the first living enemy otherwise)
       const target = ctx.target?.side === 'enemy' ? ctx.target : undefined;
       for (const c of cards) { if (cb.over) return; yield* cb.playFree(c, target, !!ctx.canAsk); }
     },
@@ -470,7 +470,7 @@ export const EFFECT_GROUPS: Record<EffectOp['group'], string> = {
   attack: '攻撃', defense: '防御・回復', status: '状態', cards: 'カード操作', resource: 'エネルギー', orb: 'オーブ', run: '冒険全体', flow: '組み合わせ', plugin: 'プラグイン',
 };
 export const TARGET_LABELS: Record<TargetSel, string> = {
-  target: '対象（選んだ敵／敵から見たプレイヤー／イベントの相手）', self: '自分', allEnemies: '相手全員', randomEnemy: 'ランダムな相手', allAllies: '味方全員', all: '全員',
+  target: '対象（選んだ敵／敵から見たプレイヤー／イベントの相手）', self: '自分', allEnemies: '相手全員', randomEnemy: 'ランダムな相手', lowestHpEnemy: 'HPが最も少ない相手', allAllies: '味方全員', all: '全員',
 };
 
 export function registerEffect(op: string, def: EffectOp) { EFFECTS[op] = { ...def, group: def.group ?? 'plugin' }; }

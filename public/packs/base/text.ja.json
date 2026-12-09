@@ -247,6 +247,8 @@
     "damage.all.times": "敵全体に{amount}ダメージを{times}回与える",
     "damage.random": "ランダムな敵に{amount}ダメージを与える",
     "damage.random.times": "ランダムな敵に{amount}ダメージを{times}回与える",
+    "damage.lowest": "HPが最も少ない敵に{amount}ダメージを与える",
+    "damage.lowest.times": "HPが最も少ない敵に{amount}ダメージを{times}回与える",
     "block": "ブロックを{amount}得る",
     "multiplyBlock": "ブロックを{factor}倍にする",
     "heal": "HPを{amount}回復する",

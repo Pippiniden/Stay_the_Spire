@@ -12,8 +12,8 @@ import { WIDGET_NAMES, ACTION_NAMES, SCREEN_IDS, SKIN_PARTS } from '../game/regi
 export interface Issue { sev: 'error' | 'warn'; kind: string; id: string; msg: string }
 
 const EVENTS = ['battleStart', 'battleEnd', 'turnStart', 'turnEnd', 'cardPlayed', 'cardDrawn', 'cardExhausted', 'cardDiscarded', 'shuffle', 'attacked', 'attackDealt', 'damaged', 'blockGained', 'debuffApplied', 'statusGained', 'death', 'potionUsed', 'orbChanneled', 'orbEvoked', 'cardRetained'];
-const STATS = ['attackDealt', 'attackTaken', 'blockGained', 'hpLoss', 'drawPerTurn', 'energyPerTurn', 'healReceived', 'randomTarget'];
-const TARGETS = ['target', 'self', 'allEnemies', 'randomEnemy', 'allAllies', 'all'];
+const STATS = ['attackDealt', 'attackTaken', 'blockGained', 'hpLoss', 'drawPerTurn', 'energyPerTurn', 'healReceived', 'randomTarget', 'strongestTarget'];
+const TARGETS = ['target', 'self', 'allEnemies', 'randomEnemy', 'lowestHpEnemy', 'allAllies', 'all'];
 
 export function validateContent(c: Content, extra: { widgets?: string[]; actions?: string[] } = {}): Issue[] {
   const out: Issue[] = [];

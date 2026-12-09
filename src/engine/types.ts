@@ -16,10 +16,11 @@ export interface Effect {
  * self         the one using the card, move, status or relic
  * allEnemies   everyone on the other side
  * randomEnemy  one random living opponent (re-rolled per hit)
+ * lowestHpEnemy  the living opponent with the least HP (leftmost on a tie; re-picked per hit)
  * allAllies    everyone on the user's own side (enemies buffing each other)
  * all          everyone alive
  */
-export type TargetSel = 'target' | 'self' | 'allEnemies' | 'randomEnemy' | 'allAllies' | 'all';
+export type TargetSel = 'target' | 'self' | 'allEnemies' | 'randomEnemy' | 'lowestHpEnemy' | 'allAllies' | 'all';
 
 export type CardType = 'attack' | 'skill' | 'power' | 'status' | 'curse';
 export type Rarity = 'starter' | 'common' | 'uncommon' | 'rare' | 'special';
@@ -68,8 +69,9 @@ export interface CardDef {
  * drawPerTurn / energyPerTurn  start-of-turn draw and energy
  * healReceived               healing
  * randomTarget               above 0: the player's single-target cards hit a random enemy instead of the chosen one
+ * strongestTarget            above 0: the player's single-target cards hit the enemy with the most HP instead of the chosen one
  */
-export type StatName = 'attackDealt' | 'attackTaken' | 'blockGained' | 'hpLoss' | 'drawPerTurn' | 'energyPerTurn' | 'healReceived' | 'randomTarget';
+export type StatName = 'attackDealt' | 'attackTaken' | 'blockGained' | 'hpLoss' | 'drawPerTurn' | 'energyPerTurn' | 'healReceived' | 'randomTarget' | 'strongestTarget';
 export interface Modifier { stat: StatName; op: 'add' | 'mul' | 'cap'; value: Num; when?: string }
 
 export type EventName =
