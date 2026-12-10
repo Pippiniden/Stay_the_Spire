@@ -17,13 +17,13 @@ interface Col { id: string; label: string; basic?: boolean; get: (it: Obj, ctx: 
 interface Ctx { labels: boolean; pack: string }
 
 /* ----- who can get an item (cards / relics / potions by pools, events / origins by chars) ----- */
-const chars = () => ed.project.merged('characters').map(({ item }) => (ed.content?.characters.get(item.id) as Obj | undefined) ?? item);
+export const chars = () => ed.project.merged('characters').map(({ item }) => (ed.content?.characters.get(item.id) as Obj | undefined) ?? item);
 const charName = (id: string) => String(chars().find(c => c.id === id)?.name ?? id);
 const OWNED_BY_POOLS: ListKind[] = ['cards', 'relics', 'potions'];
 const OWNED_BY_CHARS: ListKind[] = ['events', 'origins'];
-const hasOwners = (kind: ListKind) => OWNED_BY_POOLS.includes(kind) || OWNED_BY_CHARS.includes(kind);
+export const hasOwners = (kind: ListKind) => OWNED_BY_POOLS.includes(kind) || OWNED_BY_CHARS.includes(kind);
 /** character ids that can get the item; null = every character */
-function owners(kind: ListKind, it: Obj): string[] | null {
+export function owners(kind: ListKind, it: Obj): string[] | null {
   const all = chars();
   if (OWNED_BY_CHARS.includes(kind)) { const c = it.chars as string[] | undefined; return c?.length ? c : null; }
   if (!OWNED_BY_POOLS.includes(kind)) return [];
