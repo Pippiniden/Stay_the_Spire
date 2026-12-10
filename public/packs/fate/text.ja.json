@@ -59,8 +59,33 @@
     "run.gainPotion.random": "ランダムな{rarity}コードキャストを{count}つ得る",
     "run.addPotionSlots": "コードキャストの枠が{count}つ増える",
     "orbVar": "この紋章の{name}が{add}増える",
-    "orbSlots": "紋章の枠を{amount}増やす",
-    "orbSlots.minus": "紋章の枠を{amount}減らす"
+    "orbSlots": "紋章の枠が{amount}つ増える",
+    "orbSlots.minus": "紋章の枠が{amount}つ減る",
+    "loseHp.target": "{amount}{pierce}ダメージを与える",
+    "loseHp.all": "敵全体に{amount}{pierce}ダメージを与える",
+    "loseHp.random": "ランダムな敵に{amount}{pierce}ダメージを与える",
+    "applyStatus.selfStatus": "{status}を{stacks}得る",
+    "applyStatus.selfStatus.minus": "{status}を{stacks}失う",
+    "removeDebuffs": "不利な状態をすべて消す",
+    "channel.many": "{orb}を{count}つ生成する",
+    "evoke": "{which}{orbs}を{count}つ発動する",
+    "orbPassive": "{which}{orbs}{count}つの通常効果を起こす",
+    "removeOrb": "{which}{orbs}を{count}つ消す",
+    "orbVar.other": "{which}{orbs}{count}つの{name}が{add}増える",
+    "run.heal": "HPを{amount}回復する",
+    "run.gainMaxHp": "最大HPが{amount}増える",
+    "run.loseMaxHp": "最大HPが{amount}減る",
+    "run.upgradeCards": "カードを{count}枚選んで強化する",
+    "run.upgradeCards.random": "ランダムなカードを{count}枚強化する",
+    "run.duplicateCard": "カードを{count}枚選んで複製する",
+    "run.duplicateCard.random": "ランダムなカードを{count}枚複製する",
+    "run.removeCards": "カードを{count}枚選んで取り除く",
+    "run.transformCards": "カードを{count}枚選んで別のカードに変える",
+    "run.offerCards": "カード{count}枚から1枚選んで加える",
+    "run.addRandomCard": "ランダムな{rarity}{type}カードを{count}枚デッキに加える",
+    "run.chance": "{percent}%で{then}",
+    "run.chance.else": "{percent}%で{then}。外れると{else}",
+    "run.chance.miss": "{miss}%で{else}"
   },
   "nodes": {
     "rest": "回復の泉"
@@ -71,6 +96,10 @@
     },
     "evoke": {
       "desc": "紋章の発動効果を起こし、その紋章を消す"
+    },
+    "pierce": {
+      "name": "貫通",
+      "desc": "ブロックにも筋力・弱体・脆弱にも関係なく、敵のHPがそのまま減る"
     }
   },
   "intents": {

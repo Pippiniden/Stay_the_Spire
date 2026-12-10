@@ -429,8 +429,8 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('説明文: 生成', line('zap'), '雷のオーブを生成する');
   // the pack may rename "オーブ" (text.ja.json → ui["orb.any"]); expect the word it uses
   const orb = (s: string) => s.replaceAll('オーブ', c.text.ui['orb.any'] ?? 'オーブ');
-  expect('説明文: 発動', line('dual_cast'), orb('オーブを1個発動する（2回ずつ）'));
-  expect('説明文: すべて発動', line('overload'), orb('オーブをすべて発動する / オーブの枠を1増やす / 廃棄'));
+  expect('説明文: 発動', line('dual_cast'), orb('オーブを1つ発動する（2回ずつ）'));
+  expect('説明文: すべて発動', line('overload'), orb('オーブをすべて発動する / オーブの枠が1つ増える / 廃棄'));
   expect('説明文: ランダム生成', line('chaos'), orb('ランダムなオーブを生成する'));
   expect('用語の説明にオーブ', glossary(c, c.cards.get('zap')!).map(g => g.name), ['雷のオーブ', '生成', '発動']);
 }
@@ -600,7 +600,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   }
   expect('戦闘中に全カードの説明文が作れる', broken, []);
   const t = describeCard(c, c.cards.get('ae_aldhelm_prayer')!, cb).map(l => l.map(p => p.t).join('')).join(' / ');
-  expect('案内文つきのカードの説明文', t, '捨て札のアタックを1枚手札に戻す / 光の剣を1枚手札に加える');
+  expect('案内文つきのカードの説明文', t, '捨て札のアタックを1枚選んで手札に戻す / 光の剣を1枚手札に加える');
 }
 // no card text, in or out of combat, upgraded or enchanted, shows "?", "{…}" or a variable name ("self.block", "target.hp <= 0")
 {

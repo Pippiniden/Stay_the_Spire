@@ -60,6 +60,7 @@ npm run docs    # docs/reference.md と docs/css-guide.md を作り直す
 - `README.md`: エディターの機能、パックの構成、ショップ・イベント・幕・主人公の足し方
 - `docs/reference.md`: 効果・状態・項目の一覧（自動生成）
 - `docs/css-guide.md`: パック CSS の部品とルール（自動生成）
+- `docs/text-style.md`: カード・状態・礼装などの文章の書き方（言い回しの決まり）。文章を書く・直すときは必ず従う
 - `docs/asset-spec.md`: 画像・UIスキン・音の規格
 - `docs/fate-assets.md` / `docs/fate-image-prompts.md`: Fate の素材の一覧と画像生成の指示
 - `docs/enemy-ideas.md`: 敵の案と実装状況

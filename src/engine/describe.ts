@@ -69,7 +69,14 @@ export function describeEffect(c: Content, e: Effect, card: CardDef | null, cb?:
         amount: fmtNum(e, 'amount', e.kind === 'raw' ? 'plain' : 'attack', cb, all ? undefined : target), times: fmtNum(e, 'times', 'plain'),
       });
     }
-    case 'block': return fill(tpl('block'), { amount: fmtNum(e, 'amount', e.raw ? 'plain' : 'block', cb) });
+    case 'loseHp': {
+      // losing HP on an enemy (past block and modifiers) can have its own wording, e.g. a keyword
+      const to = String(e.to ?? 'self');
+      const scope = to === 'self' ? '' : to === 'allEnemies' ? '.all' : to === 'randomEnemy' ? '.random' : '.target';
+      const kw = c.text.keywords.pierce;
+      return fill(tpl(...(scope ? [`loseHp${scope}`] : []), 'loseHp'), { amount: fmtNum(e, 'amount', 'plain', cb, target), pierce: { t: kw?.name ?? '', k: 'kw' } });
+    }
+    case 'block': return fill(tpl('block'),{ amount: fmtNum(e, 'amount', e.raw ? 'plain' : 'block', cb) });
     case 'applyStatus': {
       const id = String(e.status);
       const st = c.statuses.get(id);
@@ -227,6 +234,7 @@ export function glossary(c: Content, card: CardDef): { name: string; desc: strin
   const walk = (list: Effect[]) => {
     for (const e of list) {
       if ((e.op === 'applyStatus' || e.op === 'removeStatus' || e.op === 'multiplyStatus') && e.status !== '$self') { const s = c.statuses.get(String(e.status)); if (s) add(s.name, s.desc.replace(/\{stacks\}/g, typeof e.stacks === 'number' ? String(Math.abs(e.stacks)) : '〈重ねた数〉')); }
+      if (e.op === 'loseHp' && e.to && e.to !== 'self' && c.text.keywords.pierce) add(c.text.keywords.pierce.name, c.text.keywords.pierce.desc);
       if (e.op === 'channel' && e.orb) { const o = c.orbs.get(String(e.orb)); if (o) add(o.name, orbDesc(c, o.id).replace(/\n/g, '。')); }
       if (e.op === 'channel' && c.text.keywords.channel) add(c.text.keywords.channel.name, c.text.keywords.channel.desc);
       if ((e.op === 'evoke' || e.op === 'channel') && c.text.keywords.evoke) add(c.text.keywords.evoke.name, c.text.keywords.evoke.desc);
