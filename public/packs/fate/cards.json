@@ -1,6 +1,6 @@
 [
-  {"id":"ae_strike","name":"光剣の一閃","type":"attack","rarity":"starter","cost":1,"target":"enemy","pools":["aethelstan"],"art":"card.gen_sword_target","effects":[{"op":"damage","amount":6}],"upgrade":{"effects":[{"op":"damage","amount":9}]}},
-  {"id":"ae_defend","name":"王の守り","type":"skill","rarity":"starter","cost":1,"target":"self","pools":["aethelstan"],"art":"card.gen_shield_line","effects":[{"op":"block","amount":5}],"upgrade":{"effects":[{"op":"block","amount":8}]}},
+  {"id":"ae_strike","name":"光剣の一閃","type":"attack","rarity":"starter","cost":1,"target":"enemy","pools":["aethelstan"],"art":"card.ae_strike","effects":[{"op":"damage","amount":6}],"upgrade":{"effects":[{"op":"damage","amount":9}]}},
+  {"id":"ae_defend","name":"王の守り","type":"skill","rarity":"starter","cost":1,"target":"self","pools":["aethelstan"],"art":"card.ae_defend","effects":[{"op":"block","amount":5}],"upgrade":{"effects":[{"op":"block","amount":8}]}},
   {"id":"ae_seax","name":"サクスの冴え","type":"skill","rarity":"starter","cost":1,"target":"none","pools":["aethelstan"],"art":"card.ae_seax","effects":[{"op":"channel","orb":"essex"}],"upgrade":{"cost":0}},
   {"id":"ae_decree","name":"統一の号令","type":"skill","rarity":"starter","cost":1,"target":"none","pools":["aethelstan"],"art":"card.ae_decree","effects":[{"op":"evoke","times":2}],"upgrade":{"cost":0}},
   {"id":"ae_thrown_blade","name":"光剣投擲","type":"attack","rarity":"common","cost":1,"target":"enemy","pools":["aethelstan"],"art":"card.ae_thrown_blade","effects":[{"op":"damage","amount":7},{"op":"channel","orb":"essex"}],"upgrade":{"effects":[{"op":"damage","amount":10},{"op":"channel","orb":"essex"}]}},
