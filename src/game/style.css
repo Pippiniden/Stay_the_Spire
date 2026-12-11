@@ -142,6 +142,7 @@ img { display: block; max-width: 100%; }
   repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 98px),
   linear-gradient(#161922, #0c0d12); }
 [data-bind="title.name"] { justify-content: center; font-family: var(--f-display); font-weight: 800; font-size: 40px; letter-spacing: .14em; color: var(--c-parchment); text-shadow: 0 0 24px rgba(232,145,58,.45), 0 2px 0 #000; }
+[data-bind="title.name"].title-logo img { width: 100%; height: 100%; object-fit: contain; }
 [data-bind="title.sub"] { justify-content: center; font-size: 11px; letter-spacing: .32em; color: var(--c-muted); }
 [data-bind="title.intro"] { text-align: center; }
 [data-bind="title.intro"] b { color: var(--c-parchment); font-family: var(--f-display); font-size: 15px; }
