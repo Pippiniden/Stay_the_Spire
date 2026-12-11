@@ -17,6 +17,7 @@ export type ParamType =
   | 'target'
   | 'relic' | 'encounter' | 'page' | 'potion' | 'event'   // run effects: relic id, encounter id, event page id, potion id, event id
   | 'orb'        // orb id
+  | 'enemy'      // enemy id
   | 'effects';   // nested effect list
 
 export interface ParamSpec {
@@ -425,6 +426,19 @@ export const EFFECTS: Record<string, EffectOp> = {
     },
     defaultTo: null,
     run(cb, ctx, e) { for (const o of cb.pickOrbs(String(e.which ?? 'first'), num(e, 'count', ctx, 1), e.orb ? String(e.orb) : '', ctx)) cb.removeOrb(o); },
+  },
+
+  /* ----- enemies ----- */
+  summon: {
+    label: '敵を呼び出す', group: 'flow',
+    params: {
+      enemy: { type: 'enemy', required: true, label: '敵' },
+      count: { type: 'num', default: 1, label: '数' },
+      max: { type: 'num', default: 0, label: '同じ敵の上限', help: '生きている同じ敵がこの数になったら呼ばない（0 = 上限なし）' },
+    },
+    defaultTo: null,
+    text: '敵を{count}体呼び出す',
+    run(cb, ctx, e) { cb.summon(String(e.enemy), num(e, 'count', ctx, 1), num(e, 'max', ctx, 0), ctx.source.side === 'enemy' ? ctx.source : undefined); },
   },
 
   /* ----- flow ----- */

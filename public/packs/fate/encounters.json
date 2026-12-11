@@ -1,7 +1,6 @@
 [
   {"id":"b_fork_bomb","pool":"boss","enemies":["twin_daemon","twin_daemon"],"acts":[1],"bg":"bg.boss"},
   {"id":"b_aegis","pool":"boss","enemies":["utixorabbit"],"acts":[1],"bg":"bg.boss"},
-  {"id":"b2_hex_queen","pool":"boss","enemies":["shade","hex_queen","shade"],"acts":[2],"bg":"bg.boss"},
   {"id":"b2_wraith_king","pool":"boss","enemies":["wraith_king"],"acts":[2],"bg":"bg.boss"},
   {"id":"b_dragon","$patch":true,"bg":"bg.boss"},
   {"id":"b2_warden","$patch":true,"bg":"bg.boss"},
@@ -36,5 +35,6 @@
   {"id":"b3_twin_stars","pool":"boss","enemies":["pulse","quasar"],"bg":"bg.boss_act3","acts":[3]},
   {"id":"e4_flamegate","pool":"elite","enemies":["x4_flamegate"],"acts":[4]},
   {"id":"e4_icebreaker","pool":"elite","enemies":["x4_icebreaker"],"acts":[4]},
-  {"id":"b4_sovereign","pool":"boss","enemies":["x4_sovereign"],"acts":[4],"bg":"bg.boss_act4"}
+  {"id":"b4_sovereign","pool":"boss","enemies":["x4_sovereign"],"acts":[4],"bg":"bg.boss_act4"},
+  {"id":"b2_dutchman","pool":"boss","enemies":["flying_dutchman"],"bg":"bg.boss","acts":[2]}
 ]

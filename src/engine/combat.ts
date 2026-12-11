@@ -132,6 +132,10 @@ export class Combat {
   private events: CombatEvent[] = [];
   private frames: Frame[] = [];
   private uidSeq = 100000;
+  /** uid of the next enemy that joins (also during the fight: the summon effect) */
+  private enemySeq = 10;
+  /** enemy HP multiplier from ascension */
+  private enemyHpMul: number;
   private counters = new Map<string, number>();
   /** simulator / search: skip the per-step snapshots, so the public API returns no frames (about 20% faster) */
   headless = false;
@@ -162,6 +166,7 @@ export class Combat {
     this.asc = clampAsc(content, s.asc ?? 0);
     const am = ascMods(content, this.asc), pool = s.pool ?? 'normal';
     this.enemyDamageMul = am.enemyDamage[pool];
+    this.enemyHpMul = am.enemyHp[pool];
     const ch = content.characters.get(s.charId)!;
     this.player = { uid: 1, side: 'player', def: s.charId, name: ch.name, hp: s.hp, maxHp: s.maxHp, block: 0, statuses: {}, alive: true, hpLostThisTurn: 0 };
     this.maxEnergy = ch.energy;
@@ -170,17 +175,44 @@ export class Combat {
     this.relics = [...s.relics];
     this.potions = [...(s.potions ?? [])];
     for (const [id, n] of Object.entries(s.relicUses ?? {})) if (content.relics.get(id)?.use?.per !== 'battle') this.relicUses[id] = n;
-    s.enemies.forEach((id, i) => {
-      const d = content.enemies.get(id)!;
-      const hp = Math.max(1, Math.round(this.ai.int(d.hp[0], d.hp[1]) * am.enemyHp[pool]));
-      const st: Record<string, number> = { ...(d.statuses || {}) };
-      for (const [k, n] of Object.entries(s.enemyStatuses ?? {})) if (content.statuses.has(k)) st[k] = (st[k] ?? 0) + n;
-      this.enemies.push({ uid: 10 + i, side: 'enemy', def: id, name: d.name, hp, maxHp: hp, block: 0, statuses: st, alive: true, history: [], hpLostThisTurn: 0 });
-    });
+    for (const id of s.enemies) {
+      const e = this.newEnemy(id);
+      for (const [k, n] of Object.entries(s.enemyStatuses ?? {})) if (content.statuses.has(k)) e.statuses[k] = (e.statuses[k] ?? 0) + n;
+      this.enemies.push(e);
+    }
     const deck = s.deck.map(c => ({ ...c, vars: c.vars ? { ...c.vars } : undefined }));
     this.rng.shuffle(deck);
     const innate = deck.filter(c => this.view(c).keywords?.includes('innate'));
     this.drawPile = [...deck.filter(c => !innate.includes(c)), ...innate];
+  }
+
+  private newEnemy(id: string): Combatant {
+    const d = this.content.enemies.get(id)!;
+    const hp = Math.max(1, Math.round(this.ai.int(d.hp[0], d.hp[1]) * this.enemyHpMul));
+    return { uid: this.enemySeq++, side: 'enemy', def: id, name: d.name, hp, maxHp: hp, block: 0, statuses: { ...(d.statuses || {}) }, alive: true, history: [], hpLostThisTurn: 0 };
+  }
+
+  /** add enemies during the fight. A dead enemy's place is reused (the same kind first); otherwise the newcomer
+      stands on the side of `by` with fewer enemies, as long as the formations have room */
+  summon(id: string, count: number, max: number, by?: Combatant) {
+    if (!this.content.enemies.has(id)) return;
+    const room = Math.max(...Object.keys(this.content.rules.formations).map(Number));
+    for (let i = 0; i < count && !this.over; i++) {
+      if (max > 0 && this.enemies.filter(e => e.alive && e.def === id).length >= max) return;
+      let at = this.enemies.findIndex(e => !e.alive && e.def === id);
+      if (at < 0) at = this.enemies.findIndex(e => !e.alive);
+      if (at < 0 && this.enemies.length >= room) return;
+      const e = this.newEnemy(id);
+      if (at >= 0) this.enemies[at] = e;
+      else {
+        const b = by ? this.enemies.indexOf(by) : -1;
+        if (b < 0) this.enemies.push(e);
+        else this.enemies.splice(b <= this.enemies.length - 1 - b ? b : b + 1, 0, e);
+      }
+      this.emit({ t: 'summon', target: e.uid });
+      this.fire('battleStart', e);
+      if (e.alive && !this.over) this.chooseIntent(e);
+    }
   }
 
   /* ===== public API (each returns the frames to animate) ===== */
@@ -315,7 +347,9 @@ export class Combat {
     this.phase = 'enemy';
     this.emit({ t: 'turn', side: 'enemy', turn: this.turn });
     this.checkpoint();
-    for (const e of this.enemies) {
+    // enemies summoned during this turn wait until the next one
+    const acting = [...this.enemies];
+    for (const e of acting) {
       if (!e.alive || this.over) continue;
       if (!this.flags(e).has('retainBlock')) e.block = 0;
       e.hpLostThisTurn = 0;
@@ -332,7 +366,7 @@ export class Combat {
       this.checkpoint();
     }
     if (this.over) return this.flush();
-    for (const e of this.enemies) {
+    for (const e of acting) {
       if (!e.alive) continue;
       this.fire('turnEnd', e);
       this.decay(e, 'turnEnd');
@@ -972,6 +1006,14 @@ export class Combat {
     this.emit({ t: 'death', target: t.uid });
     if (t.side === 'player') { this.phase = 'lost'; this.over = true; this.emit({ t: 'end', result: 'lost' }); return; }
     this.fire('death', t);
+    // minions (summoned crew and the like) leave once nobody else is left to lead them
+    if (!this.flags(t).has('minion') && this.enemies.every(e => !e.alive || this.flags(e).has('minion'))) {
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        e.alive = false; e.hp = 0; e.block = 0;
+        this.emit({ t: 'death', target: e.uid });
+      }
+    }
     if (this.enemies.every(e => !e.alive) && !this.over) {
       this.over = true;
       this.phase = 'won';

@@ -679,6 +679,7 @@ export type CombatEvent =
   | { t: 'draw'; cards: number[] }
   | { t: 'exhaust'; cards: number[] }
   | { t: 'death'; target: number }
+  | { t: 'summon'; target: number }
   | { t: 'turn'; side: 'player' | 'enemy'; turn: number }
   | { t: 'energy'; amount: number }
   | { t: 'relic'; relic: string }

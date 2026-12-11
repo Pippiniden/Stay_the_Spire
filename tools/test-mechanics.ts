@@ -479,6 +479,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
     removeOrb: [{ op: 'removeOrb', orb: 'plasma' }, (cb, b) => [[orbIds(cb).filter(x => x === 'plasma').length, cb.energy], [b.plasma - 1, b.energy]]],
     forEach: [{ op: 'forEach', effects: [{ op: 'damage', amount: 3, kind: 'raw', to: 'target' }] }, (cb, b) => [cb.enemies[0].hp, b.ehp - 3]],
     repeat: [{ op: 'repeat', times: 2, effects: [{ op: 'block', amount: 1, raw: true }] }, (cb, b) => [cb.player.block, b.block + 2]],
+    summon: [{ op: 'summon', enemy: 'dummy' }, cb => [cb.enemies.length, 2]],
     if: [{ op: 'if', cond: 'orbs.slots > 0 && orbs.plasma == 1', then: [{ op: 'block', amount: 1, raw: true }], else: [{ op: 'loseHp', amount: 9 }] }, (cb, b) => [cb.player.block, b.block + 1]],
     lifesteal: [{ op: 'lifesteal', amount: 4 }, (cb, b) => [[cb.enemies[0].hp, cb.player.hp], [b.ehp - 4, b.hp + 4]]],
     execute: [{ op: 'execute', amount: 3 }, (cb, b) => [cb.enemies[0].hp, b.ehp - 3]],
@@ -1262,6 +1263,44 @@ if (c.characters.has('tiberius')) {
       if (/(^|[^0-9])ダメージを与える|ブロックを得る|を得る$|\{\d\}/.test(t)) expect(`家康札: ${d.name}${up ? '+' : ''} の図鑑の文に数字が抜けている: ${t}`, true, false);
     }
   }
+}
+
+// 召喚と手下（さまよえるオランダ人）
+{
+  const make = (seed = 1) => {
+    const deck: CardInst[] = Array.from({ length: 8 }, () => ({ uid: uid++, id: 'strike', up: false }));
+    const cb = new Combat(c, { charId: char, hp: 500, maxHp: 500, deck, relics: [], enemies: ['flying_dutchman'], seeds: { battle: seed, ai: seed } });
+    cb.start();
+    return cb;
+  };
+  const ids = (cb: Combat) => cb.enemies.map(e => e.def);
+  const cb = make();
+  const boss = cb.enemies[0];
+  cb.endTurn();
+  expect('召喚: 船長をはさんで亡霊2体', ids(cb), ['drowned_sailor', 'flying_dutchman', 'drowned_sailor']);
+  expect('召喚: 出たターンは動かず、予告はカトラス', [cb.player.hp, cb.enemies[0].intent, cb.enemies[0].statuses.death_charge], [500, 'cutlass', 3]);
+  boss.intent = 'anchor'; cb.endTurn();
+  boss.intent = 'storm'; cb.endTurn();
+  expect('亡霊: 3回目の行動は特攻', [cb.enemies[0].intent, cb.enemies[2].intent], ['kamikaze', 'kamikaze']);
+  boss.intent = 'storm'; cb.endTurn();
+  expect('亡霊: 特攻すると消える', [cb.enemies[0].alive, cb.enemies[2].alive, cb.phase], [false, false, 'player']);
+  boss.intent = 'call'; cb.endTurn();
+  expect('召喚: 倒れた場所に呼び直し、3体のまま', [cb.enemies.length, cb.enemies.filter(e => e.alive).length], [3, 3]);
+  boss.hp = 1; cb.player.statuses = {}; cb.play(cb.hand.findIndex(x => x.id === 'strike'), boss.uid);
+  expect('手下: 船長が倒れると亡霊も消えて勝利', [cb.enemies.some(e => e.alive), cb.phase], [false, 'won']);
+  const sink = make(3);
+  sink.endTurn();
+  sink.enemies[1].intent = 'locker'; sink.endTurn();
+  expect('墓標: 15ダメージと浸水3枚、船長も亡霊もHPを20失う',
+    [500 - 6 * 2 - sink.player.hp, [...sink.hand, ...sink.discard, ...sink.drawPile].filter(x => x.id === 'seawater').length, sink.enemies[1].hp, sink.enemies[0].maxHp - sink.enemies[0].hp],
+    [15, 3, 280, 20]);
+  const hit = make(2);
+  hit.endTurn();
+  const target = hit.enemies[1];
+  for (let i = 0; i < 3; i++) { const k = hit.hand.findIndex(x => x.id === 'strike'); hit.play(k, target.uid); }
+  hit.endTurn();
+  const k = hit.hand.findIndex(x => x.id === 'strike'); const str = target.statuses.strength ?? 0; hit.play(k, target.uid);
+  expect('不屈の意志: 4回目の攻撃で筋力+1', (target.statuses.strength ?? 0) - str, 1);
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

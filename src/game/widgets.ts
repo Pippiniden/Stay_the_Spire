@@ -222,6 +222,8 @@ function drawEnemies(n: Node, app: App) {
   const selected = app.combat?.hand.find(c => c.uid === app.ui.selected);
   const targeting = (!!selected && app.combat!.view(selected).target === 'enemy') || app.ui.potionTarget !== null;
   el.classList.toggle('targeting', targeting);
+  // a summoned enemy can take a dead one's place: drop the boxes nobody owns any more
+  for (const box of el.querySelectorAll<HTMLElement>('.enemy')) if (!v.enemies.some(e => String(e.uid) === box.dataset.uid)) box.remove();
   v.enemies.forEach((e, i) => {
     let box = el.querySelector<HTMLElement>(`.enemy[data-uid="${e.uid}"]`);
     const d = app.content.enemies.get(e.def)!;
@@ -229,15 +231,17 @@ function drawEnemies(n: Node, app: App) {
       box = document.createElement('div');
       box.className = 'enemy';
       box.dataset.uid = String(e.uid);
-      const f = form[i] ?? { x: (i + 0.5) / v.enemies.length, y: 0.85 };
-      const h = (R.sizes[d.size] ?? 0.5) * H * (f.scale ?? 1);
-      Object.assign(box.style, { left: `${f.x * W}px`, top: `${f.y * H}px` });
-      box.innerHTML = `<div class="enemy-intent"></div><div class="enemy-body" style="height:${h}px;margin-bottom:${-(d.footOffset ?? 0) * h}px"></div><div class="enemy-hp"></div><div class="enemy-st"></div>`;
+      box.innerHTML = `<div class="enemy-intent"></div><div class="enemy-body"></div><div class="enemy-hp"></div><div class="enemy-st"></div>`;
       const art = typeof d.art === 'string' ? d.art : d.art.idle;
       box.querySelector('.enemy-body')!.appendChild(img(app.content, art, d.name));
       pressable(box, { tap: () => tapEnemy(app, e.uid), long: () => app.showInfo({ kind: 'enemy', uid: e.uid }) });
       el.appendChild(box);
     }
+    // placed on every draw: summons change how many stand in the formation
+    const f = form[i] ?? { x: (i + 0.5) / v.enemies.length, y: 0.85 };
+    const h = (R.sizes[d.size] ?? 0.5) * H * (f.scale ?? 1);
+    Object.assign(box.style, { left: `${f.x * W}px`, top: `${f.y * H}px` });
+    Object.assign(box.querySelector<HTMLElement>('.enemy-body')!.style, { height: `${h}px`, marginBottom: `${-(d.footOffset ?? 0) * h}px` });
     box.classList.toggle('dead', !e.alive);
     box.classList.toggle('targetable', targeting && e.alive);
     gauge(box.querySelector('.enemy-hp')!, e.hp, e.maxHp, e.block);

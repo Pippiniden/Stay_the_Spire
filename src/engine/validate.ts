@@ -38,6 +38,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
         if (spec.type === 'relic' && !c.relics.has(String(v))) err(kind, id, `${at}: レリック「${v}」がありません`);
         if (spec.type === 'potion' && !c.potions.has(String(v))) err(kind, id, `${at}: ポーション「${v}」がありません`);
         if (spec.type === 'orb' && !c.orbs.has(String(v))) err(kind, id, `${at}: オーブ「${v}」がありません`);
+        if (spec.type === 'enemy' && !c.enemies.has(String(v))) err(kind, id, `${at}: 敵「${v}」がありません`);
         if (spec.type === 'encounter' && !c.encounters.has(String(v))) err(kind, id, `${at}: 遭遇「${v}」がありません`);
         if (spec.type === 'event' && !c.events.has(String(v))) err(kind, id, `${at}: イベント「${v}」がありません`);
         if (spec.type === 'page' && pages && !pages.includes(String(v))) err(kind, id, `${at}: ページ「${v}」がありません`);
