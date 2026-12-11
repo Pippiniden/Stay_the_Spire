@@ -35,6 +35,7 @@
 | `portrait.aethelstan.pinch` | エゼルスタン・「私は……止まりません……！」と決意 | 512×512 | 仮SVG |
 | `portrait.aethelstan.happy` | エゼルスタン・民に向けるような笑顔 | 512×512 | 仮SVG |
 | `select.aethelstan` | エゼルスタンの全身か上半身。亜麻色の大きな編み込み、青い瞳、やや儚げな美少女。ピュアホワイトのドレスにロイヤルブルー・ロイヤルレッドの衣。イメージカラー: ピュアホワイト | 768×768 | なし ※`characters.json` の `selectArt` に書く |
+| `list.<主人公>`（6人分） | 主人公選択の一覧の小さい顔。顔を大きく寄せた絵 | 512×512 | 済 ※`characters.json` の `listArt` に書く |
 | `portrait.raikou.normal` | 源頼光・感情の無い空虚な表情 | 512×512 | 仮SVG |
 | `portrait.raikou.hurt` | 源頼光・「ぐうっ……！」 | 512×512 | 仮SVG |
 | `portrait.raikou.pinch` | 源頼光・**童子切を抜いた姿**（角・第三の眼・裂けた口・狂気の笑み） | 512×512 | 仮SVG |

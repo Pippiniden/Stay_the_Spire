@@ -180,6 +180,8 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
     d.deck.forEach(id => { if (!c.cards.has(id)) err('characters', d.id, `初期デッキのカード「${id}」がありません`); });
     d.relics.forEach(id => { if (!c.relics.has(id)) err('characters', d.id, `レリック「${id}」がありません`); });
     Object.values(d.portrait).forEach(k => asset('characters', d.id, k));
+    asset('characters', d.id, d.selectArt);
+    asset('characters', d.id, d.listArt);
     if (!d.portrait.normal) warn('characters', d.id, '顔グラフィック normal がありません');
     if (!d.cardPools.length) warn('characters', d.id, 'カードプールが空なので報酬にカードが出ません');
     else if (![...c.cards.values()].some(x => x.pools?.some(p => d.cardPools.includes(p)))) err('characters', d.id, `カードプール「${d.cardPools.join(', ')}」のカードがありません`);
