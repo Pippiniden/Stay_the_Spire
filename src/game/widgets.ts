@@ -464,11 +464,14 @@ function pileButton(pile: 'draw' | 'discard' | 'exhaust' | 'hand'): Widget {
 /* ----- registry ----- */
 const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'title.bg': { mount(n) { n.el.classList.add('title-bg'); }, update() {} },
-  'title.name': text(app => app.t('game.title')),
+  // パックに ui.title_logo の絵があれば、ゲーム名の文字の代わりに出す
+  'title.name': { update(n, app) { const name = app.t('game.title'), logo = app.content.assets.has('ui.title_logo'); paint(n.el, (logo ? 'logo:' : '') + name, () => { n.el.innerHTML = ''; n.el.classList.toggle('title-logo', logo); if (logo) n.el.appendChild(img(app.content, 'ui.title_logo', name)); else n.el.textContent = name; }); } },
   'title.sub': text(app => app.t('game.subtitle')),
   'title.portrait': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(img(app.content, ch.portrait.normal, ch.name)); }); } },
   'title.intro': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id + (app.flag('multiChar') ? 'm' : ''), () => { n.el.innerHTML = app.flag('multiChar') ? esc(app.t('title.multiIntro', { n: app.playableCharacters().length })) : `<b>${esc(ch.title ?? '')} ${esc(ch.name)}</b><br>${esc(ch.intro ?? '')}`; }); } },
   'title.start': text(app => app.t('title.start')),
+  // 中断データが無い間は押せない（隠さずに出しておくと、下のボタンの位置がずれない）
+  'title.continue': { update(n, app) { const b = n.el as HTMLButtonElement; b.textContent = app.t('title.continue'); b.disabled = !app.flag('hasSave'); } },
   'menu.button': { update(n, app) { n.el.hidden = !app.flag('menu'); paint(n.el, 'menu', () => { n.el.innerHTML = '<span class="burger"><i></i><i></i><i></i></span>'; n.el.setAttribute('aria-label', app.t('menu.title')); }); } },
   'codex.button': { update(n, app) { n.el.hidden = !app.flag('codex'); paint(n.el, 'codex', () => { n.el.textContent = app.content.text.ui['codex.title'] ?? '図鑑'; }); } },
   'sound.toggle': { update(n, app) { paint(n.el, String(app.sound.muted), () => { n.el.innerHTML = `<span class="snd ${app.sound.muted ? 'off' : 'on'}"></span>`; n.el.setAttribute('aria-label', app.t(app.sound.muted ? 'sound.off' : 'sound.on')); }); } },

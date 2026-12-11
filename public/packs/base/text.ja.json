@@ -3,6 +3,7 @@
     "game.title": "灯火の回廊",
     "game.subtitle": "RogueLite Card Game Engine & Editor",
     "title.start": "はじめから",
+    "title.continue": "つづきから",
     "title.multiIntro": "{n}人の主人公から1人を選んで回廊に挑む。",
     "sound.on": "音を消す",
     "sound.off": "音を出す",

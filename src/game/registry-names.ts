@@ -38,6 +38,7 @@ export const WIDGET_INFO = {
   'title.bg': '背景（theme.backgrounds の画面ごとの絵）',
   'title.name': 'ゲームのタイトル',
   'title.sub': 'サブタイトル',
+  'title.continue': 'つづきから（中断データが無い間は押せない）',
   'title.portrait': '最初の主人公の顔',
   'title.intro': '主人公の紹介',
   'title.start': '「はじめから」ボタンの文字',

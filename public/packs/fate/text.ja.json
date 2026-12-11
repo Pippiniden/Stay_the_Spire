@@ -14,6 +14,8 @@
     "reward.keyInstead": "データキャッシュの礼装の代わりに取る",
     "reward.leaveRelic": "礼装を置いて進む",
     "result.lost": "DELETED",
+    "title.start": "New Game",
+    "title.continue": "Load Game",
     "title.multiIntro": "",
     "hud.actStart": "第{act}層",
     "run.gainRelic.random": "ランダムな{rarity}礼装を得る",
