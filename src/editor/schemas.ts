@@ -92,7 +92,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'modifiers', key: 'modifiers', label: '数値の補正', help: '値の式では stacks（この状態の量）が使える' },
       { k: 'triggers', key: 'triggers', label: 'トリガー', help: '「この状態自身（$self）」を増減・削除すると、使い切りの状態が作れる' },
       { k: 'enum', key: 'vfx', label: '付いた時の演出', options: vfxNames, empty: 'なし' },
-      { k: 'text', key: 'face', label: '主人公の表情', help: 'この状態が付いている間、主人公の顔をこの名前の表情にする（顔グラフィックに同じ名前の表情を足す）。空なら変えない' },
+      { k: 'text', key: 'face', label: '主人公の表情', help: 'この状態が付いている間、主人公の顔をこの名前の表情にする（顔グラフィックに同じ名前の表情を足す）。「名前_hurt」「名前_pinch」「名前_happy」の表情も足すと、この状態の間の被弾・ピンチ・喜びの顔になる。空なら変えない' },
     ],
   },
 

@@ -150,7 +150,7 @@ export interface StatusDef {
   triggers?: Trigger[];
   /** vfx preset played when gained */
   vfx?: string;
-  /** the player's face (a portrait key such as "wrath") shown while the player has this status */
+  /** the player's face (a portrait key such as "wrath") shown while the player has this status; "wrath_hurt" / "wrath_pinch" / "wrath_happy" are used for those moods when the character has them */
   face?: string;
 }
 
