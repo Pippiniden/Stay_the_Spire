@@ -157,6 +157,7 @@
   {"id":"slime","$patch":true,"name":"スパムデータ","art":"card.gen_skull_virus"},
   {"id":"dazed","$patch":true,"name":"ノイズ","art":"card.gen_cracks"},
   {"id":"burn","$patch":true,"name":"熱暴走","art":"card.gen_explosion"},
+  {"id":"seawater","name":"浸水","type":"status","rarity":"special","cost":1,"target":"none","art":"card.gen_cycle","keywords":["exhaust"],"effects":[],"handTriggers":[{"on":"turnEnd","effects":[{"op":"loseHp","amount":3,"to":"self"}]}],"text":"ターン終了時に手札にあるとHPを3失う"},
   {"id":"regret","$patch":true,"name":"未練コード","art":"card.gen_chains"},
   {"id":"ascenders_bane","$patch":true,"name":"追跡タグ","art":"card.gen_chains","text":""},
   {"id":"tib_strike","name":"ケントゥリオ、行け","type":"attack","rarity":"starter","cost":1,"target":"enemy","pools":["tiberius"],"art":"card.gen_slash_arc","upgrade":{"effects":[{"op":"damage","amount":9}]},"effects":[{"op":"damage","amount":6}]},

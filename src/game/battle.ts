@@ -115,6 +115,11 @@ async function playFrame(app: App, f: Frame) {
         wait = Math.max(wait, 260);
         break;
       }
+      case 'summon':
+        app.vfx.play(defOf(ev.target)?.vfx?.buff ?? 'enemy.buff', enemyEl(app, ev.target));
+        app.sound.se('buff');
+        wait = Math.max(wait, 420);
+        break;
       case 'death': {
         const def = defOf(ev.target);
         app.vfx.play(def?.vfx?.death ?? 'enemy.death', enemyEl(app, ev.target)?.closest('.enemy') as HTMLElement);

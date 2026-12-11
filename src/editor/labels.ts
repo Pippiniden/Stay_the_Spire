@@ -20,6 +20,7 @@ export const FLAGS: Opt[] = [
   ['cannotPlay:skill', 'スキルを使えない'],
   ['cannotPlay:power', 'パワーを使えない'],
   ['hidden', '状態アイコンに出さない'],
+  ['minion', '手下: ほかの敵がいなくなると一緒に消える（敵に付ける）'],
   ['retainHand', 'ターン終了時に手札を捨てない（エセリアルは消える）'],
 ];
 export const STATS: Opt[] = [

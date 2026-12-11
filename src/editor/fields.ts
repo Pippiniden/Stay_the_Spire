@@ -263,7 +263,7 @@ function defaultsFor(op: string, o: EffOpts, keepTo?: unknown): Effect {
   for (const [k, s] of Object.entries(reg[op]?.params ?? {})) {
     if (k === 'to') continue;
     if (s.required) e[k] = s.default ?? (s.type === 'num' ? 1 : s.type === 'effects' ? [] : s.type === 'status' ? 'strength' : s.type === 'card' || s.type === 'cardOrSelf' ? (ed.project.ids('cards')[0] ?? '')
-      : s.type === 'encounter' ? (ed.project.ids('encounters')[0] ?? '') : s.type === 'event' ? (ed.project.ids('events')[0] ?? '') : s.type === 'page' ? (o.pages?.()[0] ?? 'start') : '');
+      : s.type === 'enemy' ? (ed.project.ids('enemies')[0] ?? '') : s.type === 'encounter' ? (ed.project.ids('encounters')[0] ?? '') : s.type === 'event' ? (ed.project.ids('events')[0] ?? '') : s.type === 'page' ? (o.pages?.()[0] ?? 'start') : '');
     else if (s.type === 'effects') e[k] = [];
   }
   if (keepTo && reg[op]?.params.to) e.to = keepTo as Effect['to'];
@@ -284,6 +284,7 @@ function paramControl(e: Effect, k: string, s: ParamSpec, redraw: () => void, ca
     case 'relic': return select(String(e[k] ?? ''), idOptions('relics', s.help ?? '（ランダム）'), v => set(v || undefined));
     case 'orb': return select(String(e[k] ?? ''), idOptions('orbs', s.required ? undefined : '（指定なし）'), v => set(v || undefined));
     case 'encounter': return select(String(e[k] ?? ''), ed.project.merged('encounters').map(({ item }) => [item.id, `${item.id}（${(item.enemies as string[] ?? []).map(x => (ed.project.find('enemies', x)?.item.name as string) ?? x).join('・')}）`] as Opt), v => set(v));
+    case 'enemy': return select(String(e[k] ?? ''), idOptions('enemies'), v => set(v));
     case 'page': return select(String(e[k] ?? ''), (o.pages?.() ?? []).map(p => [p, p] as Opt), v => set(v));
     case 'event': return select(String(e[k] ?? ''), idOptions('events'), v => set(v));
     case 'target': {

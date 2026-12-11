@@ -87,5 +87,8 @@
   {"id":"ie_shikami","name":"しかみ像","kind":"buff","stacking":"intensity","desc":"HPを失うたびに天下を{stacks}得る","triggers":[{"on":"damaged","effects":[{"op":"applyStatus","status":"ie_tenka","stacks":"stacks","to":"self"}]}],"icon":"status.ie_shikami"},
   {"id":"ie_zashite","name":"座して喰らふは徳の川","kind":"buff","stacking":"intensity","desc":"ターン開始時に、天下が10以上ならエネルギーを{stacks}得てカードを{stacks}枚引く（その時に得る天下も数える）","triggers":[{"on":"turnDrawn","when":"self.ie_tenka >= 10","effects":[{"op":"gainEnergy","amount":"stacks"},{"op":"draw","count":"stacks"}]}],"icon":"status.ie_zashite"},
   {"id":"ie_gongen","name":"東照大権現","kind":"buff","stacking":"counter","desc":"受ける攻撃のダメージが、天下3につき1減る","modifiers":[{"stat":"attackTaken","op":"add","value":"0 - floor(self.ie_tenka / 3)"}],"icon":"status.ie_gongen"},
-  {"id":"ie_ikun","name":"東照公御遺訓","kind":"buff","stacking":"intensity","flags":["endure"],"desc":"HPが0になる代わりにHP1で踏みとどまる（あと{stacks}回）","icon":"status.ie_ikun"}
+  {"id":"ie_ikun","name":"東照公御遺訓","kind":"buff","stacking":"intensity","flags":["endure"],"desc":"HPが0になる代わりにHP1で踏みとどまる（あと{stacks}回）","icon":"status.ie_ikun"},
+  {"id":"unbroken_will","name":"不屈の意志","icon":"status.angry","kind":"buff","stacking":"intensity","triggers":[{"on":"attacked","when":"amount > 0","if":{"every":4},"effects":[{"op":"applyStatus","status":"strength","stacks":"stacks","to":"self"}]}],"desc":"攻撃でHPを4回失うたびに、筋力を{stacks}得る"},
+  {"id":"death_charge","name":"特攻まで","icon":"status.fuse","kind":"buff","stacking":"counter","decay":"turnEnd","desc":"{stacks}回目の行動で特攻し、自分も消える"},
+  {"id":"ghost_crew","name":"亡霊船の乗組員","icon":"status.intangible","kind":"buff","stacking":"counter","flags":["minion"],"desc":"船長が倒れると、一緒に消える"}
 ]
