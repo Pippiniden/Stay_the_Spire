@@ -254,6 +254,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'tags', key: 'cardPools', label: 'カードプール', help: 'カードとレリックの報酬を引くプール。カード側の「報酬プール」と合わせる', suggest: pools },
       { k: 'custom', render: obj => portraitEditor(obj) },
       { k: 'asset', key: 'selectArt', label: '選択画面の大きな絵（任意）', prefix: 'portrait' },
+      { k: 'asset', key: 'listArt', label: '選択画面の一覧の顔（任意）', prefix: 'portrait' },
       { k: 'int', key: 'potionSlots', label: 'ポーションの枠の数', optional: true, help: '空ならルールの値' },
       { k: 'refList', key: 'potions', label: '最初のポーション', to: 'potions' },
       { k: 'int', key: 'orbSlots', label: 'オーブの枠の数', optional: true, help: 'オーブを使う主人公だけ。空・0ならオーブなし（効果「オーブの枠を増減する」で増やせる）' },

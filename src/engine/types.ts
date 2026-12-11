@@ -340,6 +340,8 @@ export interface CharacterDef {
   portrait: Record<string, string>;
   /** large art for the character select screen (falls back to portrait.normal) */
   selectArt?: string;
+  /** face in the character select list (falls back to portrait.normal) */
+  listArt?: string;
   intro?: string;
   /** UI accent colour for this character */
   color?: string;

@@ -529,7 +529,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           b.type = 'button';
           b.className = `cs-pick portrait${ch.id === app.ui.charId ? ' on' : ''}`;
           b.style.setProperty('--accent', ch.color ?? 'var(--c-ember)');
-          b.appendChild(img(app.content, ch.portrait.normal, ch.name));
+          b.appendChild(img(app.content, ch.listArt ?? ch.portrait.normal, ch.name));
           b.setAttribute('aria-label', ch.name);
           b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.charId = ch.id; app.ui.asc = ascUnlocked(app, ch.id); app.sound.se('click'); app.refresh(); });
           n.el.appendChild(b);
