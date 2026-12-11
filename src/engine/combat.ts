@@ -372,6 +372,13 @@ export class Combat {
 
   previewAttack(base: number, target?: Combatant, strengthMul = 1): number { return this.calcAttack(this.player, target, base, strengthMul); }
   previewBlock(base: number): number { return this.calcBlock(this.player, base); }
+  /** run `fn` with the play counters (cardsThisTurn…) as if `inst` were being played: a hand card shows what it would do now */
+  asIfPlayed<T>(inst: CardInst | undefined, fn: () => T): T {
+    if (!inst || !this.hand.includes(inst)) return fn();
+    const saved = { ...this.tally };
+    this.countPlay(this.view(inst));
+    try { return fn(); } finally { this.tally = saved; }
+  }
 
   /** variables available to expressions in effects, conditions and modifiers */
   exprVars(ctx: Pick<EffectCtx, 'source' | 'target' | 'vars' | 'card' | 'cardDef' | 'orb'>): Record<string, number> {
@@ -778,6 +785,8 @@ export class Combat {
     this.decay(this.player, 'turnStart');
     if (this.over) return;
     this.draw(Math.max(0, this.applyMods(this.player, 'drawPerTurn', this.drawPerTurn) - early));
+    // after every turn-start effect and the draw: checks that should see this turn's gains
+    if (!this.over) yield* this.fireGen('turnDrawn', this.player, {}, this.askTurnStart);
   }
   /** draw the innate cards (up to this turn's draw count); returns how many were drawn */
   private drawInnate(): number {
@@ -859,6 +868,10 @@ export class Combat {
     if (lost > 0) {
       const guard = Object.keys(t.statuses).find(s => this.content.statuses.get(s)?.flags?.includes('preventHpLoss'));
       if (guard) { this.emit({ t: 'negated', target: t.uid, status: 'hpLoss', by: guard }); this.addStatus(t, guard, -1); lost = 0; }
+    }
+    if (lost >= t.hp && t.hp > 0) {
+      const endure = Object.keys(t.statuses).find(s => this.content.statuses.get(s)?.flags?.includes('endure'));
+      if (endure) { this.emit({ t: 'negated', target: t.uid, status: 'death', by: endure }); this.addStatus(t, endure, -1); lost = t.hp - 1; }
     }
     t.hp = Math.max(0, t.hp - lost);
     t.hpLostThisTurn = (t.hpLostThisTurn ?? 0) + lost;

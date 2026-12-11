@@ -66,6 +66,7 @@
     "pile.drawTop": "山札の一番上",
     "pile.discard": "捨て札",
     "pile.exhaust": "廃棄",
+    "pile.hand": "手札",
     "pile.all": "すべての山",
     "pile.listTitle": "{pile}（{n}枚）",
     "choice.confirm": "決定（{n}/{max}）",

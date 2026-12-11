@@ -76,7 +76,7 @@ export type EventName =
   | 'battleStart' | 'battleEnd' | 'turnStart' | 'turnEnd'
   | 'cardPlayed' | 'cardDrawn' | 'cardExhausted' | 'cardDiscarded' | 'shuffle'
   | 'attacked' | 'attackDealt' | 'damaged' | 'blockGained' | 'debuffApplied' | 'statusGained' | 'death'
-  | 'potionUsed' | 'orbChanneled' | 'orbEvoked' | 'cardRetained';
+  | 'potionUsed' | 'orbChanneled' | 'orbEvoked' | 'cardRetained' | 'turnDrawn';
 /** whose event fires the trigger, relative to the owner: self (default), opponent, ally, any */
 export type EventBy = 'self' | 'opponent' | 'ally' | 'any';
 export interface Trigger {
@@ -123,6 +123,7 @@ export interface OrbInst { uid: number; id: string; vars?: Record<string, number
  *  noDraw          cannot draw cards
  *  negateDebuff    the next debuff is cancelled and this status loses 1
  *  preventHpLoss   the next HP loss is cancelled and this status loses 1
+ *  endure          HP that would drop to 0 stops at 1 instead and this status loses 1
  *  cannotPlay:<type>  cards of that type cannot be played (attack / skill / power)
  *  hidden          not shown in the status row
  *  retainHand      the hand is not discarded at the end of the turn (ethereal cards still go)
@@ -149,6 +150,8 @@ export interface StatusDef {
   triggers?: Trigger[];
   /** vfx preset played when gained */
   vfx?: string;
+  /** the player's face (a portrait key such as "wrath") shown while the player has this status; "wrath_hurt" / "wrath_pinch" / "wrath_happy" are used for those moods when the character has them */
+  face?: string;
 }
 
 export interface RelicDef {

@@ -457,7 +457,7 @@ function stageStack(app: App, stages: string[], used: number): HTMLElement {
   return box;
 }
 
-function pileButton(pile: 'draw' | 'discard' | 'exhaust'): Widget {
+function pileButton(pile: 'draw' | 'discard' | 'exhaust' | 'hand'): Widget {
   return { update(n, app) { const k = app.view?.[pile].length ?? 0; paint(n.el, String(k), () => { n.el.innerHTML = `<small>${esc(app.t(`pile.${pile}`))}</small><b>${k}</b>`; }); } };
 }
 
@@ -642,6 +642,8 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'pile.draw': pileButton('draw'),
   'pile.discard': pileButton('discard'),
   'pile.exhaust': pileButton('exhaust'),
+  // the hand as a list: a full hand overlaps on the fan, the list shows every card's text
+  'pile.hand': pileButton('hand'),
   'pile.title': text(app => { const p = app.ui.pile; return app.t('pile.listTitle', { pile: app.t(`pile.${p}`), n: (app.view?.[p] ?? []).length }); }),
   'pile.cards': { update(n, app) { const p = app.ui.pile; let list = app.view?.[p] ?? []; if (p === 'draw') list = sortCards(app, list); cardList(app, n.el, list, p + list.map(c => c.uid).join(','), c => app.showInfo({ kind: 'card', card: c })); } },
 

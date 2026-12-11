@@ -211,8 +211,8 @@ img { display: block; max-width: 100%; }
 .energy b { font-family: var(--f-display); font-size: 24px; line-height: 1; }
 .energy small { position: absolute; bottom: 9px; font-size: 10px; font-weight: 700; opacity: .75; }
 .energy.empty { filter: grayscale(.8) brightness(.7); }
-[data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"] { flex-direction: row; gap: 6px; white-space: nowrap; padding-inline: 6px; font-family: var(--f-body); font-size: 12px; border-radius: 8px; background: #1d2028; border-color: #333846; }
-[data-bind="pile.draw"] b, [data-bind="pile.discard"] b, [data-bind="pile.exhaust"] b { font-size: 16px; font-variant-numeric: tabular-nums; }
+[data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"], [data-bind="pile.hand"] { flex-direction: row; gap: 6px; white-space: nowrap; padding-inline: 6px; font-family: var(--f-body); font-size: 12px; border-radius: 8px; background: #1d2028; border-color: #333846; }
+[data-bind="pile.draw"] b, [data-bind="pile.discard"] b, [data-bind="pile.exhaust"] b, [data-bind="pile.hand"] b { font-size: 16px; font-variant-numeric: tabular-nums; }
 [data-bind="battle.endTurn"] { background: linear-gradient(#b8642a, var(--c-emberDeep)); border-color: #e8a060; color: #fff4e2; }
 [data-bind="battle.banner"] { justify-content: center; font-family: var(--f-display); font-size: 24px; font-weight: 800; letter-spacing: .2em; color: var(--c-parchment);
   background: linear-gradient(90deg, transparent, rgba(10,11,15,.88) 20%, rgba(10,11,15,.88) 80%, transparent); pointer-events: none; z-index: 45; animation: bannerIn .25s ease-out; }

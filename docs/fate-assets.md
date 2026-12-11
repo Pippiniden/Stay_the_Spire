@@ -45,6 +45,19 @@
 | `portrait.connla.pinch` | コンラ・「防御が…間に合わない！」と必死 | 512×512 | 仮SVG |
 | `portrait.connla.happy` | コンラ・無邪気に喜ぶ満面の笑み | 512×512 | 仮SVG |
 | `select.connla` | コンラの全身か上半身。青髪ポニーテール、父と同じ赤い瞳、童女とも見えるあどけない7歳の少年。動きやすい軽装とマント、母の指輪。イメージカラー: 紺碧 | 768×768 | なし ※`characters.json` の `selectArt` に書く |
+| `portrait.ieyasu.normal` | 徳川家康・でっぷり太った優しそうな和装のおじいちゃん。のんびりした笑み（通常装備のとき） | 512×512 | 済 |
+| `portrait.ieyasu.hurt` | 徳川家康・「あいたた……」と腰を押さえる | 512×512 | 済 |
+| `portrait.ieyasu.pinch` | 徳川家康・狸の目が鋭く光る、本気の顔 | 512×512 | 済 |
+| `portrait.ieyasu.happy` | 徳川家康・「わっはっは！」と大笑い | 512×512 | 済 |
+| `portrait.ieyasu.sekigahara` | 徳川家康・**関ヶ原装備**の金陀美具足（金ピカの鎧に背中の大きなスラスター）。キリッとした顔 | 512×512 | 済 ※状態「関ヶ原装備」の `face` |
+| `portrait.ieyasu.sekigahara_hurt` | 徳川家康・関ヶ原装備の被弾の顔（構えの間の `hurt`） | 512×512 | 済 |
+| `portrait.ieyasu.sekigahara_pinch` | 徳川家康・関ヶ原装備のHP30%以下の顔（構えの間の `pinch`） | 512×512 | 済 |
+| `portrait.ieyasu.sekigahara_happy` | 徳川家康・関ヶ原装備の勝利・回復の顔（構えの間の `happy`） | 512×512 | 済 |
+| `portrait.ieyasu.osaka` | 徳川家康・**大阪装備**の金陀美具足（肩の大砲・重装甲）。不敵な笑み | 512×512 | 済 ※状態「大阪装備」の `face` |
+| `portrait.ieyasu.osaka_hurt` | 徳川家康・大阪装備の被弾の顔（構えの間の `hurt`） | 512×512 | 済 |
+| `portrait.ieyasu.osaka_pinch` | 徳川家康・大阪装備のHP30%以下の顔（構えの間の `pinch`） | 512×512 | 済 |
+| `portrait.ieyasu.osaka_happy` | 徳川家康・大阪装備の勝利・回復の顔（構えの間の `happy`） | 512×512 | 済 |
+| `select.ieyasu` | 徳川家康の全身か上半身。恰幅のよい狸おじいちゃん、和装、そばに金陀美具足と餅つきの木臼。イメージカラー: 紫 | 768×768 | 済 |
 
 ## 2. オーブ・状態・レリックのアイコン（★★〜★★★）
 

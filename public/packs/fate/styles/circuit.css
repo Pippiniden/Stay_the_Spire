@@ -53,7 +53,7 @@
   animation: c-shine 3.2s ease-in-out infinite;
 }
 @keyframes c-shine { 0%, 40% { background-position: 150% 0, 0 0, 0 0, 0 0; } 100% { background-position: -150% 0, 0 0, 0 0, 0 0; } }
-[data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"], [data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"] {
+[data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"], [data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"], [data-bind="pile.hand"] {
   clip-path: var(--chamfer-sm);
   background: var(--brackets), linear-gradient(180deg, #0d2766, #04102f);
   --brk-c: rgba(111, 240, 255, .7);

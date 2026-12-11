@@ -16,7 +16,7 @@ Slay the Spire 型デッキ構築ローグライトのエンジン＋エディ�
 | `src/game/` | ゲーム画面（`battle.ts`、`run-screens.ts`、`widgets.ts`、`style.css`、`cards.css`、画面配置 `layout.ts` / `qlayout-core.js`） |
 | `src/editor/` | エディター（`editor.html`） |
 | `public/packs/` | ゲームの中身はすべてここ。`index.json` の順に読み、後のパックが同じ ID を上書き（今は `base` → `fate`） |
-| `public/packs/fate/` | Fate パック。主人公はエゼルスタン・源頼光・コンラ・オデュッセウス・ティベリウス。見た目は `styles/cyber.css` と `styles/circuit.css`、画面配置は `layout.qlayout` |
+| `public/packs/fate/` | Fate パック。主人公はエゼルスタン・源頼光・コンラ・オデュッセウス・ティベリウス・徳川家康。見た目は `styles/cyber.css` と `styles/circuit.css`、画面配置は `layout.qlayout` |
 | `tools/` | `check-pack.ts`（データ検査）、`test-mechanics.ts`（戦闘の自動テスト）、`gen-reference.ts`（docs 生成）、`sim/`（難易度シミュ） |
 | `docs/` | 人間向けの資料。下の「読むもの」参照 |
 

@@ -29,7 +29,7 @@ export interface UiState {
   banner: string;
   face: string;
   selected: number | null;   // uid of the selected hand card
-  pile: 'draw' | 'discard' | 'exhaust';
+  pile: 'draw' | 'discard' | 'exhaust' | 'hand';
   busy: boolean;
   restDone: boolean;
   /** character highlighted on the select screen */
@@ -272,9 +272,18 @@ export class App {
     this.refreshBinds('player.face');
   }
   currentFace(): string {
-    if (this.ui.face !== 'normal') return this.ui.face;
     const hp = this.view?.player.hp ?? this.run?.hp ?? 1, max = this.view?.player.maxHp ?? this.run?.maxHp ?? 1;
-    return hp / max <= 0.3 ? 'pinch' : 'normal';
+    const mood = this.ui.face !== 'normal' ? this.ui.face : hp / max <= 0.3 ? 'pinch' : 'normal';
+    // a status with a face (a stance, a form…) picks the face while the player has it;
+    // "<face>_<mood>" (e.g. wrath_hurt) is used when the character has it, else a hurt/happy flash wins over the status face
+    const statuses = this.view?.player.statuses ?? {};
+    for (const [id, n] of Object.entries(statuses)) {
+      const f = n ? this.content.statuses.get(id)?.face : undefined; if (!f) continue;
+      const portrait = this.content.characters.get(this.run?.char ?? this.ui.charId)?.portrait ?? {};
+      if (mood !== 'normal' && portrait[`${f}_${mood}`]) return `${f}_${mood}`;
+      return this.ui.face !== 'normal' ? this.ui.face : f;
+    }
+    return mood;
   }
   banner(text: string, ms = 900) {
     this.ui.banner = text;
