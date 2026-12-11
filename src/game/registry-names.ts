@@ -79,6 +79,7 @@ export const WIDGET_INFO = {
   'pile.draw': '山札ボタン',
   'pile.discard': '捨て札ボタン',
   'pile.exhaust': '廃棄ボタン',
+  'pile.hand': '手札の一覧ボタン（手札をカードの一覧で見る）',
   'pile.title': '山札・捨て札一覧の見出し',
   'pile.cards': '山札・捨て札のカード一覧',
   'choice.prompt': 'カード選択の案内文',

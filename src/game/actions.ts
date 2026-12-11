@@ -64,7 +64,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Act
   },
   abandonRun(app) { app.clearSave(); app.run = null; app.refresh(); },
   toTitle(app) { app.run = null; },
-  showPile(app, args) { app.ui.pile = (args[0] as 'draw' | 'discard' | 'exhaust') || 'draw'; },
+  showPile(app, args) { app.ui.pile = (args[0] as 'draw' | 'discard' | 'exhaust' | 'hand') || 'draw'; },
   endTurn(app) { endTurn(app); },
   confirmChoice(app) { confirmChoice(app); },
   useRelic(app) { const id = app.ui.relicUse; app.ui.relicUse = null; app.refresh(); if (id) useRelic(app, id); return false; },

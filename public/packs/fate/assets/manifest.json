@@ -405,5 +405,19 @@
   "relic.tib_astrolabe": "icon/relic_tib_astrolabe.svg",
   "relic.tib_pilum": "icon/relic_tib_pilum.svg",
   "relic.tib_purse": "icon/relic_tib_purse.svg",
-  "relic.tib_capri": "icon/relic_tib_capri.svg"
+  "relic.tib_capri": "icon/relic_tib_capri.svg",
+  "status.ie_tenka": "icon/status_ie_tenka.svg",
+  "status.ie_normal": "icon/status_ie_normal.svg",
+  "status.ie_seki": "icon/status_ie_seki.svg",
+  "status.ie_osaka": "icon/status_ie_osaka.svg",
+  "status.ie_tenka_next": "icon/status_ie_tenka_next.svg",
+  "status.ie_usu_broken": "icon/status_ie_usu_broken.svg",
+  "status.ie_jinchi": "icon/status_ie_jinchi.svg",
+  "status.ie_heidon": "icon/status_ie_heidon.svg",
+  "status.ie_kannin": "icon/status_ie_kannin.svg",
+  "status.ie_shikami": "icon/status_ie_shikami.svg",
+  "status.ie_zashite": "icon/status_ie_zashite.svg",
+  "status.ie_gongen": "icon/status_ie_gongen.svg",
+  "status.ie_ikun": "icon/status_ie_ikun.svg",
+  "relic.ie_usu": "icon/relic_ie_usu.svg"
 }

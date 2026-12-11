@@ -11,7 +11,7 @@ import { WIDGET_NAMES, ACTION_NAMES, SCREEN_IDS, SKIN_PARTS } from '../game/regi
 
 export interface Issue { sev: 'error' | 'warn'; kind: string; id: string; msg: string }
 
-const EVENTS = ['battleStart', 'battleEnd', 'turnStart', 'turnEnd', 'cardPlayed', 'cardDrawn', 'cardExhausted', 'cardDiscarded', 'shuffle', 'attacked', 'attackDealt', 'damaged', 'blockGained', 'debuffApplied', 'statusGained', 'death', 'potionUsed', 'orbChanneled', 'orbEvoked', 'cardRetained'];
+const EVENTS = ['battleStart', 'battleEnd', 'turnStart', 'turnEnd', 'cardPlayed', 'cardDrawn', 'cardExhausted', 'cardDiscarded', 'shuffle', 'attacked', 'attackDealt', 'damaged', 'blockGained', 'debuffApplied', 'statusGained', 'death', 'potionUsed', 'orbChanneled', 'orbEvoked', 'cardRetained', 'turnDrawn'];
 const STATS = ['attackDealt', 'attackTaken', 'blockGained', 'hpLoss', 'drawPerTurn', 'energyPerTurn', 'healReceived', 'randomTarget'];
 const TARGETS = ['target', 'self', 'allEnemies', 'randomEnemy', 'allAllies', 'all'];
 

@@ -29,7 +29,7 @@ export interface UiState {
   banner: string;
   face: string;
   selected: number | null;   // uid of the selected hand card
-  pile: 'draw' | 'discard' | 'exhaust';
+  pile: 'draw' | 'discard' | 'exhaust' | 'hand';
   busy: boolean;
   restDone: boolean;
   /** character highlighted on the select screen */
@@ -273,6 +273,9 @@ export class App {
   }
   currentFace(): string {
     if (this.ui.face !== 'normal') return this.ui.face;
+    // a status with a face (a stance, a form…) picks the face while the player has it
+    const statuses = this.view?.player.statuses ?? {};
+    for (const [id, n] of Object.entries(statuses)) { const f = n ? this.content.statuses.get(id)?.face : undefined; if (f) return f; }
     const hp = this.view?.player.hp ?? this.run?.hp ?? 1, max = this.view?.player.maxHp ?? this.run?.maxHp ?? 1;
     return hp / max <= 0.3 ? 'pinch' : 'normal';
   }

@@ -15,6 +15,7 @@ export const FLAGS: Opt[] = [
   ['noDraw', 'カードを引けない'],
   ['negateDebuff', '次の弱体を無効にして1減る（結界）'],
   ['preventHpLoss', '次のHP減少を防いで1減る（緩衝）'],
+  ['endure', 'HPが0になる代わりに1で踏みとどまって1減る（戦闘続行）'],
   ['cannotPlay:attack', 'アタックを使えない'],
   ['cannotPlay:skill', 'スキルを使えない'],
   ['cannotPlay:power', 'パワーを使えない'],
@@ -33,6 +34,7 @@ export const EVENTS: Opt[] = [
   ['attacked', '攻撃された時（ブロックされても）'], ['attackDealt', '攻撃した時'], ['damaged', 'HPを失った時'], ['blockGained', 'ブロックを得た時'],
   ['debuffApplied', '相手に弱体を与えた時'], ['statusGained', '状態が増えた時'], ['death', '倒れた時'], ['potionUsed', 'ポーションを使った時'],
   ['orbChanneled', 'オーブを生成した時'], ['orbEvoked', 'オーブを発動した時'], ['cardRetained', 'カードを保留した時（ターン終了時に手札に残った）'],
+  ['turnDrawn', 'ターン開始時にカードを引いた後（ターン開始時の効果がすべて済んでから）'],
 ];
 export const BY: Opt[] = [['self', '自分に起きた時'], ['opponent', '相手に起きた時'], ['ally', '味方に起きた時'], ['any', '誰に起きても']];
 export const INTENTS: Opt[] = [

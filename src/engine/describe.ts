@@ -20,23 +20,26 @@ function fmtNum(e: Effect, key: string, kind: 'attack' | 'block' | 'plain', cb?:
   if (raw === undefined) return { t: '1', k: 'num' };
   if (typeof raw !== 'number' && typeof raw !== 'string') return { t: '' };
   if (hasX(raw)) return { t: 'X', k: 'num' };
-  let base: number;
-  if (isExpr(raw)) {
-    if (!cb) {
-      // outside combat: the value with nothing in play (statuses 0, the card's counters at their start).
-      // A number that is all variable ("self.block") says nothing there: a hand-written text leaves it out
-      const vars: Record<string, number> = { 'card.upgraded': described.inst?.up ? 1 : 0 };
-      for (const [k, n] of Object.entries({ ...(described.def?.vars ?? {}), ...(described.inst?.vars ?? {}) })) vars[`card.${k}`] = Number(n) || 0;
-      const v = Math.floor(evalNum(raw as never, vars));
-      if (!v) return described.text ? { t: '' } : { t: '?', k: 'num' };
-      return { t: String(abs ? Math.abs(v) : v), k: 'num' };
-    }
-    // in combat: the current value, then strength / block modifiers like a plain number
-    base = Math.floor(evalNum(raw as never, cb.exprVars({ source: cb.player, target, vars: {}, card: described.inst, cardDef: described.inst ? described.def : undefined })));
-  } else base = Math.floor(evalNum(raw as never, {}));
-  if (!cb || kind === 'plain') return { t: String(abs ? Math.abs(base) : base), k: 'num' };
-  const v = kind === 'attack' ? cb.previewAttack(base, target, evalNum(e.strengthMul as never, {}, 1)) : cb.previewBlock(base);
-  return { t: String(v), k: v > base ? 'up' : v < base ? 'down' : 'num' };
+  if (isExpr(raw) && !cb) {
+    // outside combat: the value with nothing in play (statuses 0, the card's counters at their start).
+    // A number that is all variable ("self.block") says nothing there: a hand-written text leaves it out
+    const vars: Record<string, number> = { 'card.upgraded': described.inst?.up ? 1 : 0 };
+    for (const [k, n] of Object.entries({ ...(described.def?.vars ?? {}), ...(described.inst?.vars ?? {}) })) vars[`card.${k}`] = Number(n) || 0;
+    const v = Math.floor(evalNum(raw as never, vars));
+    if (!v) return described.text ? { t: '' } : { t: '?', k: 'num' };
+    return { t: String(abs ? Math.abs(v) : v), k: 'num' };
+  }
+  if (!cb) { const base = Math.floor(evalNum(raw as never, {})); return { t: String(abs ? Math.abs(base) : base), k: 'num' }; }
+  // in combat: a hand card shows what it would do if played now (the play counters include it)
+  return cb.asIfPlayed(described.inst, () => {
+    // the current value, then strength / block modifiers like a plain number
+    const base = isExpr(raw)
+      ? Math.floor(evalNum(raw as never, cb.exprVars({ source: cb.player, target, vars: {}, card: described.inst, cardDef: described.inst ? described.def : undefined })))
+      : Math.floor(evalNum(raw as never, {}));
+    if (kind === 'plain') return { t: String(abs ? Math.abs(base) : base), k: 'num' };
+    const v = kind === 'attack' ? cb.previewAttack(base, target, evalNum(e.strengthMul as never, {}, 1)) : cb.previewBlock(base);
+    return { t: String(v), k: v > base ? 'up' : v < base ? 'down' : 'num' };
+  });
 }
 
 function fill(tpl: string, vals: Record<string, Part | Part[]>): Part[] {
@@ -231,6 +234,14 @@ export function glossary(c: Content, card: CardDef): { name: string; desc: strin
   if (card.cost === null && c.text.keywords.unplayable) add(c.text.keywords.unplayable.name, c.text.keywords.unplayable.desc);
   if (card.cost === 'X' && c.text.keywords.X) add(c.text.keywords.X.name, c.text.keywords.X.desc);
   for (const k of card.keywords || []) { const kw = c.text.keywords[k]; if (kw) add(kw.name, kw.desc); }
+  // a hand-written text names statuses the effects may not touch ("同調2以上で使える"): explain those too, in the order they appear
+  if (card.text) {
+    const named = [...c.statuses.values()]
+      .filter(s => s.name && !s.flags?.includes('hidden') && card.text!.includes(s.name))
+      .filter((s, _, all) => !all.some(o => o !== s && o.name.length > s.name.length && o.name.includes(s.name) && !card.text!.split(o.name).join('').includes(s.name)))
+      .sort((a, b) => card.text!.indexOf(a.name) - card.text!.indexOf(b.name));
+    for (const s of named) add(s.name, s.desc.replace(/\{stacks\}/g, '〈重ねた数〉'));
+  }
   const walk = (list: Effect[]) => {
     for (const e of list) {
       if ((e.op === 'applyStatus' || e.op === 'removeStatus' || e.op === 'multiplyStatus') && e.status !== '$self') { const s = c.statuses.get(String(e.status)); if (s) add(s.name, s.desc.replace(/\{stacks\}/g, typeof e.stacks === 'number' ? String(Math.abs(e.stacks)) : '〈重ねた数〉')); }
