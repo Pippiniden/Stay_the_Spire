@@ -114,16 +114,49 @@
 .energy.empty { background: radial-gradient(circle at 50% 40%, #4a6aa0, #0a1c48); }
 .energy.empty::before { animation-play-state: paused; opacity: .4; }
 
-/* ===== カード：四隅の括弧と、種類の色の光 ===== */
-.card { border-radius: 2px; box-shadow: 0 0 0 1px rgba(170, 230, 255, .55), 0 8px 16px rgba(0, 4, 20, .7); }
-.card-in { --brk-c: rgba(111, 240, 255, .8); background: var(--brackets), linear-gradient(180deg, #0a2464, #051440 45%, #030c2c); }
-.card-art { box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .35); }
+/* ===== カード：角を落とした二重の枠（外＝種類の色、内＝濃紺）、六角のコスト =====
+   画像は使わない。重い効果（filter・backdrop-filter・常に動くアニメーション）も使わない。 */
+.card { --fc: #3fe6ff; --fc2: #0e6f8f; --cut: 9cqw; border-radius: 0; box-shadow: none; background: none; }
+.card.ct-skill, .card.ct-power, .card.ct-status, .card.ct-curse { background: none; }
+.card.ct-attack { --fc: #ff5b4a; --fc2: #8a1e18; }
+.card.ct-power { --fc: #ffc83a; --fc2: #8a6410; }
+.card.ct-status, .card.ct-curse { --fc: #b48cff; --fc2: #4a3478; }
+/* 外側の縁。カードの子のコストがはみ出せるよう、切り抜きはカード本体でなく疑似要素にかける */
+.card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--fc) 60%, #fff) 30% 70%, transparent 70%) top / 100% 1.6cqh no-repeat,
+    linear-gradient(160deg, var(--fc), var(--fc2) 45%, var(--fc) 100%);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+/* 右下の斜線飾り（縁の上だけで、文字には重ねない） */
+.card::after {
+  content: ''; position: absolute; right: 7%; bottom: .6%; width: 22%; height: 2.2%; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(-60deg, var(--fc) 0 3px, transparent 3px 6px);
+}
+.card-in {
+  --cut2: 7.5cqw; inset: 2.6%; border-radius: 0;
+  clip-path: polygon(var(--cut2) 0, calc(100% - var(--cut2)) 0, 100% var(--cut2), 100% calc(100% - var(--cut2)), calc(100% - var(--cut2)) 100%, var(--cut2) 100%, 0 calc(100% - var(--cut2)), 0 var(--cut2));
+  background: linear-gradient(180deg, #0a2460, #061646 55%, #041036);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fc) 55%, transparent);
+}
+/* 名前帯：段差のある濃紺と、下に種類の色の線。左はコストの六角の分あける */
+.card-name, .cr-uncommon .card-name { padding: 0 3cqw 0 19cqw; background: linear-gradient(180deg, #13306e, #071a4a 60%, #0b2358); border-bottom: 1px solid var(--fc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+.cr-rare .card-name { background: linear-gradient(180deg, #4a3408, #241804 60%, #3a2806); border-bottom-color: var(--gold); }
+/* 絵と説明の仕切り：種類の色の光る線 */
+.card-art { box-shadow: 0 1px 0 var(--fc), 0 3px 6px -2px var(--fc); }
+.card-type { font-weight: 700; color: #fff; box-shadow: 0 0 0 1px var(--fc); }
 /* 本文：暗い地に白い太字は光がにじんで潰れるので、太さを一段落とし、地を平らな濃紺にする */
 .card-text { font-weight: 500; color: #fff; background: #04102e; letter-spacing: .02em; }
 .card-text b { font-weight: 700; }
-.card-type { font-weight: 700; }
-.card-cost { background: linear-gradient(135deg, #fff8cc, var(--gold) 45%, #b07a08); }
-.cr-rare .card-in { --brk-c: var(--gold); }
+/* コスト：種類の色で塗りつぶした六角に白い数字 */
+.card-cost {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); width: 25cqw; height: 28.5cqw;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 55%, #fff), var(--fc) 40%, var(--fc2));
+  color: #fff; text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, .9);
+}
+/* 戦闘中にコストが下がったカード：基本の濃い緑は塗りの上で読めないので明るい緑にする */
+.card-cost.changed { color: #7dffc4; }
 
 /* ===== マップ ===== */
 .map-lines line { stroke: rgba(111, 240, 255, .5); stroke-dasharray: 1 4; }

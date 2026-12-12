@@ -2,7 +2,7 @@ import type { App } from './app.ts';
 import type { Node } from './layout.ts';
 import type { WidgetName, RunWidgetName } from './registry-names.ts';
 import type { CardInst, Combatant, MapNode } from '../engine/types.ts';
-import { canUpgrade } from '../engine/content.ts';
+import { canUpgrade, cardView } from '../engine/content.ts';
 import { currentNode, reachable, enterNode, takeGold, takeRelic, takeAltRelic, takeKeyRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
 import { statusText, glossary } from '../engine/describe.ts';
 import { img, assetUrl } from './assets.ts';
@@ -321,7 +321,7 @@ function drawInfo(n: Node, app: App) {
     if (info.kind === 'card') {
       const wrap = document.createElement('div'); wrap.className = 'info-card';
       wrap.appendChild(renderCard(c, info.card, { combat: app.combat ?? undefined }));
-      const def = app.combat?.view(info.card) ?? c.cards.get(info.card.id);
+      const def = app.combat?.view(info.card) ?? cardView(c, info.card);
       const g = def ? glossary(c, def) : [];
       const ul = document.createElement('ul'); ul.className = 'info-list';
       ul.innerHTML = g.map(x => `<li><div><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div></li>`).join('');

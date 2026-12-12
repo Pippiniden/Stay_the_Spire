@@ -25,6 +25,7 @@
     "codex.all": "すべて",
     "codex.upgraded": "強化後",
     "codex.base": "強化前",
+    "codex.artZoom": "絵を大きく見る",
     "codex.unknown": "？？？",
     "codex.found": "発見 {n} / {max}",
     "codex.hp": "HP {min}〜{max}",
@@ -240,6 +241,10 @@
     "evoke": {
       "name": "発動",
       "desc": "オーブの発動効果を起こし、そのオーブを消す"
+    },
+    "scry": {
+      "name": "占術",
+      "desc": "山札の上から決まった枚数を見て、好きな枚数を捨て札に送る"
     }
   },
   "effects": {

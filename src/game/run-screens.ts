@@ -9,6 +9,7 @@ import { skinClass } from './skins.ts';
 import { beginBattle, drinkPotion } from './battle.ts';
 import { takeRelicChoice, restActions, doRestAction } from '../engine/run.ts';
 import { glossary } from '../engine/describe.ts';
+import { cardView } from '../engine/content.ts';
 import {
   potionText, shopPrice, removalPrice, buyCard, buyRelic, buyPotion, startRemoval, resolveChoice, choiceCandidates, usePotionOutside, discardPotion,
   eventOptions, chooseEventOption, leaveEvent, describeRun, fillText, eventVars, type RunLog,
@@ -243,7 +244,7 @@ const W: Record<RunWidgetName, Widget> = {
           const s = shopCard(app, it.i); if (!s) return;
           const wrap = document.createElement('div'); wrap.className = 'info-card shop-preview-card';
           wrap.appendChild(renderCard(c, s.card));
-          const def = c.cards.get(s.card.id);
+          const def = cardView(c, s.card);
           const ul = document.createElement('ul'); ul.className = 'info-list';
           ul.innerHTML = (def ? glossary(c, def) : []).map(x => `<li><div><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div></li>`).join('');
           n.el.append(wrap, ul);

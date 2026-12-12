@@ -59,6 +59,8 @@ export interface CardDef {
    *  the card's own. The text describes the card's own effects ({0} = its first), and the enchantment's get generated lines */
   enchBefore?: number;
   enchAfter?: number;
+  /** set by cardView: the enchantment on this card (rules.enchantments id), explained in the glossary */
+  enchId?: string;
 }
 
 /**
