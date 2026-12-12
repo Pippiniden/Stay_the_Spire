@@ -231,6 +231,8 @@ export function glossary(c: Content, card: CardDef): { name: string; desc: strin
   const out: { name: string; desc: string }[] = [];
   const seen = new Set<string>();
   const add = (name: string, desc: string) => { if (!seen.has(name)) { seen.add(name); out.push({ name, desc }); } };
+  const E = card.enchId ? c.rules.enchantments?.[card.enchId] : undefined;
+  if (E?.desc) add(E.name, E.desc);
   if (card.cost === null && c.text.keywords.unplayable) add(c.text.keywords.unplayable.name, c.text.keywords.unplayable.desc);
   if (card.cost === 'X' && c.text.keywords.X) add(c.text.keywords.X.name, c.text.keywords.X.desc);
   for (const k of card.keywords || []) { const kw = c.text.keywords[k]; if (kw) add(kw.name, kw.desc); }
@@ -250,6 +252,8 @@ export function glossary(c: Content, card: CardDef): { name: string; desc: strin
       if (e.op === 'channel' && c.text.keywords.channel) add(c.text.keywords.channel.name, c.text.keywords.channel.desc);
       if ((e.op === 'evoke' || e.op === 'channel') && c.text.keywords.evoke) add(c.text.keywords.evoke.name, c.text.keywords.evoke.desc);
       if (e.op === 'addCard' && e.card !== '$self') { const d = c.cards.get(String(e.card)); if (d) add(d.name, describeCard(c, d).map(l => l.map(p => p.t).join('')).join('。')); }
+      // an effect whose op has its own entry in text keywords (scry etc.) is explained by it
+      { const kw = c.text.keywords[e.op]; if (kw?.name && kw.desc) add(kw.name, kw.desc); }
       for (const k of ['effects', 'then', 'else']) if (Array.isArray(e[k])) walk(e[k] as Effect[]);
     }
   };

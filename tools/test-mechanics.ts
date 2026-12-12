@@ -433,6 +433,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('説明文: すべて発動', line('overload'), orb('オーブをすべて発動する / オーブの枠が1つ増える / 廃棄'));
   expect('説明文: ランダム生成', line('chaos'), orb('ランダムなオーブを生成する'));
   expect('用語の説明にオーブ', glossary(c, c.cards.get('zap')!).map(g => g.name), ['雷のオーブ', '生成', '発動']);
+  expect('用語の説明に占術', glossary(c, c.cards.get('foresight')!).map(g => g.name).includes(c.text.keywords.scry?.name ?? '占術'), true);
 }
 
 /* every combat effect, run by an orb three ways: passive at the end of the turn (no choices: picked automatically),
@@ -619,6 +620,7 @@ const fireEv = (cb: Combat, ev: string) => (cb as unknown as { fire(e: string, s
   expect('戦闘の外: 式の数値は基本の値（暴走）', line('rampage').split(' / ')[0], '8ダメージを与える');
   expect('戦闘の外: 全部が変数の数値は書かない（体当たり）', line('body_slam'), 'ブロック値と同じダメージを与える');
   if (c.rules.enchantments?.overclock) expect('エンチャントしても手書きの説明は残る', line('feed', { ench: 'overclock' }).includes('これで倒すと'), true);
+  if (c.rules.enchantments?.overclock) expect('用語の説明にエンチャント', glossary(c, cardView(c, { id: 'strike', up: false, ench: 'overclock' }))[0]?.name, c.rules.enchantments.overclock.name);
   const inst: CardInst = { uid: 999, id: 'rampage', up: false, vars: { growth: 10 } };
   const cb2 = battle(['rampage']); cb2.player.statuses.strength = 2;
   expect('戦闘中: 式の数値にカードの変数と筋力が乗る（暴走）', txt(describeCard(c, cardView(c, inst), cb2, cb2.enemies[0], inst)).split(' / ')[0], '20ダメージを与える');
@@ -1024,7 +1026,10 @@ if (c.characters.has('tiberius')) {
   };
   const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
   const stock = (cb: Combat) => cb.player.statuses.tib_stock ?? 0;
-  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で余ったエネルギー2が備蓄4に', stock(cb), 4); }
+  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で戦闘開始時の2と余ったエネルギー2の4で備蓄6に', stock(cb), 6); }
+  { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.addStatus(cb.player, 'tib_stock', 5); cb.endTurn(); expect('ティベ: 備蓄5以上なら搾取は減らない', [cb.enemies[0].statuses.tib_tax ?? 0, 100 - cb.enemies[0].hp], [3, 3]); }
+  { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.endTurn(); expect('ティベ: 備蓄5未満なら搾取が1減る', cb.enemies[0].statuses.tib_tax ?? 0, 2); }
+  { const cb = tb(['tib_strike']); cb.addStatus(cb.player, 'tib_treasury', 1); cb.endTurn(); expect('ティベ: 国庫の運用でターン開始時に備蓄1', stock(cb), 1); }
   { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); cb.addStatus(cb.player, 'tib_stock', 30); expect('ティベ: 備蓄は10まで', stock(cb), 10); cb.addStatus(cb.player, 'tib_despot', 1); cb.addStatus(cb.player, 'tib_stock', 5); expect('ティベ: 専制君主で上限なし', stock(cb), 15); }
   {
     const cb = tb(['tib_expense', 'tib_strike']);
@@ -1062,12 +1067,12 @@ if (c.characters.has('tiberius')) {
     const e0 = cb.energy; playOn(cb, 'tib_approve');
     expect('ティベ: 決裁で保留カードを選ぶ', cb.choice?.cards.map(x => x.id), ['tib_pileup']);
     cb.choose([cb.choice!.cards[0].uid]);
-    expect('ティベ: 決裁で積み上がる仕事（4+4）をコストなしで', [100 - cb.enemies[0].hp, e0 - cb.energy], [8, 0]);
+    expect('ティベ: 決裁で積み上がる仕事（5+5）をコストなしで', [100 - cb.enemies[0].hp, e0 - cb.energy], [10, 0]);
   }
   {
     const cb = tb(['tib_finish', 'tib_pileup', 'tib_tomorrow', 'tib_strike', 'tib_strike', 'tib_strike']); cb.endTurn();
     playOn(cb, 'tib_finish');
-    expect('ティベ: 一気に片付けるで保留カードをすべて使う', [100 - cb.enemies[0].hp, cb.player.block], [8, 8]);
+    expect('ティベ: 一気に片付けるで保留カードをすべて使う', [100 - cb.enemies[0].hp, cb.player.block], [10, 8]);
   }
   {
     const cb = tb(['tib_postpone', 'tib_strike', 'tib_defend']); playOn(cb, 'tib_postpone');

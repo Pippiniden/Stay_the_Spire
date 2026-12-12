@@ -37,8 +37,20 @@ export function codexFilter(c: Content) {
     ...c.events.values(), ...chars,
   ]);
   const card = (d: CardDef) => d.codex !== false && (d.pools?.length ? inPools(d.pools)
-    : d.type === 'status' || d.type === 'curse' || sources.includes(`"${d.id}"`));
+    : d.type === 'status' || d.type === 'curse' || madeBy(d, sources));
   return { card, relic, potion };
+}
+
+/** whether this JSON names the card: by id, or by one of its tags (e.g. discover with "tag") */
+function madeBy(d: CardDef, json: string) {
+  return json.includes(`"${d.id}"`) || (d.tags ?? []).some(t => json.includes(`"tag":"${t}"`));
+}
+
+/** pools a card is listed under in the codex: its own, else those of the listed pooled cards that make it ([''] = none) */
+function codexPools(listed: CardDef[], d: CardDef): string[] {
+  if (d.pools?.length) return d.pools;
+  const from = [...new Set(listed.filter(x => x.pools?.length && madeBy(d, JSON.stringify(x))).flatMap(x => x.pools!))];
+  return from.length ? from : [''];
 }
 
 export class SysUi {
@@ -252,11 +264,13 @@ export class SysUi {
   private cardsTab(box: HTMLElement, body: HTMLElement) {
     const c = this.app.content;
     const all = [...c.cards.values()].filter(codexFilter(c).card);
+    const poolMap = new Map(all.map(d => [d.id, codexPools(all, d)]));
+    const poolsOf = (d: CardDef) => poolMap.get(d.id) ?? [''];
     // pool chips: the playable characters' pools first, then the rest
     const order: string[] = [];
     for (const ch of c.characters.values()) for (const p of ch.cardPools) if (!order.includes(p)) order.push(p);
-    for (const d of all) for (const p of d.pools?.length ? d.pools : ['']) if (!order.includes(p)) order.push(p);
-    const pools = order.filter(p => all.some(d => (d.pools?.length ? d.pools : ['']).includes(p)));
+    for (const d of all) for (const p of poolsOf(d)) if (!order.includes(p)) order.push(p);
+    const pools = order.filter(p => all.some(d => poolsOf(d).includes(p)));
     if (this.pool && !pools.includes(this.pool)) this.pool = '';
 
     const bar = document.createElement('div'); bar.className = 'codex-filter';
@@ -277,9 +291,9 @@ export class SysUi {
     }
     if (bar.childElementCount) box.insertBefore(bar, body);
 
-    const list = all.filter(d => !this.pool || (d.pools?.length ? d.pools : ['']).includes(this.pool))
+    const list = all.filter(d => !this.pool || poolsOf(d).includes(this.pool))
       .sort((x, y) => poolIdx(x) - poolIdx(y) || TYPE_ORDER.indexOf(x.type) - TYPE_ORDER.indexOf(y.type) || RARITY_ORDER.indexOf(x.rarity) - RARITY_ORDER.indexOf(y.rarity) || x.name.localeCompare(y.name, 'ja'));
-    function poolIdx(d: CardDef) { const p = d.pools?.[0] ?? ''; const i = order.indexOf(p); return i < 0 ? 999 : i; }
+    function poolIdx(d: CardDef) { const i = order.indexOf(poolsOf(d)[0]); return i < 0 ? 999 : i; }
     this.count(body, 'cards', list.map(d => d.id));
     const grid = document.createElement('div'); grid.className = 'codex-grid card-grid';
     for (const d of list) {
@@ -310,11 +324,24 @@ export class SysUi {
     };
     pair.appendChild(one(false));
     if (d.upgrade) pair.appendChild(one(true));
+    // the card's picture, large; tap for the whole picture
+    const art = document.createElement('button');
+    art.type = 'button'; art.className = 'codex-art';
+    art.setAttribute('aria-label', this.t('codex.artZoom', '絵を大きく見る'));
+    art.appendChild(img(c, d.art, d.name));
+    art.addEventListener('click', () => { this.app.sound.se('click'); this.artView(d); });
     const meta = document.createElement('p'); meta.className = 'codex-meta';
     meta.textContent = [c.text.cardTypes[d.type] ?? d.type, c.text.rarities[d.rarity] ?? d.rarity, ...(d.pools ?? []).map(p => this.poolName(p))].join(' · ');
     const ul = document.createElement('ul'); ul.className = 'info-list';
     ul.innerHTML = glossary(c, d).map(x => `<li><div><b>${esc(x.name)}</b><p>${esc(x.desc)}</p></div></li>`).join('');
-    body.append(pair, meta, ul);
+    body.append(pair, art, meta, ul);
+    this.sub(box);
+  }
+
+  /** the card's picture alone, as large as the screen allows */
+  private artView(d: CardDef) {
+    const { box, body } = this.panel('codex-artview', d.name);
+    body.appendChild(img(this.app.content, d.art, d.name));
     this.sub(box);
   }
 

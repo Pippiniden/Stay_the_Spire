@@ -122,6 +122,7 @@ function cardViewBase(c: Content, inst: Pick<CardInst, 'id' | 'up'> & { ench?: s
     cost: typeof v.cost === 'number' && E.cost ? Math.max(0, v.cost + E.cost) : v.cost,
     effects: [...(E.before ?? []), ...v.effects, ...(E.effects ?? [])],
     keywords: kw,
+    enchId: inst.ench,
     // a hand-written text keeps describing the card's own effects; the added ones get generated lines around it
     ...(v.text && (E.before?.length || E.effects?.length) ? { enchBefore: E.before?.length ?? 0, enchAfter: E.effects?.length ?? 0 } : {}),
   };
