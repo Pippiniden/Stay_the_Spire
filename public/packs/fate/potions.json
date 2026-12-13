@@ -10,5 +10,15 @@
   {"id":"strength_potion","$patch":true,"name":"gain_str(32)"},
   {"id":"poison_potion","$patch":true,"name":"add_poison(32)"},
   {"id":"healing_potion","$patch":true,"name":"heal(32)"},
-  {"id":"fruit_juice","$patch":true,"name":"boost_hp(5);"}
+  {"id":"fruit_juice","$patch":true,"name":"boost_hp(5);"},
+  {"id":"cc_heal16","name":"heal(16)","icon":"potion.heal16","rarity":"common","target":"self","effects":[{"op":"heal","amount":"floor(self.maxHp * 0.1)"}],"mapEffects":[{"op":"heal","amount":"floor(maxHp * 0.1)"}],"desc":"最大HPの10%回復する。戦闘の外でも使える。"},
+  {"id":"cc_gain_mgi","name":"gain_mgi(16)","icon":"potion.gain_mgi","rarity":"common","target":"self","effects":[{"op":"applyStatus","status":"vigor","stacks":8}]},
+  {"id":"cc_view_status","name":"view_status()","icon":"potion.view_status","rarity":"common","target":"self","effects":[{"op":"scry","count":3},{"op":"draw","count":1}]},
+  {"id":"cc_cure","name":"cure()","icon":"potion.cure","rarity":"uncommon","target":"self","effects":[{"op":"removeDebuffs"},{"op":"applyStatus","status":"artifact","stacks":1}]},
+  {"id":"cc_gain_luk","name":"gain_luk(16)","icon":"potion.gain_luk","rarity":"uncommon","target":"self","effects":[{"op":"applyStatus","status":"buffer","stacks":1}]},
+  {"id":"cc_hack","name":"hack(16)","icon":"potion.hack","rarity":"uncommon","target":"all_enemies","effects":[{"op":"applyStatus","status":"weak","stacks":1,"to":"allEnemies"},{"op":"applyStatus","status":"vulnerable","stacks":1,"to":"allEnemies"}]},
+  {"id":"cc_boost_mp","name":"boost_mp(10)","icon":"potion.boost_mp","rarity":"uncommon","target":"self","effects":[{"op":"gainEnergy","amount":1},{"op":"applyStatus","status":"energized","stacks":2}]},
+  {"id":"cc_repair","name":"repair()","icon":"potion.repair","rarity":"uncommon","target":"self","effects":[{"op":"applyStatus","status":"plated_armor","stacks":4}]},
+  {"id":"cc_shock64","name":"shock(64)","icon":"potion.shock64","rarity":"rare","target":"enemy","effects":[{"op":"damage","amount":40,"kind":"raw"}]},
+  {"id":"cc_heal64","name":"heal(64)","icon":"potion.heal64","rarity":"rare","target":"self","effects":[{"op":"heal","amount":"floor(self.maxHp * 0.4)"}],"mapEffects":[{"op":"heal","amount":"floor(maxHp * 0.4)"}],"desc":"最大HPの40%回復する。戦闘の外でも使える。"}
 ]

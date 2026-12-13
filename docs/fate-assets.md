@@ -443,7 +443,7 @@
 | 場面 | `scene.campfire`（焚き火）、`scene.merchant`（店主） | 400×400 透過 |
 | マップのノード | `node.battle` `node.elite` `node.rest` `node.treasure` `node.shop` `node.event` `node.boss` | 128×128 透過 |
 | 敵の行動予告 | `intent.attack` `intent.defend` `intent.buff` `intent.debuff` `intent.unknown` | 128×128 透過 |
-| ポーション（12） | `potion.fire` `potion.explosive` `potion.block` `potion.dexterity` `potion.weak` `potion.fear` `potion.energy` `potion.swift` `potion.strength` `potion.poison` `potion.heal` `potion.fruit` | 128×128 透過（26px で見分けられる瓶の形と色） |
+| コードキャスト（22） | `potion.fire` `potion.explosive` `potion.block` `potion.dexterity` `potion.weak` `potion.fear` `potion.energy` `potion.swift` `potion.strength` `potion.poison` `potion.heal` `potion.fruit` `potion.heal16` `potion.gain_mgi` `potion.view_status` `potion.cure` `potion.gain_luk` `potion.hack` `potion.boost_mp` `potion.repair` `potion.shock64` `potion.heal64` | 128×128 透過（26px で見分けられる瓶の形と色） |
 
 ### 第四層（今は仮の絵）
 
