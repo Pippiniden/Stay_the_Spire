@@ -5,7 +5,7 @@ import { deepMerge } from './content.ts';
 import { Rng, deriveSeed } from './rng.ts';
 import { Combat } from './combat.ts';
 import { rulesOf, ascMods, clampAsc } from './ascension.ts';
-import { makeCtx, runRunEffects, saveRng, pickRelic, makeShop, pickEvent, startEvent, runRng, potionRules, pickPotion, givePotion, runVars, type RunLog } from './run-effects.ts';
+import { makeCtx, runRunEffects, undoable, saveRng, pickRelic, makeShop, pickEvent, startEvent, runRng, potionRules, pickPotion, givePotion, runVars, type RunLog } from './run-effects.ts';
 import { evalCond } from './expr.ts';
 
 /* ----- acts ----- */
@@ -437,22 +437,22 @@ export function applyRunEffects(c: Content, run: RunState, list: Effect[] | unde
 
 /* ----- reward / rest actions ----- */
 export function takeGold(run: RunState) { if (run.pending && !run.pending.goldTaken) { run.gold += run.pending.gold; run.pending.goldTaken = true; } }
-export function takeRelic(c: Content, run: RunState) {
+export function takeRelic(c: Content, run: RunState, canAsk = true) {
   const p = run.pending; if (!p?.relic || p.relicTaken) return;
-  run.relics.push(p.relic); p.relicTaken = true;
-  return applyRunEffects(c, run, c.relics.get(p.relic)?.onPickup);
+  const id = p.relic;
+  return undoable(run, canAsk, () => { run.relics.push(id); p.relicTaken = true; return applyRunEffects(c, run, c.relics.get(id)?.onPickup, canAsk); });
 }
 /** treasure room: take the key relic (rules.keys.treasure) in place of the chest's relic */
-export function takeAltRelic(c: Content, run: RunState) {
+export function takeAltRelic(c: Content, run: RunState, canAsk = true) {
   const p = run.pending; if (!p?.altRelic || p.relicTaken) return;
-  run.relics.push(p.altRelic); p.relicTaken = true;
-  return applyRunEffects(c, run, c.relics.get(p.altRelic)?.onPickup);
+  const id = p.altRelic;
+  return undoable(run, canAsk, () => { run.relics.push(id); p.relicTaken = true; return applyRunEffects(c, run, c.relics.get(id)?.onPickup, canAsk); });
 }
 /** an elite's key relic (rules.keys.elite) */
-export function takeKeyRelic(c: Content, run: RunState) {
+export function takeKeyRelic(c: Content, run: RunState, canAsk = true) {
   const p = run.pending; if (!p?.keyRelic || p.keyTaken) return;
-  run.relics.push(p.keyRelic); p.keyTaken = true;
-  return applyRunEffects(c, run, c.relics.get(p.keyRelic)?.onPickup);
+  const id = p.keyRelic;
+  return undoable(run, canAsk, () => { run.relics.push(id); p.keyTaken = true; return applyRunEffects(c, run, c.relics.get(id)?.onPickup, canAsk); });
 }
 /** false when the belt is full (discard one first) */
 export function takePotion(run: RunState): boolean {
@@ -461,10 +461,9 @@ export function takePotion(run: RunState): boolean {
   p.potionTaken = true; return true;
 }
 /** boss reward: take one of the offered relics */
-export function takeRelicChoice(c: Content, run: RunState, id: string) {
+export function takeRelicChoice(c: Content, run: RunState, id: string, canAsk = true) {
   const p = run.pending; if (!p?.relicChoices?.includes(id) || p.relicTaken) return;
-  run.relics.push(id); p.relicTaken = true;
-  return applyRunEffects(c, run, c.relics.get(id)?.onPickup);
+  return undoable(run, canAsk, () => { run.relics.push(id); p.relicTaken = true; return applyRunEffects(c, run, c.relics.get(id)?.onPickup, canAsk); });
 }
 export function takeCard(run: RunState, uid: number) {
   const p = run.pending; if (!p || p.cardTaken) return;
@@ -507,10 +506,12 @@ export function restActions(c: Content, run: RunState): RestAction[] {
 export function doRestAction(c: Content, run: RunState, id: string, canAsk = true): { log: RunLog[]; status: 'done' | 'choice' | 'fight' | 'invalid' } {
   const a = restActions(c, run).find(x => x.id === id);
   if (!a || run.choice) return { log: [], status: 'invalid' };
-  const ctx = makeCtx(c, run, 'rest', canAsk);
-  const status = runRunEffects(ctx, a.effects);
-  saveRng(run, ctx.rng);
-  return { log: ctx.log, status };
+  return undoable(run, canAsk, () => {
+    const ctx = makeCtx(c, run, 'rest', canAsk);
+    const status = runRunEffects(ctx, a.effects);
+    saveRng(run, ctx.rng);
+    return { log: ctx.log, status };
+  });
 }
 export function upgradeCard(c: Content, run: RunState, uid: number): boolean {
   const card = run.deck.find(x => x.uid === uid);

@@ -347,6 +347,9 @@ export interface CharacterDef {
   intro?: string;
   /** UI accent colour for this character */
   color?: string;
+  /** screen ID or battle / elite / boss → music asset key while this character's run is on.
+   *  Wins over the act's and region's music; an encounter's own music still wins over this */
+  bgm?: Record<string, string>;
   /** hidden until unlocked (future use) */
   locked?: boolean;
   /** potion belt size; missing = rules.potions.slots */
@@ -720,6 +723,8 @@ export interface DeckChoice {
   then?: Effect[];
   /** op "enchant": which enchantment */
   ench?: string;
+  /** the run as it was before the action that asked (JSON). Set = the player can go back and undo that action */
+  undo?: string;
 }
 
 export interface MapNode {

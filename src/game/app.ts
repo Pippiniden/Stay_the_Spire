@@ -162,14 +162,18 @@ export class App {
     }));
     this.refresh();
     this.sys.discover();
-    this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : region?.bgm?.[id] ?? act.bgm?.[id] ?? id);
+    this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : this.charMusic(id) ?? region?.bgm?.[id] ?? act.bgm?.[id] ?? id);
     if (id === 'MAP' && this.ui.actBanner) { this.ui.actBanner = false; this.banner(this.t('act.start', { name: this.run ? actName(this.content, this.run) : act.name }), 1800); }
   }
   private battleMusic() {
     const enc = this.run?.encounter ? this.content.encounters.get(this.run.encounter) : undefined;
     const slot = enc?.pool === 'boss' ? 'boss' : enc?.pool === 'elite' ? 'elite' : 'battle';
     const region = this.run ? actRegion(this.content, this.run) : undefined;
-    return enc?.bgm ?? region?.bgm?.[slot] ?? actDef(this.content, this.run?.act ?? 0).bgm?.[slot] ?? slot;
+    return enc?.bgm ?? this.charMusic(slot) ?? region?.bgm?.[slot] ?? actDef(this.content, this.run?.act ?? 0).bgm?.[slot] ?? slot;
+  }
+  /** the run's character's own music for a screen ID or battle / elite / boss (only during a run) */
+  private charMusic(slot: string) {
+    return this.run ? this.content.characters.get(this.run.char)?.bgm?.[slot] || undefined : undefined;
   }
 
   private wireOn(n: Node) {
@@ -229,7 +233,7 @@ export class App {
       case 'multiChar': return this.playableCharacters().length > 1;
       case 'muted': return this.sound.muted;
       case 'deckChoice': return !!this.run?.choice;
-      case 'deckChoiceCancel': return !!this.run?.choice?.canCancel;
+      case 'deckChoiceCancel': return !!this.run?.choice?.canCancel || !!this.run?.choice?.undo;
       case 'shopItem': return !!this.ui.shopItem;
       case 'potion': return this.ui.potion !== null;
       case 'relicUse': return this.ui.relicUse !== null;

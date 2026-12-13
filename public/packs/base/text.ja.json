@@ -146,6 +146,7 @@
     "deckpick.confirmPrice": "{price}ゴールドで取り除く",
     "deckpick.cancel": "やめる",
     "deckpick.skip": "選ばない",
+    "deckpick.back": "戻る",
     "log.gold": "{n}ゴールド",
     "log.hp": "HP {n}",
     "log.maxHp": "最大HP {n}",
