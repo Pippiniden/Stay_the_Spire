@@ -30,7 +30,7 @@ export const RUN_WIDGET_INFO = {
   'deckpick.title': 'デッキから選ぶ時の案内文',
   'deckpick.cards': '選べるカード',
   'deckpick.confirm': '決定ボタン',
-  'deckpick.cancel': 'やめる／選ばないボタン',
+  'deckpick.cancel': 'やめる／選ばない／戻るボタン',
 } as const;
 export type RunWidgetName = keyof typeof RUN_WIDGET_INFO;
 

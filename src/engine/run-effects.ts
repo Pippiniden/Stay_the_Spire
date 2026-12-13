@@ -121,11 +121,13 @@ export function discardPotion(run: RunState, slot: number) { if (run.potions?.[s
 export function usePotionOutside(c: Content, run: RunState, slot: number, canAsk = true): { log: RunLog[]; status: 'done' | 'choice' | 'fight' | 'invalid' } {
   const id = run.potions?.[slot]; const d = id ? c.potions.get(id) : undefined;
   if (!d?.mapEffects?.length || run.choice) return { log: [], status: 'invalid' };
-  run.potions![slot] = null;
-  const ctx = makeCtx(c, run, 'potion', canAsk);
-  const status = runRunEffects(ctx, d.mapEffects);
-  saveRng(run, ctx.rng);
-  return { log: ctx.log, status };
+  return undoable(run, canAsk, () => {
+    run.potions![slot] = null;
+    const ctx = makeCtx(c, run, 'potion', canAsk);
+    const status = runRunEffects(ctx, d.mapEffects);
+    saveRng(run, ctx.rng);
+    return { log: ctx.log, status };
+  });
 }
 
 /** variables for run-level expressions (event conditions, amounts) */
@@ -356,6 +358,22 @@ export function makeCtx(c: Content, run: RunState, from: DeckChoice['from'], can
   return { c, run, rng: runRng(run), vars: { ...(run.event?.vars ?? {}) }, canAsk, from, log: [] };
 }
 
+/** run an action that may ask for a card; the choice it leaves keeps the run as it was before, so the player can go back */
+export function undoable<T>(run: RunState, canAsk: boolean, fn: () => T): T {
+  const snap = canAsk && !run.choice ? JSON.stringify(run) : undefined;
+  const out = fn();
+  if (snap && run.choice && run.choice.undo === undefined) run.choice.undo = snap;
+  return out;
+}
+/** go back from run.choice to before the action that asked (false when it cannot) */
+export function undoChoice(run: RunState): boolean {
+  const snap = run.choice?.undo; if (!snap) return false;
+  const prev = JSON.parse(snap) as RunState;
+  for (const k of Object.keys(run)) delete (run as unknown as Record<string, unknown>)[k];
+  Object.assign(run, prev);
+  return true;
+}
+
 /** answer run.choice (an empty pick = cancel, when allowed). Continues the stored effects. */
 export function resolveChoice(c: Content, run: RunState, uids: number[], canAsk = true): { log: RunLog[]; status: 'done' | 'choice' | 'fight' | 'invalid' } {
   const ch = run.choice; if (!ch) return { log: [], status: 'invalid' };
@@ -374,6 +392,9 @@ export function resolveChoice(c: Content, run: RunState, uids: number[], canAsk 
   }
   const status = runRunEffects(ctx, ch.then);
   saveRng(run, ctx.rng);
+  // a second pick from the same action goes back to before that action too
+  const next = run.choice as DeckChoice | undefined;
+  if (next && ch.undo && next.undo === undefined) next.undo = ch.undo;
   if (status === 'done' && ch.from === 'event') finishEventStep(run);
   return { log: ctx.log, status };
 }
@@ -438,13 +459,15 @@ export function buyCard(c: Content, run: RunState, i: number): BuyResult {
 export function buyRelic(c: Content, run: RunState, i: number, canAsk = true): BuyResult {
   const it = run.shop?.relics[i]; if (!it || it.sold) return { ok: false, reason: 'sold' };
   const p = shopPrice(c, run, it.price); if (run.gold < p) return { ok: false, reason: 'gold' };
-  run.gold -= p; it.sold = true;
-  const ctx = makeCtx(c, run, 'relic', canAsk);
-  ctx.log.push({ t: 'gold', n: -p });
-  const more = gainRelic(ctx, it.id);
-  const status = runRunEffects(ctx, more ?? []);
-  saveRng(run, ctx.rng);
-  return { ok: true, log: ctx.log, status };
+  return undoable(run, canAsk, () => {
+    run.gold -= p; it.sold = true;
+    const ctx = makeCtx(c, run, 'relic', canAsk);
+    ctx.log.push({ t: 'gold', n: -p });
+    const more = gainRelic(ctx, it.id);
+    const status = runRunEffects(ctx, more ?? []);
+    saveRng(run, ctx.rng);
+    return { ok: true as const, log: ctx.log, status };
+  });
 }
 export function buyPotion(c: Content, run: RunState, i: number): BuyResult | { ok: false; reason: 'full' } {
   const it = run.shop?.potions?.[i]; if (!it || it.sold) return { ok: false, reason: 'sold' };
@@ -513,12 +536,14 @@ export function finishEventStep(run: RunState) {
 export function chooseEventOption(c: Content, run: RunState, index: number, canAsk = true): { log: RunLog[]; status: 'done' | 'choice' | 'fight' | 'invalid' } {
   const opt = eventOptions(c, run).find(o => o.index === index);
   if (!opt || !opt.enabled || run.choice) return { log: [], status: 'invalid' };
-  run.event!.next = opt.option.next ?? null;
-  const ctx = makeCtx(c, run, 'event', canAsk);
-  const status = runRunEffects(ctx, opt.option.effects);
-  saveRng(run, ctx.rng);
-  if (status === 'done') finishEventStep(run);
-  return { log: ctx.log, status };
+  return undoable(run, canAsk, () => {
+    run.event!.next = opt.option.next ?? null;
+    const ctx = makeCtx(c, run, 'event', canAsk);
+    const status = runRunEffects(ctx, opt.option.effects);
+    saveRng(run, ctx.rng);
+    if (status === 'done') finishEventStep(run);
+    return { log: ctx.log, status };
+  });
 }
 
 /** a page with no options shows a single "continue" that ends the event */

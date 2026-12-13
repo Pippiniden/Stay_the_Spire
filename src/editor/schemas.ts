@@ -1,7 +1,7 @@
 import type { F } from './fields.ts';
 import { ed } from './state.ts';
 import {
-  CARD_TYPES, RARITIES, CARD_TARGETS, KEYWORDS, RELIC_RARITIES, STATUS_KINDS, STACKING, DECAY, FLAGS, ENEMY_SIZES, POOLS, PORTRAIT_FACES, FACE_LABELS, type Opt,
+  CARD_TYPES, RARITIES, CARD_TARGETS, KEYWORDS, RELIC_RARITIES, STATUS_KINDS, STACKING, DECAY, FLAGS, ENEMY_SIZES, POOLS, PORTRAIT_FACES, FACE_LABELS, BGM_SLOTS, type Opt,
 } from './labels.ts';
 import type { ListKind } from './project.ts';
 
@@ -255,6 +255,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'custom', render: obj => portraitEditor(obj) },
       { k: 'asset', key: 'selectArt', label: '選択画面の大きな絵（任意）', prefix: 'portrait' },
       { k: 'asset', key: 'listArt', label: '選択画面の一覧の顔（任意）', prefix: 'portrait' },
+      { k: 'custom', render: obj => charMusicEditor(obj) },
       { k: 'int', key: 'potionSlots', label: 'ポーションの枠の数', optional: true, help: '空ならルールの値' },
       { k: 'refList', key: 'potions', label: '最初のポーション', to: 'potions' },
       { k: 'int', key: 'orbSlots', label: 'オーブの枠の数', optional: true, help: 'オーブを使う主人公だけ。空・0ならオーブなし（効果「オーブの枠を増減する」で増やせる）' },
@@ -286,6 +287,21 @@ function portraitEditor(obj: Record<string, unknown>): HTMLElement {
   draw();
   box.appendChild(grid);
   box.appendChild(h('p', { class: 'help' }, '512×512。normal は必須。hurt（被弾）・pinch（HP30%以下）・happy（勝利）が無ければ normal を使う'));
+  return box;
+}
+
+/** music that replaces the act's music while this character's run is on (per screen / battle kind) */
+function charMusicEditor(obj: Record<string, unknown>): HTMLElement {
+  const box = h('div', { class: 'fr wide' }, h('label', null, 'この主人公の音楽（任意）'));
+  const grid = h('div', { class: 'fields cols2' });
+  for (const [k, label] of BGM_SLOTS) {
+    const holder: Record<string, unknown> = { v: (obj.bgm as Record<string, string> | undefined)?.[k] };
+    grid.appendChild(h('div', { class: 'fr' }, h('label', null, label), assetPicker(holder, 'v', 'bgm', true, v => {
+      const m = (obj.bgm as Record<string, string> | undefined) ?? {}; if (v) m[k] = v; else delete m[k];
+      if (Object.keys(m).length) obj.bgm = m; else delete obj.bgm; touched();
+    })));
+  }
+  box.append(grid, h('p', { class: 'help' }, 'この主人公で遊んでいる間、幕・地域の音楽の代わりに流す。空の場面は幕の音楽のまま。遭遇ごとの音楽があればそちらが優先'));
   return box;
 }
 

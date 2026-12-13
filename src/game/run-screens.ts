@@ -11,7 +11,7 @@ import { takeRelicChoice, restActions, doRestAction } from '../engine/run.ts';
 import { glossary } from '../engine/describe.ts';
 import { cardView } from '../engine/content.ts';
 import {
-  potionText, shopPrice, removalPrice, buyCard, buyRelic, buyPotion, startRemoval, resolveChoice, choiceCandidates, usePotionOutside, discardPotion,
+  potionText, shopPrice, removalPrice, buyCard, buyRelic, buyPotion, startRemoval, resolveChoice, undoChoice, choiceCandidates, usePotionOutside, discardPotion,
   eventOptions, chooseEventOption, leaveEvent, describeRun, fillText, eventVars, type RunLog,
 } from '../engine/run-effects.ts';
 
@@ -343,7 +343,11 @@ const W: Record<RunWidgetName, Widget> = {
       if (n.el.textContent !== t) n.el.textContent = t;
     },
   },
-  'deckpick.cancel': text(app => app.run?.choice?.op === 'take' ? app.t('deckpick.skip') : app.t('deckpick.cancel')),
+  'deckpick.cancel': text(app => {
+    const ch = app.run?.choice;
+    if (ch && !ch.canCancel && ch.undo) return app.t('deckpick.back');
+    return ch?.op === 'take' ? app.t('deckpick.skip') : app.t('deckpick.cancel');
+  }),
 
   /* ----- rest site: actions from rules.rest.actions and relics (dig, meditate…) ----- */
   'rest.actions': {
@@ -428,7 +432,16 @@ const A: Record<RunActionName, Action> = {
     return false;
   },
   cancelDeckChoice(app) {
-    const run = app.run; if (!run?.choice?.canCancel) return false;
+    const run = app.run; if (!run?.choice) return false;
+    // no skipping: go back to before the action that asked (the event's options, the rest site, the reward…)
+    if (!run.choice.canCancel) {
+      const from = run.choice.from;
+      if (!undoChoice(run)) return false;
+      app.ui.picked.clear();
+      if (from === 'rest') app.ui.restDone = false;
+      after(app, 'done');
+      return false;
+    }
     const res = resolveChoice(app.content, run, []);
     app.ui.picked.clear();
     showLog(app, res.log);

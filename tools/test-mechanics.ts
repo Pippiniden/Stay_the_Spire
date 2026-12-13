@@ -6,7 +6,7 @@ import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
 import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
 import { runVars } from '../src/engine/run-effects.ts';
-import { usePotionOutside, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
+import { usePotionOutside, undoChoice, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
 import { lintCss, cssStarter } from '../src/engine/css-guide.ts';
 import { registerRunEffect, runRunEffects, makeShop, buyCard, startRemoval, resolveChoice, removalPrice, shopPrice, startEvent, eventOptions, chooseEventOption, applyPick, makeCtx } from '../src/engine/run-effects.ts';
@@ -159,6 +159,13 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   const target = run.deck.find(x => x.id === 'strike')!;
   resolveChoice(c, run, [target.uid]);
   expect('イベント: 選んだカードが強化され次のページへ', [target.up, run.event?.page], [true, 'forged']);
+}
+{
+  const run = evRun('ev_smith');
+  const before = JSON.stringify(run);
+  chooseEventOption(c, run, 0);
+  expect('イベント: 選ばずに済ませられない選択は「戻る」で選択肢へ戻れる', [!!run.choice?.undo, undoChoice(run), JSON.stringify(run) === before, run.choice], [true, true, true, undefined]);
+  expect('イベント: 戻ったあともう一度選べる', chooseEventOption(c, run, 0).status, 'choice');
 }
 {
   const run = evRun('ev_library');
@@ -1146,7 +1153,15 @@ if (c.characters.has('tiberius')) {
   }
   {
     const cb = ie(['ie_strike'], { enemyStr: 11 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
-    expect('家康: 1ターンに20失うと天下が半分（次のターンの+1込みで5）', [cb.player.hp, cb.player.statuses.ie_tenka], [62, 5]);
+    expect('家康: 1ターンに20失うと天下が0（次のターンの+1込みで1）', [cb.player.hp, cb.player.statuses.ie_tenka], [62, 1]);
+  }
+  {
+    const cb = ie(['ie_strike'], { enemyStr: 6 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
+    expect('家康: 1ターンに15失うと天下が0', [cb.player.hp, cb.player.statuses.ie_tenka], [67, 1]);
+  }
+  {
+    const cb = ie(['ie_strike'], { enemyStr: 5 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
+    expect('家康: 14までなら天下はそのまま', [cb.player.hp, cb.player.statuses.ie_tenka], [68, 9]);
   }
   {
     const cb = ie(['ie_strike'], { hp: 5 }); cb.player.statuses.ie_ikun = 1; cb.endTurn();
@@ -1249,7 +1264,7 @@ if (c.characters.has('tiberius')) {
   { const cb = setup(); use(cb, 'ie_azumaterasu'); expect('家康札: アズマテラス 結界3', st(cb, 'artifact'), 3); }
   {
     const cb = setup({ tenka: 8, enemyStr: 11 }); use(cb, 'ie_azumaterasu'); cb.endTurn();
-    expect('家康札: 結界があっても木臼で天下は半分になり、結界は減らない', [st(cb, 'ie_tenka'), st(cb, 'artifact')], [5, 3]);
+    expect('家康札: 結界があっても木臼で天下は0になり、結界は減らない', [st(cb, 'ie_tenka'), st(cb, 'artifact')], [1, 3]);
   }
   { expect('家康札: 変形 天下5では使えない', ok(setup({ tenka: 5 }), 'ie_henkei'), false); }
   { const cb = setup({ tenka: 4 }); use(cb, 'ie_onri'); expect('家康札: 厭離穢土 天下4→2払って8（＋天下補正1）', [cb.enemies[0].hp, st(cb, 'ie_tenka')], [91, 2]); }
