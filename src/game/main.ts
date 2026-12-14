@@ -17,6 +17,7 @@ import { registerAction, type Action } from './actions.ts';
 import { beginBattle } from './battle.ts';
 import type { ScreenId } from './registry-names.ts';
 import { installErrorReporter } from './error-report.ts';
+import { installTapFx } from './tap-fx.ts';
 
 /* Boot: load packs (fetched at run time, so swapping JSON/images needs no rebuild), plugins and theme,
    read the layout (or a pasted override), fit the 390×844 stage to the screen, open the title.
@@ -104,6 +105,7 @@ async function boot() {
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = content.theme.fonts.googleFonts; document.head.appendChild(l);
   }
   installSkins(content);
+  installTapFx(content);
   // pack stylesheets go after the built-in CSS (rules: docs/css-guide.md)
   document.querySelectorAll('style[data-pack-css]').forEach(e => e.remove());
   for (const st of content.styles) {

@@ -370,6 +370,22 @@ img { display: block; max-width: 100%; }
 /* pieces of the "glitch" death effect */
 .fx-scanline { position: absolute; z-index: 89; pointer-events: none; height: 2px; translate: -50% -50%; background: var(--fc); box-shadow: 0 0 8px var(--fc), 0 0 18px var(--fc); }
 .fx-pixel { position: absolute; z-index: 89; pointer-events: none; background: var(--fc); box-shadow: 0 0 6px var(--fc); }
+/* tap effect (src/game/tap-fx.ts, rules.json → ui.tapFx): a layer over the whole window, so it is not scaled with the stage.
+   Move, grow and fade are separate animations, so the motion does not slow down and speed up again at keyframe borders */
+.tap-fx-layer { position: fixed; inset: 0; z-index: 2000; pointer-events: none; overflow: hidden; }
+.tap-fx-p { position: absolute; box-sizing: border-box; pointer-events: none; background: transparent;
+  width: var(--size); height: var(--size); border: var(--stroke) solid var(--color);
+  filter: drop-shadow(0 0 calc(var(--glow, 5px) * .4) var(--color)) drop-shadow(0 0 var(--glow, 5px) var(--color));
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); transform: rotate(45deg);
+  opacity: 0; will-change: translate, rotate, scale, opacity;
+  animation: tap-fx-move var(--duration) cubic-bezier(.16,.7,.3,1) forwards,
+             tap-fx-grow var(--duration) cubic-bezier(.2,.7,.3,1) forwards,
+             tap-fx-fade var(--duration) linear forwards; }
+.tap-fx-p::after { content: ''; position: absolute; inset: 2px; border: 1px solid rgba(255,255,255,.85); opacity: var(--hl, 1); }
+@keyframes tap-fx-move { from { translate: 0 0; rotate: 0deg; } to { translate: var(--dx) var(--dy); rotate: var(--spin); } }
+@keyframes tap-fx-grow { from { scale: .35; } 35%, to { scale: 1.1; } }
+@keyframes tap-fx-fade { 0% { opacity: 0; } 10% { opacity: var(--alpha); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tap-fx-layer { display: none; } }
 
 /* ===== dev panel ===== */
 .dev-btn { position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 1000; padding: 6px 10px; border-radius: 8px; border: 1px solid #555; background: rgba(20,22,29,.9); color: #ddd; font-size: 12px; }

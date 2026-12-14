@@ -506,6 +506,43 @@ export interface UiRules {
     /** "back to title" (the run is saved) */
     quit?: boolean;
   };
+  /** small diamond outlines that burst from wherever the player taps; true = the defaults, an object = changed values. Missing / false = off */
+  tapFx?: boolean | Partial<TapFxConfig>;
+}
+
+/** rules.json → ui.tapFx. Angles in degrees on the screen (0 = right, 90 = straight down), lengths in screen px, time in ms */
+export interface TapFxConfig {
+  /** shapes per tap */
+  count: number;
+  /** directions; the shapes go to them in turn, spread evenly from one edge of `spread` to the other */
+  groups: number;
+  size: number;
+  /** outline width */
+  stroke: number;
+  /** how far a shape flies */
+  distance: number;
+  duration: number;
+  /** the most solid a shape gets (0..1) */
+  opacity: number;
+  /** colour: saturation and lightness in %, hue picked at random between hueMin and hueMax */
+  sat: number;
+  light: number;
+  hueMin: number;
+  hueMax: number;
+  /** the middle direction */
+  baseAngle: number;
+  /** the angle between the first and the last direction */
+  spread: number;
+  /** each shape's direction is off by up to ± this */
+  jitter: number;
+  /** 0..1: size, distance and time each vary by up to ± this share */
+  randomize: number;
+  /** a shape turns by up to ± this while it flies */
+  spin: number;
+  /** glow radius (px); 0 = no glow */
+  glow: number;
+  /** 1 = a thin white line inside the outline, 0 = none */
+  highlight: number;
 }
 
 export interface ShopRules {

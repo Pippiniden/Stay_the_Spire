@@ -266,5 +266,13 @@
       ],
       "desc": "ブロックを3追加で得る"
     }
+  },
+  "ui": {
+    "tapFx": {
+      "$comment": "タップした所から小さなダイヤの輪郭が飛び散る（digital_pensaba の tapfx と同じ）。項目の意味は src/engine/types.ts の TapFxConfig",
+      "count": 3, "groups": 3, "size": 16, "stroke": 2.5, "distance": 18, "duration": 1000, "opacity": 0.33,
+      "sat": 100, "light": 78, "hueMin": 0, "hueMax": 360,
+      "baseAngle": 90, "spread": 130, "jitter": 59, "randomize": 0.5, "spin": 154, "glow": 5, "highlight": 1
+    }
   }
 }
