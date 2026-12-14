@@ -456,6 +456,15 @@
 | `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | `enemy/abyss_warden.webp` | 誰も座ったことのない玉座そのもの。高さ576 |
 | `event.regalia_gate` | 玉座の門（第四層の始まり） | `event/rift.webp` | 三つのレガリアが共鳴して開く門。780×440 |
 
+### 第一層のボス フレデグンド（絵あり）
+
+kagemiya@ふたばのフリー素材。出典: kagemiya@ふたば「フレデグンド」の記事。
+
+| キー | 名前 | ファイル | 中身 |
+| --- | --- | --- | --- |
+| `enemy.fredegund` | フレデグンド（ボス） | `enemy/fredegund.webp` | 金髪碧眼のフレンチメイド。高さ576 |
+| `enemy.fd_shadow` | 毒刃の影（フレデグンドの使い魔） | `enemy/fd_shadow.webp` | 紫の炎のような影の暗殺者。高さ384 |
+
 ## 作ったあと
 
 1. `public/packs/fate/assets/<分類>/` に置き、`public/packs/fate/assets/manifest.json` に論理キー → ファイルを書く（基本パックの絵も、同じキーを書けば fate パック側で上書きできる）
