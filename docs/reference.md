@@ -1006,6 +1006,10 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `unbroken_will` | 不屈の意志 | 強化 | 攻撃でHPを4回失うたびに、筋力を{stacks}得る |
 | `death_charge` | 特攻まで | 強化 | {stacks}回目の行動で特攻し、自分も消える |
 | `ghost_crew` | 亡霊船の乗組員 | 強化 | 船長が倒れると、一緒に消える |
+| `fd_conceal` | 気配遮断 | 強化 | ほかの敵がいる間、受ける攻撃のダメージが半分になる |
+| `fd_endure` | 戦闘続行 | 強化 | HPが0になる代わりにHP1で踏みとどまる（あと{stacks}回） |
+| `fd_retreat` | 仕切り直し | 強化 | HPが半分を下回ると、次の行動で不利な状態をすべて消し、ブロックを得て、毒刃の影を呼び直し、行動の順番を最初に戻す（1回だけ） |
+| `fd_familiar` | 忠実な使い魔 | 強化 | ほかの敵がいなくなると、一緒に消える |
 
 ## 画面・部品・アクション
 
@@ -1121,6 +1125,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `toTitle` | タイトルへ |
 | `open` | 重ね表示を開く（open → ID） |
 | `close` | 重ね表示を閉じる（close → ID） |
+| `openIf` | フラグが立っていれば重ね表示を開き、後ろの操作はしない（openIf(hasSave) → ID / tap: newRun で、中断データがある時だけ確認を挟む） |
 | `showPile` | 山を表示（showPile(draw\|discard\|exhaust)） |
 | `endTurn` | ターン終了 |
 | `confirmChoice` | カード選択を決定 |

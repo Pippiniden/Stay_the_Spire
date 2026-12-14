@@ -43,7 +43,7 @@ function toCharSelect(app: App): false {
   return false;
 }
 
-const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | RunActionName>, Action> = {
+const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActionName>, Action> = {
   newRun(app) {
     // origins (a Fate "master" etc.) are picked first, on their own screen
     const origins = app.playableOrigins();

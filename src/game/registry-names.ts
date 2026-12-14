@@ -118,6 +118,7 @@ export const ACTION_INFO = {
   toTitle: 'タイトルへ',
   open: '重ね表示を開く（open → ID）',
   close: '重ね表示を閉じる（close → ID）',
+  openIf: 'フラグが立っていれば重ね表示を開き、後ろの操作はしない（openIf(hasSave) → ID / tap: newRun で、中断データがある時だけ確認を挟む）',
   showPile: '山を表示（showPile(draw|discard|exhaust)）',
   endTurn: 'ターン終了',
   confirmChoice: 'カード選択を決定',

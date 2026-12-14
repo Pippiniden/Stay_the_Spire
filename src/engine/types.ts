@@ -506,6 +506,61 @@ export interface UiRules {
     /** "back to title" (the run is saved) */
     quit?: boolean;
   };
+  /** small diamond outlines that burst from wherever the player taps; true = the defaults, an object = changed values. Missing / false = off */
+  tapFx?: boolean | Partial<TapFxConfig>;
+  /** screens shown when the game starts, before the loading screen and the title */
+  splash?: SplashRules;
+}
+
+/** rules.json → ui.splash: start-up screens (author logo, notice …), then the loading screen, then the title */
+export interface SplashRules {
+  /** in order; a tap moves on to the next one */
+  screens?: SplashScreen[];
+  /** the loading screen stays at least this long (ms) after the last screen */
+  loadingMs?: number;
+}
+export interface SplashScreen {
+  /** image key (assets/manifest.json), shown in the middle, shrunk to fit */
+  image: string;
+  /** how long it stays (ms, with the fades); default 2500 */
+  ms?: number;
+  /** behind the image (CSS colour or gradient); default black */
+  background?: string;
+}
+
+/** rules.json → ui.tapFx. Angles in degrees on the screen (0 = right, 90 = straight down), lengths in screen px, time in ms */
+export interface TapFxConfig {
+  /** shapes per tap */
+  count: number;
+  /** directions; the shapes go to them in turn, spread evenly from one edge of `spread` to the other */
+  groups: number;
+  size: number;
+  /** outline width */
+  stroke: number;
+  /** how far a shape flies */
+  distance: number;
+  duration: number;
+  /** the most solid a shape gets (0..1) */
+  opacity: number;
+  /** colour: saturation and lightness in %, hue picked at random between hueMin and hueMax */
+  sat: number;
+  light: number;
+  hueMin: number;
+  hueMax: number;
+  /** the middle direction */
+  baseAngle: number;
+  /** the angle between the first and the last direction */
+  spread: number;
+  /** each shape's direction is off by up to ± this */
+  jitter: number;
+  /** 0..1: size, distance and time each vary by up to ± this share */
+  randomize: number;
+  /** a shape turns by up to ± this while it flies */
+  spin: number;
+  /** glow radius (px); 0 = no glow */
+  glow: number;
+  /** 1 = a thin white line inside the outline, 0 = none */
+  highlight: number;
 }
 
 export interface ShopRules {

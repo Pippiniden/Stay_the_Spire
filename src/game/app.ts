@@ -184,13 +184,18 @@ export class App {
       if (this.ui.busy && !['open', 'close', 'showPile', 'toggleSound', 'openMenu', 'openCodex'].includes(specs[0].action)) return;
       ev.stopPropagation();
       this.sound.se('click');
-      for (const s of specs) this.dispatch(s.action, s.args, s.target);
+      for (const s of specs) if (this.dispatch(s.action, s.args, s.target) === 'stop') break;
     });
   }
 
-  dispatch(action: string, args: string[], target: string) {
+  /** 'stop' = skip the rest of this tap's actions (openIf opened its overlay) */
+  dispatch(action: string, args: string[], target: string): 'stop' | void {
     let navigate = true;
     if (action === 'open') { this.open(target); return; }
+    if (action === 'openIf') {
+      if (!this.flag(args[0] ?? '')) return;
+      this.open(target); return 'stop';
+    }
     if (action === 'close') { this.close(target); return; }
     if (action) {
       const fn = ACTIONS[action];

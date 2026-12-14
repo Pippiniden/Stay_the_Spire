@@ -350,6 +350,8 @@
 | キー（案） | 画面 | 内容の案 |
 | --- | --- | --- |
 | `ui.title_logo` | TITLE | ゲームのロゴ（透過、1170×390） |
+| `ui.splash_logo` | 起動時 | 作者ロゴ（透過、白い背景に出す。`rules.json → ui.splash`） |
+| `ui.splash_notice` | 起動時 | 二次創作の注意書き（白い線の透過画像、紺の背景に出す） |
 | `bg.title` | TITLE・CHARSELECT | タイトル。3人のシルエット、または塔（スパイア） |
 | `bg.map` | MAP | マップの下地（古地図・羊皮紙） |
 | `bg.battle` | BATTLE（第一幕） | 第一幕「第一幕 灯火の回廊」の戦場 |
@@ -453,6 +455,15 @@
 | `enemy.x4_icebreaker` | ICEBREAKER（エリート） | `enemy/knight.webp` | 槍のような侵入プログラム。高さ448 |
 | `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | `enemy/abyss_warden.webp` | 誰も座ったことのない玉座そのもの。高さ576 |
 | `event.regalia_gate` | 玉座の門（第四層の始まり） | `event/rift.webp` | 三つのレガリアが共鳴して開く門。780×440 |
+
+### 第一層のボス フレデグンド（絵あり）
+
+kagemiya@ふたばのフリー素材。出典: kagemiya@ふたば「フレデグンド」の記事。
+
+| キー | 名前 | ファイル | 中身 |
+| --- | --- | --- | --- |
+| `enemy.fredegund` | フレデグンド（ボス） | `enemy/fredegund.webp` | 金髪碧眼のフレンチメイド。高さ576 |
+| `enemy.fd_shadow` | 毒刃の影（フレデグンドの使い魔） | `enemy/fd_shadow.webp` | 紫の炎のような影の暗殺者。高さ384 |
 
 ## 作ったあと
 

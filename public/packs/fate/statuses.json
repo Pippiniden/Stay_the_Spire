@@ -90,5 +90,9 @@
   {"id":"ie_ikun","name":"東照公御遺訓","kind":"buff","stacking":"intensity","flags":["endure"],"desc":"HPが0になる代わりにHP1で踏みとどまる（あと{stacks}回）","icon":"status.ie_ikun"},
   {"id":"unbroken_will","name":"不屈の意志","icon":"status.angry","kind":"buff","stacking":"intensity","triggers":[{"on":"attacked","when":"amount > 0","if":{"every":4},"effects":[{"op":"applyStatus","status":"strength","stacks":"stacks","to":"self"}]}],"desc":"攻撃でHPを4回失うたびに、筋力を{stacks}得る"},
   {"id":"death_charge","name":"特攻まで","icon":"status.fuse","kind":"buff","stacking":"counter","decay":"turnEnd","desc":"{stacks}回目の行動で特攻し、自分も消える"},
-  {"id":"ghost_crew","name":"亡霊船の乗組員","icon":"status.intangible","kind":"buff","stacking":"counter","flags":["minion"],"desc":"船長が倒れると、一緒に消える"}
+  {"id":"ghost_crew","name":"亡霊船の乗組員","icon":"status.intangible","kind":"buff","stacking":"counter","flags":["minion"],"desc":"船長が倒れると、一緒に消える"},
+  {"id":"fd_conceal","name":"気配遮断","icon":"status.od_stealth","kind":"buff","stacking":"counter","modifiers":[{"stat":"attackTaken","op":"mul","value":0.5,"when":"enemies > 1"}],"desc":"ほかの敵がいる間、受ける攻撃のダメージが半分になる"},
+  {"id":"fd_endure","name":"戦闘続行","icon":"status.feel_no_pain","kind":"buff","stacking":"intensity","flags":["endure"],"desc":"HPが0になる代わりにHP1で踏みとどまる（あと{stacks}回）"},
+  {"id":"fd_retreat","name":"仕切り直し","icon":"status.gen_layers","kind":"buff","stacking":"counter","desc":"HPが半分を下回ると、次の行動で不利な状態をすべて消し、ブロックを得て、毒刃の影を呼び直し、行動の順番を最初に戻す（1回だけ）"},
+  {"id":"fd_familiar","name":"忠実な使い魔","icon":"status.intangible","kind":"buff","stacking":"counter","flags":["minion"],"desc":"ほかの敵がいなくなると、一緒に消える"}
 ]

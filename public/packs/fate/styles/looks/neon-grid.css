@@ -1,0 +1,150 @@
+/* 見た目の案「ネオングリッド」：光の線の電脳世界。暗い青緑の地に、遠近の付いたマス目の床と中央の光の道。cyber.css と circuit.css の上に重ねる。
+   黒い地に、遠近の付いた光る格子の床と地平線。板は黒の半透明に水色の光る細線、角は小さく丸める。
+   自分の側は水色、攻撃と敵の側は橙。飾りは絵と部品のあいだ（--bg-over）と枠の線だけで、文字の上には重ねない。 */
+
+#stage {
+  --cy: #6ff6ff; --cy2: #dffcff; --cy-dim: rgba(111, 246, 255, .4); --cy-faint: rgba(111, 246, 255, .08);
+  --or: #ff9a2e; --or-dim: rgba(255, 154, 46, .45);
+  --red: #ff9a2e; --gold: #ffe27a;
+  --c-ember: #6ff6ff; --c-hp: #6ff6ff; --c-energy: #6ff6ff; --c-muted: #8cc8d0;
+  --navy: rgba(3, 30, 40, .84); --navy-deep: rgba(2, 20, 28, .92);
+  --neon: 0 0 0 1px var(--cy), 0 0 8px rgba(111, 246, 255, .55), inset 0 0 10px rgba(111, 246, 255, .18);
+  --neon-or: 0 0 0 1px var(--or), 0 0 8px rgba(255, 154, 46, .55), inset 0 0 10px rgba(255, 154, 46, .18);
+  --bg-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23011820' stop-opacity='.55'/%3E%3Cstop offset='.6' stop-color='%23011820' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%2300141a' stop-opacity='.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%235ef' stop-opacity='0'/%3E%3Cstop offset='.1' stop-color='%235ef' stop-opacity='.12'/%3E%3Cstop offset='.3' stop-color='%235ef' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%238ff' stop-opacity='.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%23bff' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%23bff' stop-opacity='.7'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%23f92' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fa3' stop-opacity='.95'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='50%25' cy='0%25' r='60%25'%3E%3Cstop offset='0' stop-color='%234ef' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%234ef' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='390' height='844' fill='url(%23f)'/%3E%3Crect y='520' width='390' height='324' fill='url(%23h)' opacity='.6'/%3E%3Cg stroke='url(%23g)' stroke-width='1.3' fill='none'%3E%3Cpath d='M0 844.0H390'/%3E%3Cpath d='M0 799.3H390'/%3E%3Cpath d='M0 765.5H390'/%3E%3Cpath d='M0 738.9H390'/%3E%3Cpath d='M0 717.6H390'/%3E%3Cpath d='M0 700.0H390'/%3E%3Cpath d='M0 685.3H390'/%3E%3Cpath d='M0 672.8H390'/%3E%3Cpath d='M0 662.1H390'/%3E%3Cpath d='M0 652.8H390'/%3E%3Cpath d='M0 644.6H390'/%3E%3Cpath d='M0 637.4H390'/%3E%3Cpath d='M0 631.0H390'/%3E%3Cpath d='M0 625.2H390'/%3E%3Cpath d='M0 620.0H390'/%3E%3Cpath d='M0 615.3H390'/%3E%3Cpath d='M0 611.0H390'/%3E%3Cpath d='M0 607.1H390'/%3E%3Cpath d='M195 520L-1852.7 844'/%3E%3Cpath d='M195 520L-1800.8 844'/%3E%3Cpath d='M195 520L-1749.0 844'/%3E%3Cpath d='M195 520L-1697.2 844'/%3E%3Cpath d='M195 520L-1645.3 844'/%3E%3Cpath d='M195 520L-1593.5 844'/%3E%3Cpath d='M195 520L-1541.6 844'/%3E%3Cpath d='M195 520L-1489.8 844'/%3E%3Cpath d='M195 520L-1438.0 844'/%3E%3Cpath d='M195 520L-1386.1 844'/%3E%3Cpath d='M195 520L-1334.3 844'/%3E%3Cpath d='M195 520L-1282.4 844'/%3E%3Cpath d='M195 520L-1230.6 844'/%3E%3Cpath d='M195 520L-1178.8 844'/%3E%3Cpath d='M195 520L-1126.9 844'/%3E%3Cpath d='M195 520L-1075.1 844'/%3E%3Cpath d='M195 520L-1023.2 844'/%3E%3Cpath d='M195 520L-971.4 844'/%3E%3Cpath d='M195 520L-919.6 844'/%3E%3Cpath d='M195 520L-867.7 844'/%3E%3Cpath d='M195 520L-815.9 844'/%3E%3Cpath d='M195 520L-764.0 844'/%3E%3Cpath d='M195 520L-712.2 844'/%3E%3Cpath d='M195 520L-660.4 844'/%3E%3Cpath d='M195 520L-608.5 844'/%3E%3Cpath d='M195 520L-556.7 844'/%3E%3Cpath d='M195 520L-504.8 844'/%3E%3Cpath d='M195 520L-453.0 844'/%3E%3Cpath d='M195 520L-401.2 844'/%3E%3Cpath d='M195 520L-349.3 844'/%3E%3Cpath d='M195 520L-297.5 844'/%3E%3Cpath d='M195 520L-245.6 844'/%3E%3Cpath d='M195 520L-193.8 844'/%3E%3Cpath d='M195 520L-142.0 844'/%3E%3Cpath d='M195 520L-90.1 844'/%3E%3Cpath d='M195 520L-38.3 844'/%3E%3Cpath d='M195 520L13.6 844'/%3E%3Cpath d='M195 520L65.4 844'/%3E%3Cpath d='M195 520L117.2 844'/%3E%3Cpath d='M195 520L169.1 844'/%3E%3Cpath d='M195 520L220.9 844'/%3E%3Cpath d='M195 520L272.8 844'/%3E%3Cpath d='M195 520L324.6 844'/%3E%3Cpath d='M195 520L376.4 844'/%3E%3Cpath d='M195 520L428.3 844'/%3E%3Cpath d='M195 520L480.1 844'/%3E%3Cpath d='M195 520L532.0 844'/%3E%3Cpath d='M195 520L583.8 844'/%3E%3Cpath d='M195 520L635.6 844'/%3E%3Cpath d='M195 520L687.5 844'/%3E%3Cpath d='M195 520L739.3 844'/%3E%3Cpath d='M195 520L791.2 844'/%3E%3Cpath d='M195 520L843.0 844'/%3E%3Cpath d='M195 520L894.8 844'/%3E%3Cpath d='M195 520L946.7 844'/%3E%3Cpath d='M195 520L998.5 844'/%3E%3Cpath d='M195 520L1050.4 844'/%3E%3Cpath d='M195 520L1102.2 844'/%3E%3Cpath d='M195 520L1154.0 844'/%3E%3Cpath d='M195 520L1205.9 844'/%3E%3Cpath d='M195 520L1257.7 844'/%3E%3Cpath d='M195 520L1309.6 844'/%3E%3Cpath d='M195 520L1361.4 844'/%3E%3Cpath d='M195 520L1413.2 844'/%3E%3Cpath d='M195 520L1465.1 844'/%3E%3Cpath d='M195 520L1516.9 844'/%3E%3Cpath d='M195 520L1568.8 844'/%3E%3Cpath d='M195 520L1620.6 844'/%3E%3Cpath d='M195 520L1672.4 844'/%3E%3Cpath d='M195 520L1724.3 844'/%3E%3Cpath d='M195 520L1776.1 844'/%3E%3Cpath d='M195 520L1828.0 844'/%3E%3Cpath d='M195 520L1879.8 844'/%3E%3Cpath d='M195 520L1931.6 844'/%3E%3Cpath d='M195 520L1983.5 844'/%3E%3Cpath d='M195 520L2035.3 844'/%3E%3Cpath d='M195 520L2087.2 844'/%3E%3Cpath d='M195 520L2139.0 844'/%3E%3Cpath d='M195 520L2190.8 844'/%3E%3Cpath d='M195 520L2242.7 844'/%3E%3Cpath d='M195 520L2294.5 844'/%3E%3C/g%3E%3Cpath d='M195 520L220.9 844L169.1 844Z' fill='url(%23l)' filter='url(%23b)'/%3E%3Cpath d='M195 520L210.6 844L179.4 844Z' fill='url(%23l)'/%3E%3Cpath d='M195 520L-38.3 844' stroke='url(%23o)' stroke-width='3' filter='url(%23b)'/%3E%3Cpath d='M195 520L-38.3 844' stroke='url(%23o)' stroke-width='1.6'/%3E%3Cpath d='M195 520L428.3 844' stroke='url(%23o)' stroke-width='3' filter='url(%23b)'/%3E%3Cpath d='M195 520L428.3 844' stroke='url(%23o)' stroke-width='1.6'/%3E%3Crect y='512' width='390' height='16' fill='%235ef' opacity='.25' filter='url(%23b)'/%3E%3Crect y='519' width='390' height='2' fill='%23dff'/%3E%3C/svg%3E");
+}
+
+/* ===== 背景：絵の無い画面も黒い地に同じ格子 ===== */
+.q-screen, [data-screen="BATTLE"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23011820' stop-opacity='.55'/%3E%3Cstop offset='.6' stop-color='%23011820' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%2300141a' stop-opacity='.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%235ef' stop-opacity='0'/%3E%3Cstop offset='.1' stop-color='%235ef' stop-opacity='.12'/%3E%3Cstop offset='.3' stop-color='%235ef' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%238ff' stop-opacity='.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%23bff' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%23bff' stop-opacity='.7'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' gradientUnits='userSpaceOnUse' x1='0' y1='520' x2='0' y2='844'%3E%3Cstop offset='0' stop-color='%23f92' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fa3' stop-opacity='.95'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='50%25' cy='0%25' r='60%25'%3E%3Cstop offset='0' stop-color='%234ef' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%234ef' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='390' height='844' fill='url(%23f)'/%3E%3Crect y='520' width='390' height='324' fill='url(%23h)' opacity='.6'/%3E%3Cg stroke='url(%23g)' stroke-width='1.3' fill='none'%3E%3Cpath d='M0 844.0H390'/%3E%3Cpath d='M0 799.3H390'/%3E%3Cpath d='M0 765.5H390'/%3E%3Cpath d='M0 738.9H390'/%3E%3Cpath d='M0 717.6H390'/%3E%3Cpath d='M0 700.0H390'/%3E%3Cpath d='M0 685.3H390'/%3E%3Cpath d='M0 672.8H390'/%3E%3Cpath d='M0 662.1H390'/%3E%3Cpath d='M0 652.8H390'/%3E%3Cpath d='M0 644.6H390'/%3E%3Cpath d='M0 637.4H390'/%3E%3Cpath d='M0 631.0H390'/%3E%3Cpath d='M0 625.2H390'/%3E%3Cpath d='M0 620.0H390'/%3E%3Cpath d='M0 615.3H390'/%3E%3Cpath d='M0 611.0H390'/%3E%3Cpath d='M0 607.1H390'/%3E%3Cpath d='M195 520L-1852.7 844'/%3E%3Cpath d='M195 520L-1800.8 844'/%3E%3Cpath d='M195 520L-1749.0 844'/%3E%3Cpath d='M195 520L-1697.2 844'/%3E%3Cpath d='M195 520L-1645.3 844'/%3E%3Cpath d='M195 520L-1593.5 844'/%3E%3Cpath d='M195 520L-1541.6 844'/%3E%3Cpath d='M195 520L-1489.8 844'/%3E%3Cpath d='M195 520L-1438.0 844'/%3E%3Cpath d='M195 520L-1386.1 844'/%3E%3Cpath d='M195 520L-1334.3 844'/%3E%3Cpath d='M195 520L-1282.4 844'/%3E%3Cpath d='M195 520L-1230.6 844'/%3E%3Cpath d='M195 520L-1178.8 844'/%3E%3Cpath d='M195 520L-1126.9 844'/%3E%3Cpath d='M195 520L-1075.1 844'/%3E%3Cpath d='M195 520L-1023.2 844'/%3E%3Cpath d='M195 520L-971.4 844'/%3E%3Cpath d='M195 520L-919.6 844'/%3E%3Cpath d='M195 520L-867.7 844'/%3E%3Cpath d='M195 520L-815.9 844'/%3E%3Cpath d='M195 520L-764.0 844'/%3E%3Cpath d='M195 520L-712.2 844'/%3E%3Cpath d='M195 520L-660.4 844'/%3E%3Cpath d='M195 520L-608.5 844'/%3E%3Cpath d='M195 520L-556.7 844'/%3E%3Cpath d='M195 520L-504.8 844'/%3E%3Cpath d='M195 520L-453.0 844'/%3E%3Cpath d='M195 520L-401.2 844'/%3E%3Cpath d='M195 520L-349.3 844'/%3E%3Cpath d='M195 520L-297.5 844'/%3E%3Cpath d='M195 520L-245.6 844'/%3E%3Cpath d='M195 520L-193.8 844'/%3E%3Cpath d='M195 520L-142.0 844'/%3E%3Cpath d='M195 520L-90.1 844'/%3E%3Cpath d='M195 520L-38.3 844'/%3E%3Cpath d='M195 520L13.6 844'/%3E%3Cpath d='M195 520L65.4 844'/%3E%3Cpath d='M195 520L117.2 844'/%3E%3Cpath d='M195 520L169.1 844'/%3E%3Cpath d='M195 520L220.9 844'/%3E%3Cpath d='M195 520L272.8 844'/%3E%3Cpath d='M195 520L324.6 844'/%3E%3Cpath d='M195 520L376.4 844'/%3E%3Cpath d='M195 520L428.3 844'/%3E%3Cpath d='M195 520L480.1 844'/%3E%3Cpath d='M195 520L532.0 844'/%3E%3Cpath d='M195 520L583.8 844'/%3E%3Cpath d='M195 520L635.6 844'/%3E%3Cpath d='M195 520L687.5 844'/%3E%3Cpath d='M195 520L739.3 844'/%3E%3Cpath d='M195 520L791.2 844'/%3E%3Cpath d='M195 520L843.0 844'/%3E%3Cpath d='M195 520L894.8 844'/%3E%3Cpath d='M195 520L946.7 844'/%3E%3Cpath d='M195 520L998.5 844'/%3E%3Cpath d='M195 520L1050.4 844'/%3E%3Cpath d='M195 520L1102.2 844'/%3E%3Cpath d='M195 520L1154.0 844'/%3E%3Cpath d='M195 520L1205.9 844'/%3E%3Cpath d='M195 520L1257.7 844'/%3E%3Cpath d='M195 520L1309.6 844'/%3E%3Cpath d='M195 520L1361.4 844'/%3E%3Cpath d='M195 520L1413.2 844'/%3E%3Cpath d='M195 520L1465.1 844'/%3E%3Cpath d='M195 520L1516.9 844'/%3E%3Cpath d='M195 520L1568.8 844'/%3E%3Cpath d='M195 520L1620.6 844'/%3E%3Cpath d='M195 520L1672.4 844'/%3E%3Cpath d='M195 520L1724.3 844'/%3E%3Cpath d='M195 520L1776.1 844'/%3E%3Cpath d='M195 520L1828.0 844'/%3E%3Cpath d='M195 520L1879.8 844'/%3E%3Cpath d='M195 520L1931.6 844'/%3E%3Cpath d='M195 520L1983.5 844'/%3E%3Cpath d='M195 520L2035.3 844'/%3E%3Cpath d='M195 520L2087.2 844'/%3E%3Cpath d='M195 520L2139.0 844'/%3E%3Cpath d='M195 520L2190.8 844'/%3E%3Cpath d='M195 520L2242.7 844'/%3E%3Cpath d='M195 520L2294.5 844'/%3E%3C/g%3E%3Cpath d='M195 520L220.9 844L169.1 844Z' fill='url(%23l)' filter='url(%23b)'/%3E%3Cpath d='M195 520L210.6 844L179.4 844Z' fill='url(%23l)'/%3E%3Cpath d='M195 520L-38.3 844' stroke='url(%23o)' stroke-width='3' filter='url(%23b)'/%3E%3Cpath d='M195 520L-38.3 844' stroke='url(%23o)' stroke-width='1.6'/%3E%3Cpath d='M195 520L428.3 844' stroke='url(%23o)' stroke-width='3' filter='url(%23b)'/%3E%3Cpath d='M195 520L428.3 844' stroke='url(%23o)' stroke-width='1.6'/%3E%3Crect y='512' width='390' height='16' fill='%235ef' opacity='.25' filter='url(%23b)'/%3E%3Crect y='519' width='390' height='2' fill='%23dff'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(120% 70% at 50% 60%, #0a4652, #021820 75%); }
+.title-bg { background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .6)); }
+
+/* ===== 上部バー：黒い帯に光る一本線 ===== */
+[data-qid="A"].t-frame {
+  background: linear-gradient(90deg, transparent, var(--cy) 15% 85%, transparent) left 0 bottom 0 / 100% 1px no-repeat, rgba(2, 22, 30, .85);
+  box-shadow: 0 1px 10px rgba(111, 246, 255, .35);
+}
+
+/* ===== ボタン：左上と右下を斜めに落とした光る枠（9分割の枠の絵）、角に橙の差し色 =====
+   枠は border-image で描くので切り抜き（clip-path）を使わず、光が枠の外へにじめる */
+#stage { --frame-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='48' viewBox='0 0 100 48'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='rgba(3%2C34%2C44%2C.86)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%237ff4ff' stroke-width='3.8' opacity='0.9' filter='url(%23b)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%237ff4ff' stroke-width='1.8'/%3E%3Cpath d='M3 15L15 3' stroke='%23fa3' stroke-width='2.5'/%3E%3Cpath d='M97 33L85 45' stroke='%23fa3' stroke-width='2.5'/%3E%3C/svg%3E"); --frame-row: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='48' viewBox='0 0 100 48'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='rgba(3%2C30%2C40%2C.84)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%235fd8e8' stroke-width='3.4' opacity='0.6' filter='url(%23b)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%235fd8e8' stroke-width='1.4'/%3E%3C/svg%3E"); --frame-main: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='48' viewBox='0 0 100 48'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M5 24L18 5H82L95 24L82 43H18Z' fill='rgba(6%2C50%2C62%2C.9)'/%3E%3Cpath d='M5 24L18 5H82L95 24L82 43H18Z' fill='none' stroke='%23bffcff' stroke-width='4.4' opacity='1' filter='url(%23b)'/%3E%3Cpath d='M5 24L18 5H82L95 24L82 43H18Z' fill='none' stroke='%23bffcff' stroke-width='2.4'/%3E%3C/svg%3E"); --frame-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='48' viewBox='0 0 100 48'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='rgba(3%2C20%2C26%2C.7)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%233a7f88' stroke-width='3.2' opacity='0' filter='url(%23b)'/%3E%3Cpath d='M17 5H95V31L83 43H5V17Z' fill='none' stroke='%233a7f88' stroke-width='1.2'/%3E%3C/svg%3E"); }
+.t-button, [data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"],
+[data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"], [data-bind="pile.hand"] {
+  clip-path: none; border-radius: 0; animation: none; box-shadow: none; background: none;
+  border: 0 solid transparent; border-image: var(--frame-btn) 18 fill / 18px / 3px stretch;
+  color: #e6feff; text-shadow: 0 0 6px rgba(111, 246, 255, .55); letter-spacing: .22em; font-weight: 600;
+}
+/* 小さな四角いボタンは斜めを浅くする */
+[data-bind="deck.button"], [data-bind="menu.button"], [data-bind="codex.button"],
+[data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"], [data-bind="pile.hand"] {
+  border-image: var(--frame-btn) 18 fill / 10px / 2px stretch; letter-spacing: .04em;
+}
+.t-button:disabled { opacity: 1; border-image-source: var(--frame-off); color: rgba(160, 220, 228, .45); text-shadow: none; }
+/* 主ボタン：両端のとがった明るい枠 */
+[data-bind="battle.endTurn"], [data-screen="TITLE"] [data-qid="F"] {
+  border-image: var(--frame-main) 20 fill / 20px / 3px stretch;
+  background: none; box-shadow: none; color: #fff; font-weight: 700;
+  text-shadow: 0 0 8px rgba(160, 250, 255, .9);
+}
+[data-screen="TITLE"] [data-qid="H"] { background: none; box-shadow: none; border-image: none; }
+[data-bind="shop.tab.cards"], [data-bind="shop.tab.other"] { background: rgba(3, 30, 40, .86); color: var(--c-muted); box-shadow: 0 0 0 1px var(--cy-dim); }
+[data-bind="shop.tab.cards"].on, [data-bind="shop.tab.other"].on { background: linear-gradient(180deg, rgba(111, 246, 255, .35), rgba(111, 246, 255, .12)); color: #fff; box-shadow: var(--neon); }
+
+/* ===== 見出し：白い字に水色の光、下に光る線 ===== */
+[data-bind="title.name"] { color: #fff; animation: none; text-shadow: 0 0 10px rgba(111, 246, 255, .9), 0 0 24px rgba(111, 246, 255, .5); }
+[data-bind="reward.title"], [data-bind="rest.title"], [data-bind="result.title"], [data-bind="charselect.title"],
+[data-bind="shop.title"], [data-bind="event.name"], [data-bind="deck.title"], [data-bind="pile.title"], [data-bind="upgrade.title"], [data-bind="deckpick.title"] {
+  color: #fff; padding-left: 0; letter-spacing: .2em;
+  text-shadow: 0 0 10px rgba(111, 246, 255, .8);
+  background: linear-gradient(90deg, transparent, var(--cy) 50%, transparent) center bottom 0 / 100% 1px no-repeat;
+}
+[data-bind="battle.banner"] {
+  color: #fff; letter-spacing: .3em;
+  background: linear-gradient(90deg, transparent, var(--cy) 20% 80%, transparent) left 0 top 0 / 100% 1px no-repeat,
+              linear-gradient(90deg, transparent, var(--cy) 20% 80%, transparent) left 0 bottom 0 / 100% 1px no-repeat,
+              linear-gradient(90deg, transparent, rgba(0, 0, 0, .9) 12% 88%, transparent);
+}
+
+/* ===== 肖像：光る輪 ===== */
+.portrait { border-color: var(--cy); box-shadow: 0 0 0 3px #000, 0 0 0 4px var(--cy-dim), 0 0 14px rgba(111, 246, 255, .6); }
+.portrait-lg { animation: none; border-color: var(--cy); box-shadow: 0 0 0 6px rgba(0, 0, 0, .85), 0 0 0 7px var(--cy), 0 0 40px rgba(111, 246, 255, .55); }
+.portrait[data-face="hurt"] { border-color: var(--or); }
+.cs-pick.on { border-color: var(--cy); box-shadow: 0 0 16px rgba(111, 246, 255, .8); }
+
+/* ===== ゲージ：黒い溝に光る線 ===== */
+.gauge-bar { clip-path: none; border-radius: 3px; background: rgba(0, 0, 0, .9); box-shadow: 0 0 0 1px var(--cy-dim); }
+.gauge-bar i { border-radius: 3px; background: linear-gradient(180deg, #e6ffff, var(--cy) 50%, #12a6b8); box-shadow: 0 0 8px rgba(111, 246, 255, .8); }
+/* 敵の体力は橙 */
+.enemy-hp .gauge-bar { box-shadow: 0 0 0 1px var(--or-dim); }
+.enemy-hp .gauge-bar i { background: linear-gradient(180deg, #ffe0b8, var(--or) 50%, #b85a08); box-shadow: 0 0 8px rgba(255, 154, 46, .8); }
+.gauge-num { color: #fff; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+
+/* ===== エネルギー：光る円盤（中は黒、縁が光る） ===== */
+.energy {
+  border-radius: 50%; clip-path: none;
+  background: radial-gradient(circle, #001418 0 52%, var(--cy) 56% 64%, #001418 68% 76%, rgba(111, 246, 255, .6) 80% 84%, transparent 86%);
+  color: #fff; box-shadow: 0 0 22px rgba(111, 246, 255, .6);
+  text-shadow: 0 0 6px var(--cy);
+}
+.energy::before, .energy::after { content: none; }
+.energy.empty { background: radial-gradient(circle, #000 0 52%, #2a5258 56% 64%, #000 68% 76%, #1a3438 80% 84%, transparent 86%); box-shadow: none; color: var(--c-muted); }
+
+/* ===== カード：黒い板に、種類の色で光る細い縁。攻撃は橙 ===== */
+.card { --fc: #6ff6ff; --fc2: #0b5a64; }
+.card.ct-attack { --fc: #ff9a2e; --fc2: #6a3304; }
+.card.ct-power { --fc: #ffe27a; --fc2: #6a5a10; }
+.card.ct-status, .card.ct-curse { --fc: #c89cff; --fc2: #3c2a60; }
+.card::before { clip-path: none; border-radius: 3.5cqw; background: var(--fc); box-shadow: 0 0 2.5cqw var(--fc); }
+.card::after { content: none; }
+.card-in {
+  inset: 1.4%; clip-path: none; border-radius: 3cqw;
+  background: linear-gradient(180deg, #03080c, #000 60%);
+  box-shadow: inset 0 0 4cqw color-mix(in srgb, var(--fc) 22%, transparent);
+}
+.card-name, .cr-uncommon .card-name { background: #000; border-bottom: 1px solid var(--fc); box-shadow: none; color: #fff; }
+.cr-rare .card-name { background: #000; border-bottom-color: var(--gold); color: var(--gold); }
+.card-art { background: #000; box-shadow: 0 1px 0 var(--fc), 0 2px 8px -2px var(--fc); }
+.card-type { background: #000; color: #fff; box-shadow: 0 0 0 1px var(--fc); border-radius: 2px; }
+.card-text { background: #000; color: #fff; }
+.card-text b.p-kw { color: var(--gold); }
+.card-text b.p-down { color: #ffb070; }
+/* コスト：黒い丸に、種類の色の光る縁と数字 */
+.card-cost {
+  clip-path: none; border-radius: 50%; width: 22cqw; height: 22cqw;
+  background: radial-gradient(circle, #000 0 62%, var(--fc) 66% 78%, transparent 82%);
+  color: #fff; text-shadow: 0 0 4px var(--fc), 0 0 2px #000;
+}
+[data-bind="hand"] .card.selected { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--fc)); }
+
+/* ===== マップ：光の線でつなぐ ===== */
+.map-lines line { stroke: rgba(111, 246, 255, .45); stroke-dasharray: 1 4; }
+.map-lines line.walked { stroke: var(--cy); stroke-dasharray: none; filter: drop-shadow(0 0 3px var(--cy)); }
+.map-node { box-shadow: 0 0 0 1px var(--cy-dim); }
+.map-node.current { animation: none; box-shadow: 0 0 0 2px #fff, 0 0 0 5px rgba(111, 246, 255, .3), 0 0 22px var(--cy); }
+
+/* ===== 行・選択肢：ボタンと同じ形の、少し控えめな光る枠 ===== */
+.reward-item, .event-option {
+  clip-path: none; border-radius: 0; box-shadow: none; background: none;
+  border: 0 solid transparent; border-image: var(--frame-row) 18 fill / 14px / 2px stretch;
+}
+.reward-item::after, .event-option::after { content: none; }
+.event-option small.why, .price.short { color: #ffb070; }
+.potion-slot { clip-path: none; border-radius: 50%; border: 1px solid var(--cy-dim); background: rgba(0, 0, 0, .85); box-shadow: 0 0 8px rgba(111, 246, 255, .25); }
+[data-bind="shop.say"] { background: rgba(3, 30, 40, .86); box-shadow: inset 2px 0 0 var(--cy); }
+[data-bind="shop.merchant"] { border-color: var(--cy); background: radial-gradient(100% 100% at 80% 100%, #063038, #000); box-shadow: 0 0 12px rgba(111, 246, 255, .35); }
+
+/* ===== ダイアログ ===== */
+.t-dialog {
+  clip-path: none; border-radius: 8px; border: 0;
+  background: linear-gradient(90deg, transparent, var(--cy) 20% 80%, transparent) left 0 top 0 / 100% 1px no-repeat, rgba(3, 26, 34, .96);
+  box-shadow: var(--neon), 0 24px 60px rgba(0, 0, 0, .8);
+}
+.q-scrim { background: rgba(2, 22, 30, .72); }
+.sys-panel { clip-path: none; border-radius: 8px; border-color: var(--cy-dim); background: rgba(3, 26, 34, .96); }
+.sys-btn { border-color: var(--cy-dim); background: #000; color: var(--cy2); }
+.sys-btn.on { border-color: var(--cy); background: rgba(111, 246, 255, .2); }
+
+/* ===== 地の上の文字：黒く沈めた札（すりガラスはやめ、細い光の縁） ===== */
+[data-bind="title.intro"], [data-bind="charselect.name"], [data-bind="charselect.info"], [data-bind="charselect.ascension"],
+[data-bind="originselect.name"], [data-bind="originselect.info"], [data-bind="event.text"] {
+  background: rgba(2, 22, 30, .72); backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(111, 246, 255, .22);
+}
+.price, .boss-name { background: rgba(2, 22, 30, .78); backdrop-filter: none; }
