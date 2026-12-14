@@ -69,8 +69,8 @@ img { display: block; max-width: 100%; }
 #boot.boot-error .boot-sub { color: #ff8a96; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { #boot * { animation: none !important; } }
 /* until the packs are read the loading screen is hidden, so it does not flash before the splash screens (src/game/splash.ts).
-   If the script never gets there, it shows by itself after a moment */
-#boot.boot-hold { opacity: 0; animation: boot-unhold 0s .8s forwards; }
+   If the script never gets there, it shows by itself; the wait is long so that a slow load does not show it before the logo */
+#boot.boot-hold { opacity: 0; animation: boot-unhold 0s 10s forwards; }
 @keyframes boot-unhold { to { opacity: 1; } }
 #boot.boot-out { opacity: 0; transition: opacity .5s; pointer-events: none; }
 /* start-up splash screens (rules.json → ui.splash) */

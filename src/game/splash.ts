@@ -3,7 +3,7 @@ import { backgroundFor } from './skins.ts';
 
 /* Start-up sequence: the pack's splash screens (author logo, notice …) → the loading screen (#boot) → the title.
    Set by the pack: rules.json → ui.splash (see SplashRules). A tap moves on to the next screen at once.
-   index.html starts #boot hidden for a moment (.boot-hold) so that the loading screen does not flash before the logo;
+   index.html starts #boot hidden while the packs are read (.boot-hold) so that the loading screen does not flash before the logo;
    a pack without splash screens shows it as soon as the packs are read. ?nosplash skips the screens. */
 
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
