@@ -206,6 +206,8 @@ public/packs/
 - **UI（窓枠・ボタン・カード枠など）は、画像が無ければ CSS、あれば画像（9スライス）**で描かれます
 - 作る画像のサイズ・形式・余白の決まりは **[docs/asset-spec.md](docs/asset-spec.md)**
 - スキンの見本はゲームの URL に `?packs=base,skin-demo` を付けると試せます
+- 起動したときに作者ロゴや注意書きを順に出すには `rules.json → ui.splash`（`screens` に画像のキー・出す時間・背景、`loadingMs` に読み込み画面を出しておく時間）。タップで次へ飛ばせます。URL に `?nosplash` を付けると出しません
+- タップした所に光る図形を飛び散らせるには `rules.json → ui.tapFx`（`true` か、数・大きさ・色・向きなどの値）
 
 ### このエンジンで自分のゲームを公開する
 

@@ -350,6 +350,8 @@
 | キー（案） | 画面 | 内容の案 |
 | --- | --- | --- |
 | `ui.title_logo` | TITLE | ゲームのロゴ（透過、1170×390） |
+| `ui.splash_logo` | 起動時 | 作者ロゴ（透過、白い背景に出す。`rules.json → ui.splash`） |
+| `ui.splash_notice` | 起動時 | 二次創作の注意書き（白い線の透過画像、紺の背景に出す） |
 | `bg.title` | TITLE・CHARSELECT | タイトル。3人のシルエット、または塔（スパイア） |
 | `bg.map` | MAP | マップの下地（古地図・羊皮紙） |
 | `bg.battle` | BATTLE（第一幕） | 第一幕「第一幕 灯火の回廊」の戦場 |

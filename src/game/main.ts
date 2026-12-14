@@ -18,6 +18,7 @@ import { beginBattle } from './battle.ts';
 import type { ScreenId } from './registry-names.ts';
 import { installErrorReporter } from './error-report.ts';
 import { installTapFx } from './tap-fx.ts';
+import { playSplash, endLoading } from './splash.ts';
 
 /* Boot: load packs (fetched at run time, so swapping JSON/images needs no rebuild), plugins and theme,
    read the layout (or a pasted override), fit the 390×844 stage to the screen, open the title.
@@ -66,6 +67,7 @@ async function reloadIfOutdated(): Promise<boolean> {
 
 async function boot() {
   if (!embedded && await reloadIfOutdated()) return;
+  if (embedded) document.getElementById('boot')?.classList.remove('boot-hold');
   const stage = document.getElementById('stage')!;
   let msg: LoadMsg | null = null;
   let content: Content;
@@ -79,6 +81,8 @@ async function boot() {
     const only = new URLSearchParams(location.search).get('packs')?.split(',').map(x => x.trim()).filter(x => /^[\w-]+$/.test(x));
     content = await loadContent('packs', read, only);
   }
+  // author logo, notice … (rules.json → ui.splash) play while the rest starts up; then the loading screen
+  const intro = embedded ? Promise.resolve() : playSplash(content);
 
   // plugins
   const results = await loadPlugins(content, async path => {
@@ -134,8 +138,10 @@ async function boot() {
   const app = new App(content, layout, stage);
   app.embedded = embedded;
   (window as unknown as { app: App }).app = app;
-  document.getElementById('boot')?.remove();
+  await intro;
+  const shownAt = performance.now();
   start(app, msg?.start);
+  await endLoading(content, shownAt);
   (window as unknown as { rlceStart: (s: PlayStart) => void }).rlceStart = s => start(app, s);
   if (!embedded && (new URLSearchParams(location.search).has('look') || new URLSearchParams(location.search).has('dev'))) void installLookSwitcher(app);
   if (!embedded && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev' || overridden)) installDevPanel(app, content.layout, overridden);
@@ -193,8 +199,9 @@ function start(app: App, s?: PlayStart) {
 }
 
 boot().catch(e => {
+  document.getElementById('splash')?.remove();
   const b = document.getElementById('boot');
-  if (b) { b.classList.add('boot-error'); const sub = b.querySelector('.boot-sub'); (sub ?? b).textContent = `起動できませんでした: ${(e as Error).message}`; }
+  if (b) { b.classList.remove('boot-hold', 'boot-out'); b.classList.add('boot-error'); const sub = b.querySelector('.boot-sub'); (sub ?? b).textContent = `起動できませんでした: ${(e as Error).message}`; }
   console.error(e);
   if (embedded) parent.postMessage({ type: 'rlce:error', message: (e as Error).message }, '*');
 });
