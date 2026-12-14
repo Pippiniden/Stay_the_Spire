@@ -147,14 +147,16 @@ function stepTo(app: App, node: MapNode) {
   else if (run.phase === 'event') app.go('EVENT');
   else app.go('REWARD');
 }
-/** the boss shown at the top of the map: the first enemy of this act's boss encounter */
+/** the boss shown at the top of the map: the boss-sized enemy of this act's boss encounter (else its first enemy) */
 function bossOf(app: App): { art: string; name: string } | undefined {
   const run = app.run; const id = run?.map.bossEncounter; if (!id) return undefined;
   const enc = app.content.encounters.get(id); if (!enc) return undefined;
   const defs = enc.enemies.map(e => app.content.enemies.get(e)).filter(Boolean);
   const main = defs.find(d => d!.size === 'boss') ?? defs[0]; if (!main) return undefined;
   const art = typeof main.art === 'string' ? main.art : main.art.idle;
-  const names = [...new Set(defs.map(d => d!.name))];
+  // name only the boss-sized ones, not the followers beside them (none boss-sized: name everyone)
+  const bosses = defs.filter(d => d!.size === 'boss');
+  const names = [...new Set((bosses.length ? bosses : defs).map(d => d!.name))];
   return { art, name: names.join('・') };
 }
 function drawMap(n: Node, app: App) {

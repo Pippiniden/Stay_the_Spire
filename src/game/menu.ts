@@ -376,7 +376,11 @@ export class SysUi {
     const rank = new Map<string, number>();
     for (const e of c.encounters.values()) {
       const r = e.pool === 'boss' ? 2 : e.pool === 'elite' ? 1 : 0;
-      for (const id of e.enemies) rank.set(id, Math.min(rank.get(id) ?? 9, r));
+      for (const id of e.enemies) {
+        // followers (a starting status flagged "minion") do not count as elites / bosses, whether placed or summoned
+        if (r > 0 && Object.keys(c.enemies.get(id)?.statuses ?? {}).some(s => c.statuses.get(s)?.flags?.includes('minion'))) continue;
+        rank.set(id, Math.min(rank.get(id) ?? 9, r));
+      }
     }
     const defs = [...c.enemies.values()].filter(d => d.codex !== false)
       .sort((x, y) => (rank.get(x.id) ?? 9) - (rank.get(y.id) ?? 9) || x.hp[0] - y.hp[0] || x.name.localeCompare(y.name, 'ja'));
