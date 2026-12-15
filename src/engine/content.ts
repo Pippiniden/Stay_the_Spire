@@ -63,14 +63,28 @@ export async function loadContent(root: string, read: ReadText, only?: string[])
     text: { ui: {}, keywords: {}, effects: {}, intents: {}, nodes: {}, cardTypes: {}, rarities: {} },
     audio: { se: {}, bgm: {} }, plugins: [], layout: '', assets: new Map(),
   };
-  for (const packId of only?.length ? only : idx.packs) {
+  // every file is asked for at once (one after another, a phone waits one round trip per file); they are merged in pack order below
+  const packs = await Promise.all((only?.length ? only : idx.packs).map(async packId => {
     const dir = `${root}/${packId}`;
-    const man = JSON.parse(await read(`${dir}/pack.json`)) as PackManifest;
+    return { packId, dir, man: JSON.parse(await read(`${dir}/pack.json`)) as PackManifest };
+  }));
+  const asked = new Map<string, Promise<string>>();
+  for (const { dir, man } of packs) {
+    const files = [...[...LIST_KINDS, ...OBJ_KINDS].flatMap(k => man.files[k as ContentKind] ?? []), ...man.styles ?? [], man.layout, man.assets];
+    for (const file of files) {
+      if (!file) continue;
+      const text = read(`${dir}/${file}`);
+      text.catch(() => undefined); // reported where it is used
+      asked.set(`${dir}/${file}`, text);
+    }
+  }
+  const get = (path: string) => asked.get(path) ?? read(path);
+  for (const { packId, dir, man } of packs) {
     c.packs.push(man);
     for (const kind of [...LIST_KINDS, ...OBJ_KINDS] as ContentKind[]) {
       const f = man.files[kind]; if (!f) continue;
       for (const file of Array.isArray(f) ? f : [f]) {
-        const data = JSON.parse(await read(`${dir}/${file}`));
+        const data = JSON.parse(await get(`${dir}/${file}`));
         if ((LIST_KINDS as readonly string[]).includes(kind)) {
           const map = c[kind as typeof LIST_KINDS[number]] as Map<string, { id: string }>;
           for (const item of data as ({ id: string; $patch?: boolean })[]) {
@@ -83,10 +97,10 @@ export async function loadContent(root: string, read: ReadText, only?: string[])
       }
     }
     for (const p of man.plugins ?? []) c.plugins.push(`${dir}/${p}`);
-    for (const p of man.styles ?? []) c.styles.push({ pack: packId, path: `${dir}/${p}`, text: await read(`${dir}/${p}`) });
-    if (man.layout) c.layout = await read(`${dir}/${man.layout}`);
+    for (const p of man.styles ?? []) c.styles.push({ pack: packId, path: `${dir}/${p}`, text: await get(`${dir}/${p}`) });
+    if (man.layout) c.layout = await get(`${dir}/${man.layout}`);
     if (man.assets) {
-      const m = JSON.parse(await read(`${dir}/${man.assets}`)) as Record<string, string>;
+      const m = JSON.parse(await get(`${dir}/${man.assets}`)) as Record<string, string>;
       const base = man.assets.includes('/') ? man.assets.slice(0, man.assets.lastIndexOf('/') + 1) : '';
       for (const [k, v] of Object.entries(m)) if (!k.startsWith('$')) c.assets.set(k, /^(https?:|data:)/.test(v) ? v : `${dir}/${base}${v}`);
     }
