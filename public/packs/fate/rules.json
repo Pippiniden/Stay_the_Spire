@@ -280,7 +280,7 @@
         { "image": "ui.splash_logo", "ms": 2500, "background": "#ffffff" },
         { "image": "ui.splash_notice", "ms": 3500, "background": "radial-gradient(80% 60% at 50% 45%, #0c2a6e 0%, #04123a 55%, #020818 100%)" }
       ],
-      "loadingMs": 1500
+      "loadingMs": 2500
     }
   }
 }

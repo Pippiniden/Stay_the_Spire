@@ -67,6 +67,8 @@ async function reloadIfOutdated(): Promise<boolean> {
 
 async function boot() {
   if (!embedded && await reloadIfOutdated()) return;
+  // published site only: keeps the pack files on the device (public/sw.js)
+  if (!embedded && import.meta.env.PROD) navigator.serviceWorker?.register('sw.js').catch(e => console.warn('sw.js:', e));
   if (embedded) document.getElementById('boot')?.classList.remove('boot-hold');
   const stage = document.getElementById('stage')!;
   let msg: LoadMsg | null = null;
