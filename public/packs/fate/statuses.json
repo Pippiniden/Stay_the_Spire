@@ -34,6 +34,7 @@
   {"id":"od_scheme","name":"細工は流々","icon":"status.od_scheme","kind":"buff","stacking":"intensity","desc":"ターン開始時に、ランダムな敵に照準を1与える。これを{stacks}回行う","triggers":[{"on":"turnStart","effects":[{"op":"repeat","times":"stacks","effects":[{"op":"applyStatus","status":"od_lock","stacks":1,"to":"randomEnemy"}]}]}]},
   {"id":"od_nobody","name":"誰でもない私","icon":"status.od_nobody","kind":"buff","stacking":"intensity","desc":"手札に武具があっても隠蔽が効く"},
   {"id":"od_athena_used","name":"アテナの寵愛（使用済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではアテナの寵愛はもう働かない"},
+  {"id":"rk_pinch_used","name":"狂月咒（使用済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘では狂月咒のピンチの効果はもう働かない"},
   {"id":"od_called_spear","name":"槍（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう槍を手札に加えられない（鎧との再会でだけ戻せる）"},
   {"id":"od_called_armor","name":"甲冑（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう甲冑を手札に加えられない（鎧との再会でだけ戻せる）"},
   {"id":"od_called_shield","name":"盾（呼び出し済み）","kind":"buff","stacking":"counter","flags":["hidden"],"desc":"この戦闘ではもう盾を手札に加えられない（鎧との再会でだけ戻せる）"},
