@@ -122,9 +122,11 @@ async function playFrame(app: App, f: Frame) {
         break;
       case 'death': {
         const def = defOf(ev.target);
-        app.vfx.play(def?.vfx?.death ?? 'enemy.death', enemyEl(app, ev.target)?.closest('.enemy') as HTMLElement);
+        // own preset first, then "enemy.death.<tag>" for the enemy's tags (e.g. boss), else the common one
+        const tagged = def?.vfx?.death ? undefined : def?.tags?.map(t => `enemy.death.${t}`).find(n => app.vfx.presets[n]);
+        app.vfx.play(def?.vfx?.death ?? tagged ?? 'enemy.death', enemyEl(app, ev.target)?.closest('.enemy') as HTMLElement);
         app.sound.se(def?.sfx?.death ?? 'death');
-        wait = Math.max(wait, 650);
+        wait = Math.max(wait, tagged ? 1400 : 650);
         break;
       }
       case 'turn':

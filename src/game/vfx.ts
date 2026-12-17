@@ -58,6 +58,28 @@ const FX: Record<string, FxFn> = {
     }
     return a;
   },
+  /** the sprite warms to a glow and fades while light motes drift up from it and melt away (boss deaths) */
+  motes: (el, s, stage) => {
+    const ms = Number(s.ms ?? 1600), c = String(s.color ?? '#ffd45a'), c2 = String(s.color2 ?? '#fff2b8'), n = Number(s.count ?? 55);
+    if (reduce()) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    const { x, w, top, bottom } = centre(el, stage), h = bottom - top;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = 'fx-mote'; p.style.setProperty('--fc', i % 4 ? c : c2);
+      const size = 3 + Math.random() * 4;
+      p.style.width = p.style.height = `${size}px`;
+      p.style.left = `${x + (Math.random() - 0.5) * w * 0.7}px`; p.style.top = `${top + h * (0.1 + Math.random() * 0.8)}px`;
+      stage.appendChild(p);
+      const dx = (Math.random() - 0.5) * 90, dy = -(50 + Math.random() * 70);
+      rated(p.animate([{ translate: '0 0', opacity: 0, scale: '1' }, { translate: '0 0', opacity: 1, scale: '1', offset: 0.12 }, { translate: `${dx}px ${dy}px`, opacity: 0, scale: '.3' }],
+        { duration: ms * (0.9 + Math.random() * 0.6), delay: ms * (0.12 + Math.random() * 0.65), easing: 'ease-in-out', fill: 'backwards' })).onfinish = () => p.remove();
+    }
+    return el.animate([
+      { opacity: 1, filter: 'none' },
+      { opacity: 1, filter: `brightness(1.5) sepia(1) drop-shadow(0 0 12px ${c})`, offset: 0.4 },
+      { opacity: 0, filter: `brightness(2) sepia(1) drop-shadow(0 0 18px ${c})` },
+    ], { duration: ms, easing: 'ease-in', fill: 'forwards' });
+  },
   screenShake: (_el, s, stage) => {
     const px = Number(s.px ?? 8);
     return stage.animate([0, px, -px, px * 0.5, -px * 0.3, 0].map((x, i) => ({ translate: `${x}px ${i % 2 ? -x / 2 : x / 3}px` })), { duration: Number(s.ms ?? 250), composite: 'add' });
@@ -97,7 +119,7 @@ export class Vfx {
     const steps = this.presets[name];
     if (!steps) return;
     for (const s of steps) {
-      if (reduce() && s.fx !== 'dissolve' && s.fx !== 'glitch' && s.fx !== 'vignette') continue;
+      if (reduce() && s.fx !== 'dissolve' && s.fx !== 'glitch' && s.fx !== 'motes' && s.fx !== 'vignette') continue;
       const a = FX[s.fx]?.(el, s, this.stage);
       if (a && speed() !== 1) a.playbackRate = speed();
     }

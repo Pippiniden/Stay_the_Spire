@@ -1,4 +1,12 @@
 {
+  "enemy.death.boss": [
+    {
+      "fx": "motes",
+      "ms": 1600,
+      "color": "#ffd45a",
+      "color2": "#fff2b8"
+    }
+  ],
   "enemy.death": [
     {
       "fx": "glitch",

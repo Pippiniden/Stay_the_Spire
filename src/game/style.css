@@ -379,6 +379,8 @@ img { display: block; max-width: 100%; }
 /* pieces of the "glitch" death effect */
 .fx-scanline { position: absolute; z-index: 89; pointer-events: none; height: 2px; translate: -50% -50%; background: var(--fc); box-shadow: 0 0 8px var(--fc), 0 0 18px var(--fc); }
 .fx-pixel { position: absolute; z-index: 89; pointer-events: none; background: var(--fc); box-shadow: 0 0 6px var(--fc); }
+/* light motes of the "motes" death effect */
+.fx-mote { position: absolute; z-index: 89; pointer-events: none; border-radius: 50%; background: var(--fc); box-shadow: 0 0 8px var(--fc), 0 0 16px var(--fc); }
 /* tap effect (src/game/tap-fx.ts, rules.json → ui.tapFx): a layer over the whole window, so it is not scaled with the stage.
    Move, grow and fade are separate animations, so the motion does not slow down and speed up again at keyframe borders */
 .tap-fx-layer { position: fixed; inset: 0; z-index: 2000; pointer-events: none; overflow: hidden; }
