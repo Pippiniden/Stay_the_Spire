@@ -250,6 +250,8 @@ export interface EnemyDef {
   statuses?: Record<string, number>;
   /** false = not listed in the codex */
   codex?: boolean;
+  /** free labels (e.g. "boss"). A death preset named "enemy.death.<tag>" in vfx.json is used for tagged enemies */
+  tags?: string[];
 }
 
 export interface EncounterDef {

@@ -67,7 +67,7 @@ p('## トリガー（triggers）', '', '状態・レリック・カード（手�
 optTable('いつ（on）', EVENTS);
 optTable('誰に起きた時（by）', BY);
 p('## 数値補正（modifiers）', '', '状態・レリック・カード（手札にある間 `handModifiers`）に付けます。', '', '```json', '{ "stat": "attackDealt", "op": "mul", "value": 0.75, "when": "" }', '```', '',
-  '- カードの `tags`（自由な目印の配列）は、式で `hand.tag.<タグ>`（手札の枚数）・`card.tag.<タグ>` と読め、`moveCards` の `tag` で絞れます。', '- 状態の `max` は量の上限（式も可）です。', '');
+  '- カードの `tags`（自由な目印の配列）は、式で `hand.tag.<タグ>`（手札の枚数）・`card.tag.<タグ>` と読め、`moveCards` の `tag` で絞れます。', '- 敵の `tags`（自由な目印の配列）に `boss` などを入れると、vfx.json の `enemy.death.<タグ>` があればその演出で倒れます（敵ごとの `vfx.death` が先、無ければ共通の `enemy.death`）。', '- 状態の `max` は量の上限（式も可）です。', '');
 optTable('補正する数値（stat）', STATS);
 optTable('演算（op）', MOD_OPS);
 optTable('状態の旗（flags）', FLAGS);
