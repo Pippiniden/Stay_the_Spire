@@ -453,7 +453,9 @@ img { display: block; max-width: 100%; }
 [data-bind="charselect.ascension"].asc-on .asc-level { color: var(--c-ember); }
 [data-bind="charselect.ascension"] .asc-desc { margin: 0; font-size: 11px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .cs-pick { width: 80px; height: 80px; flex: none; padding: 0; opacity: .55; border-color: #3a3f4d; }
+.cs-pick.cleared { border-color: #ffd45a; opacity: .8; }
 .cs-pick.on { opacity: 1; border-color: var(--accent, var(--c-ember)); box-shadow: 0 0 0 1px #000, 0 0 16px color-mix(in srgb, var(--accent, #e8913a) 60%, transparent); }
+.cs-pick.cleared.on { border-color: #ffd45a; box-shadow: 0 0 0 1px #000, 0 0 16px rgba(255, 212, 90, .6); }
 
 /* ----- orbs (player.orbs): oldest on the left; the number is the orb's first description value ----- */
 .orb-row { display: flex; align-items: center; gap: 4px; --orb: 30px; }

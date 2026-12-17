@@ -114,6 +114,9 @@
 .portrait-lg { border: 2px solid var(--cy); box-shadow: 0 0 0 6px rgba(4, 19, 56, .8), 0 0 0 7px var(--cy-dim), 0 0 50px rgba(95, 230, 255, .45); }
 .portrait[data-face="hurt"] { border-color: var(--red); }
 .cs-pick.on { border-color: var(--cy); box-shadow: 0 0 16px rgba(95, 230, 255, .7); }
+/* アセンション最高段階をクリア済みの主人公は金の枠 */
+.cs-pick.cleared { border-color: #ffd45a; }
+.cs-pick.cleared.on { border-color: #ffd45a; box-shadow: 0 0 16px rgba(255, 212, 90, .7); }
 /* 主人公の一覧はマスター選択と同じく、列の幅いっぱいの丸にする（画面配置で6列の並び） */
 [data-bind="charselect.list"] .cs-pick { width: 100%; height: auto; aspect-ratio: 1; }
 

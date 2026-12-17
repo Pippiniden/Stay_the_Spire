@@ -12,7 +12,7 @@ import { beginBattle, selectCard, playCard, tapEnemy, usableRelics, relicCharges
 import { potionText } from '../engine/run-effects.ts';
 import { evalNum } from '../engine/expr.ts';
 import { rulesOf, ascensionLevels } from '../engine/ascension.ts';
-import { ascUnlocked } from './progress.ts';
+import { ascUnlocked, ascCleared } from './progress.ts';
 
 /* ===== Widgets: what fills an element with a given bind.
    update() runs on every refresh, so each one only touches the DOM when its data changed.
@@ -528,12 +528,12 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'charselect.list': {
     update(n, app) {
       const list = app.selectableCharacters();
-      paint(n.el, list.map(c => c.id).join(',') + '|' + app.ui.charId, () => {
+      paint(n.el, list.map(c => c.id + (ascCleared(app, c.id) ? '*' : '')).join(',') + '|' + app.ui.charId, () => {
         n.el.innerHTML = '';
         for (const ch of list) {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = `cs-pick portrait${ch.id === app.ui.charId ? ' on' : ''}`;
+          b.className = `cs-pick portrait${ch.id === app.ui.charId ? ' on' : ''}${ascCleared(app, ch.id) ? ' cleared' : ''}`;
           b.style.setProperty('--accent', ch.color ?? 'var(--c-ember)');
           b.appendChild(img(app.content, ch.listArt ?? ch.portrait.normal, ch.name));
           b.setAttribute('aria-label', ch.name);
