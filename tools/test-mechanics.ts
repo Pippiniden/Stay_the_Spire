@@ -958,6 +958,10 @@ if (c.characters.has('odysseus')) {
     playOn(cb, 'od_emerge');
     expect('オデュ: 木馬から出ると奇襲、供物で照準3と脆弱1', [cb.player.statuses.od_ambush, cb.enemies.map(e => [e.statuses.od_lock, e.statuses.vulnerable])], [1, [[3, 1], [3, 1]]]);
   }
+  const toHand = (cb: Combat, id: string) => { if (cb.hand.some(x => x.id === id)) return; const k = cb.drawPile.findIndex(x => x.id === id); cb.drawPile.push(cb.hand.pop()!); cb.hand.push(cb.drawPile.splice(k, 1)[0]); };
+  { const cb = od(['od_emerge', ...Array(7).fill('od_strike')]); toHand(cb, 'od_emerge'); playOn(cb, 'od_emerge'); expect('オデュ: 木馬から出るは隠蔽中でなければ引かない', cb.hand.length, 4); }
+  { const cb = od(['od_emerge', ...Array(7).fill('od_strike')]); toHand(cb, 'od_emerge'); cb.player.statuses.od_stealth = 1; playOn(cb, 'od_emerge'); expect('オデュ: 木馬から出るは隠蔽を消したときだけ1枚引く', cb.hand.length, 5); }
+  { const cb = od(['od_scout', ...Array(7).fill('od_strike')]); toHand(cb, 'od_scout'); playOn(cb, 'od_scout'); if (cb.choice) cb.choose([]); const now = cb.hand.length; cb.endTurn(); expect('オデュ: 斥候はその場で引かず、次のターンに1枚多く引く', [now, cb.hand.length], [4, 6]); }
   {
     const cb = od(['od_comrades', 'od_strike']);
     cb.energy = 4; playOn(cb, 'od_comrades');
@@ -1038,6 +1042,8 @@ if (c.characters.has('raikou')) {
   };
   const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
   { const cb = rk(['rk_defend']); playOn(cb, 'rk_defend'); expect('頼光: 同調2以下はブロック+3', cb.player.block, 8); }
+  const toHand = (cb: Combat, id: string) => { if (cb.hand.some(x => x.id === id)) return; const k = cb.drawPile.findIndex(x => x.id === id); cb.drawPile.push(cb.hand.pop()!); cb.hand.push(cb.drawPile.splice(k, 1)[0]); };
+  { const cb = rk(['rk_fangs', ...Array(7).fill('rk_strike')]); toHand(cb, 'rk_fangs'); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_fangs'); const now = cb.hand.length; cb.endTurn(); expect('頼光: 牙を剥くは同調3以上でも、その場で引かず次のターンに1枚多く引く', [now, cb.hand.length], [4, 6]); }
   { const cb = rk(['rk_defend']); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_defend'); expect('頼光: 同調3ではブロック補正なし', cb.player.block, 5); }
   {
     let stray = 0, strayMugen = 0;
@@ -1139,6 +1145,9 @@ if (c.characters.has('tiberius')) {
     expect('ティベ: 後回しで保留を付けたカードは手札に残る', cb.hand.some(x => x.uid === pick.uid), true);
     expect('ティベ: 付けた保留はカードの表示にも出る', cb.view(pick).keywords?.includes('retain'), true);
   }
+  const toHand = (cb: Combat, id: string) => { if (cb.hand.some(x => x.id === id)) return; const k = cb.drawPile.findIndex(x => x.id === id); cb.drawPile.push(cb.hand.pop()!); cb.hand.push(cb.drawPile.splice(k, 1)[0]); };
+  { const cb = tb(['tib_postpone', ...Array(7).fill('tib_strike')]); toHand(cb, 'tib_postpone'); playOn(cb, 'tib_postpone'); if (cb.choice) cb.choose([cb.choice.cards[0].uid]); expect('ティベ: 後回しはその場で引かない', cb.hand.length, 4); }
+  { const cb = tb(['tib_paperwork', ...Array(7).fill('tib_strike')]); toHand(cb, 'tib_paperwork'); playOn(cb, 'tib_paperwork'); expect('ティベ: 書類の山は使うと廃棄', cb.exhaustPile.map(x => x.id), ['tib_paperwork']); }
   {
     const cb = tb(['tib_privilege']); playOn(cb, 'tib_privilege');
     expect('ティベ: 皇帝特権は3枚から選ぶ', cb.choice?.cards.length, 3);
