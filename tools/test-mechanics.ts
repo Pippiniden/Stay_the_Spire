@@ -1033,7 +1033,7 @@ if (c.characters.has('tiberius')) {
   };
   const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
   const stock = (cb: Combat) => cb.player.statuses.tib_stock ?? 0;
-  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で戦闘開始時の2と余ったエネルギー2の4で備蓄6に', stock(cb), 6); }
+  { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で戦闘開始時の5と余ったエネルギー2の4で備蓄9に', stock(cb), 9); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.addStatus(cb.player, 'tib_stock', 5); cb.endTurn(); expect('ティベ: 備蓄5以上なら搾取は減らない', [cb.enemies[0].statuses.tib_tax ?? 0, 100 - cb.enemies[0].hp], [3, 3]); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.endTurn(); expect('ティベ: 備蓄5未満なら搾取が1減る', cb.enemies[0].statuses.tib_tax ?? 0, 2); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.player, 'tib_treasury', 1); cb.endTurn(); expect('ティベ: 国庫の運用でターン開始時に備蓄1', stock(cb), 1); }
@@ -1058,6 +1058,23 @@ if (c.characters.has('tiberius')) {
     const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 5); cb.endTurn();
     expect('ティベ: 搾取で敵のHP−5、量−1、備蓄+1', [cb.enemies[0].hp, cb.enemies[0].statuses.tib_tax, stock(cb)], [95, 4, 1]);
   }
+  {
+    const cb = tb(['tib_strike'], { enemies: 2 }); cb.addStatus(cb.player, 'tib_shepherd', 1);
+    cb.addStatus(cb.enemies[0], 'tib_tax', 5); cb.addStatus(cb.enemies[1], 'tib_tax', 5); cb.endTurn();
+    expect('ティベ: 良き羊飼い 搾取を持つ敵2体で備蓄+(1+1)×2', stock(cb), 4);
+  }
+  {
+    const cb = tb(['tib_strike_now']); cb.addStatus(cb.player, 'tib_stock', 7); cb.energy = 2; playOn(cb, 'tib_strike_now');
+    expect('ティベ: 攻め時だ (X2+備蓄7)×4、備蓄は半分（3）払って4残る', [cb.enemies[0].hp, stock(cb)], [100 - 36, 4]);
+  }
+  {
+    const cb = tb(['tib_reserve']); cb.addStatus(cb.player, 'tib_stock', 5); playOn(cb, 'tib_reserve');
+    expect('ティベ: 予備兵力 5＋備蓄5×2＋備蓄5以上の2、備蓄は半分（2）払って3残る', [cb.player.block, stock(cb)], [17, 3]);
+  }
+  { const cb = tb(['tib_defend']); cb.addStatus(cb.player, 'tib_stock', 4); playOn(cb, 'tib_defend'); expect('ティベ: 備蓄4ではブロックは増えない', cb.player.block, 5); }
+  { const cb = tb(['tib_defend']); cb.addStatus(cb.player, 'tib_stock', 5); playOn(cb, 'tib_defend'); expect('ティベ: 備蓄5以上で得るブロック+2', cb.player.block, 7); }
+  { const cb = tb(['tib_strike']); cb.addStatus(cb.player, 'tib_stock', 9); playOn(cb, 'tib_strike'); expect('ティベ: 備蓄9では攻撃は増えない', cb.enemies[0].hp, 94); }
+  { const cb = tb(['tib_strike']); cb.addStatus(cb.player, 'tib_stock', 10); playOn(cb, 'tib_strike'); expect('ティベ: 備蓄10以上で攻撃のダメージ+2', cb.enemies[0].hp, 92); }
   {
     const cb = tb(['tib_strike'], { enemies: 2 }); cb.addStatus(cb.enemies[0], 'tib_tax', 5); cb.addStatus(cb.enemies[0], 'tib_accused', 1);
     cb.loseHp(cb.enemies[0], 999);
