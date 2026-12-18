@@ -455,5 +455,7 @@
   "status.ie_zashite": "icon/status_ie_zashite.svg",
   "status.ie_gongen": "icon/status_ie_gongen.svg",
   "status.ie_ikun": "icon/status_ie_ikun.svg",
+  "status.ie_karakuri": "icon/status_gen_wrench.webp",
+  "status.tib_shepherd": "icon/status_gen_coins.webp",
   "relic.ie_usu": "icon/relic_ie_usu.svg"
 }
