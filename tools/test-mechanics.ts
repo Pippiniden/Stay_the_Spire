@@ -880,10 +880,44 @@ if (c.characters.has('odysseus')) {
   }
   { const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 30); expect('オデュ: 照準は12まで', cb.enemies[0].statuses.od_lock, 12); }
   {
+    const cb = new Combat(c, { charId: 'odysseus', hp: 70, maxHp: 70, deck: [{ uid: uid++, id: 'od_strike', up: false }], relics: ['iphitos_bow'], enemies: ['dummy', 'dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    expect('オデュ: イピトスの弓で戦闘開始時に敵全体へ照準2', cb.enemies.map(e => e.statuses.od_lock), [2, 2]);
+  }
+  { const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 2); cb.endTurn(); expect('オデュ: 照準2では敵の攻撃は減らない（10）', cb.player.hp, 60); }
+  { const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 3); cb.endTurn(); expect('オデュ: 照準3で敵の攻撃−2（8）', cb.player.hp, 62); }
+  { const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 6); cb.endTurn(); expect('オデュ: 照準6で敵の攻撃(10−2)×0.75（6）', cb.player.hp, 64); }
+  {
+    const cb = od(['od_strike']); cb.addStatus(cb.enemies[0], 'od_lock', 8); cb.gainBlock(cb.enemies[0], 10, true);
+    const a = cb.enemies[0].block; cb.enemies[0].block = 0; cb.addStatus(cb.enemies[0], 'od_lock', 1); cb.gainBlock(cb.enemies[0], 10, true);
+    expect('オデュ: 照準9以上で敵の得るブロックが半分', [a, cb.enemies[0].block], [10, 5]);
+  }
+  {
+    const cb = od(['od_knee_shot', 'od_knee_shot']); cb.addStatus(cb.enemies[0], 'od_lock', 6); cb.energy = 9; playOn(cb, 'od_knee_shot');
+    expect('オデュ: 膝を射抜く 照準6で筋力を3＋2失わせる', cb.enemies[0].statuses.strength, -5);
+  }
+  {
+    const cb = od(['od_wine', 'od_scylla']); cb.addStatus(cb.enemies[0], 'od_lock', 3); cb.energy = 9; playOn(cb, 'od_wine'); playOn(cb, 'od_scylla');
+    expect('オデュ: 葡萄酒 照準3で筋力−3、スキュラの矢 弱体2', [cb.enemies[0].statuses.strength, cb.enemies[0].statuses.weak], [-3, 2]);
+  }
+  {
+    const cb = od(['od_siren'], 2); cb.addStatus(cb.enemies[0], 'od_lock', 6); playOn(cb, 'od_siren');
+    expect('オデュ: セイレーンの歌 敵ごとの照準で伸びる（照準6は−5、照準0は−3）', [cb.enemies[0].statuses.strength, cb.enemies[1].statuses.strength], [-5, -3]);
+  }
+  {
+    const cb = od(['od_spear', 'od_armor', 'od_shield', 'od_helm']); cb.energy = 9;
+    for (const id of ['od_spear', 'od_armor', 'od_shield', 'od_helm']) playOn(cb, id);
+    const s = cb.player.statuses;
+    expect('オデュ: 武具を使うと筋力1・敏捷1・鉄の意志2・細工は流々1が残る', [s.strength, s.dexterity, s.metallicize, s.od_scheme], [1, 1, 2, 1]);
+  }
+  {
     const cb = od(['od_horse_shadow', 'od_strike', 'od_strike']);
     playOn(cb, 'od_horse_shadow');
+    expect('オデュ: 木馬の影は手札を1枚選んで保留する', cb.choice?.cards.length, 2);
+    const kept = cb.choice!.cards[0].uid; cb.choose([kept]);
     expect('オデュ: 隠蔽中はアタック不可', cb.canPlay(cb.hand.find(x => x.id === 'od_strike')!), false);
     cb.player.block = 0; cb.endTurn();
+    expect('オデュ: 選んだ札は次のターンも手札に残る', cb.hand.some(x => x.uid === kept), true);
     expect('オデュ: 隠蔽中は受ける攻撃が半分', cb.player.hp, 65);
     expect('オデュ: 隠蔽が解けて奇襲', [cb.player.statuses.od_stealth ?? 0, cb.player.statuses.od_ambush], [0, 1]);
     playOn(cb, 'od_strike');
@@ -891,7 +925,7 @@ if (c.characters.has('odysseus')) {
   }
   {
     const cb = od(['od_shield', 'od_horse_shadow']);
-    playOn(cb, 'od_horse_shadow'); cb.player.block = 0; cb.endTurn();
+    playOn(cb, 'od_horse_shadow'); if (cb.choice) cb.choose([cb.choice.cards[0].uid]); cb.player.block = 0; cb.endTurn();
     expect('オデュ: 武具を持つと隠蔽が効かない（盾の-2だけ）', cb.player.hp, 62);
     expect('オデュ: 武具は保留', cb.hand.some(x => x.id === 'od_shield'), true);
   }
