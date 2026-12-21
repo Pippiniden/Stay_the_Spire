@@ -674,7 +674,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       const ch = app.view?.choice; if (!ch) return;
       const b = n.el as HTMLButtonElement;
       b.disabled = app.ui.picked.size < ch.min;
-      b.textContent = app.t('choice.confirm', { n: app.ui.picked.size, max: ch.max });
+      b.textContent = ch.min === 0 && app.ui.picked.size === 0 ? app.t('choice.skip') : app.t('choice.confirm', { n: app.ui.picked.size, max: ch.max });
     },
   },
 

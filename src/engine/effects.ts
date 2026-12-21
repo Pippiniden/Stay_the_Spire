@@ -200,11 +200,12 @@ export const EFFECTS: Record<string, EffectOp> = {
       filter: { type: 'enum', default: '', label: '種類', options: CARD_TYPES },
       tag: { type: 'string', label: 'タグ', help: 'このタグを持つカードだけ（空ならどれでも）' },
       prompt: { type: 'string', label: '選ぶときの案内文', help: '空なら自動' },
+      optional: { type: 'bool', label: '選ばなくてもよい', help: 'プレイヤーが選ぶ時、少なく選んだり選ばずに進んだりできる（空なら、手札以外から手札に加える時だけ選ばなくてよい。捨てる・廃棄など払う側の効果では付けない）' },
     },
     defaultTo: null,
     *run(cb, ctx, e) {
       const from = String(e.from ?? 'hand'), to = String(e.dest ?? 'exhaust');
-      const cards = yield* cb.pickCards(ctx, { pile: from, select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''), tag: String(e.tag ?? ''), prompt: String(e.prompt ?? '') || cb.text(`choice.move.${to}`) });
+      const cards = yield* cb.pickCards(ctx, { pile: from, select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''), tag: String(e.tag ?? ''), optional: typeof e.optional === 'boolean' ? e.optional : to === 'hand' && from !== 'hand', prompt: String(e.prompt ?? '') || cb.text(`choice.move.${to}`) });
       cb.moveCards(cards, from, to);
     },
   },
@@ -214,10 +215,11 @@ export const EFFECTS: Record<string, EffectOp> = {
       pile: { type: 'enum', default: 'hand', label: '場所', options: [...PILES.slice(0, 3), ['all', 'すべての山']] },
       select: { type: 'enum', default: 'choose', label: '選び方', options: SELECT },
       count: { type: 'num', default: 1, label: '枚数' },
+      optional: { type: 'bool', default: true, label: '選ばなくてもよい', help: 'プレイヤーが選ぶ時、少なく選んだり選ばずに進んだりできる' },
     },
     defaultTo: null,
     *run(cb, ctx, e) {
-      const cards = yield* cb.pickCards(ctx, { pile: String(e.pile ?? 'hand'), select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: 'upgradable', prompt: cb.text('choice.upgrade') });
+      const cards = yield* cb.pickCards(ctx, { pile: String(e.pile ?? 'hand'), select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: 'upgradable', optional: e.optional !== false, prompt: cb.text('choice.upgrade') });
       for (const c of cards) c.up = true;
     },
   },
@@ -230,11 +232,13 @@ export const EFFECTS: Record<string, EffectOp> = {
       duration: { type: 'enum', default: 'combat', label: '期間', options: [['turn', 'このターン'], ['combat', 'この戦闘中']] },
       select: { type: 'enum', default: 'choose', label: '選び方（手札から選ぶ時）', options: SELECT },
       count: { type: 'num', default: 1, label: '枚数（手札から選ぶ時）' },
+      optional: { type: 'bool', label: '選ばなくてもよい', help: '手札から選ぶ時、少なく選んだり選ばずに進んだりできる（空なら、コストを下げる時だけ選ばなくてよい）' },
     },
     defaultTo: null,
     *run(cb, ctx, e) {
       let cards: CardInst[] = [];
-      if (e.which === 'hand') cards = yield* cb.pickCards(ctx, { pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: 'costed', prompt: cb.text('choice.cost') });
+      const lowers = e.mode === 'set' || (e.mode ?? 'add') === 'add' && typeof e.value === 'number' && e.value < 0;
+      if (e.which === 'hand') cards = yield* cb.pickCards(ctx, { pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: 'costed', optional: typeof e.optional === 'boolean' ? e.optional : lowers, prompt: cb.text('choice.cost') });
       else if (e.which === 'handAll') cards = [...cb.hand];
       else if (ctx.card) cards = [ctx.card];
       for (const c of cards) cb.changeCost(c, String(e.mode ?? 'add'), num(e, 'value', ctx), e.duration === 'turn' ? 'turn' : 'combat');
@@ -258,13 +262,14 @@ export const EFFECTS: Record<string, EffectOp> = {
       filter: { type: 'enum', default: '', label: '種類', options: CARD_TYPES },
       keyword: { type: 'enum', default: '', label: 'キーワードで絞る', options: KEYWORD_FILTER },
       tag: { type: 'string', label: 'タグ', help: 'このタグを持つカードだけ（空ならどれでも）' },
+      optional: { type: 'bool', default: true, label: '選ばなくてもよい', help: 'プレイヤーが選ぶ時、少なく選んだり選ばずに進んだりできる' },
     },
     defaultTo: null,
     text: '手札のカードを{count}枚コストなしで使う',
     *run(cb, ctx, e) {
       const cards = yield* cb.pickCards(ctx, {
         pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: String(e.filter ?? ''),
-        tag: String(e.tag ?? ''), keyword: String(e.keyword ?? ''), pred: c => cb.view(c).cost !== null, prompt: cb.text('choice.play'),
+        tag: String(e.tag ?? ''), keyword: String(e.keyword ?? ''), pred: c => cb.view(c).cost !== null, optional: e.optional !== false, prompt: cb.text('choice.play'),
       });
       // one after another; the card chosen as the target is reused while it lives (a random enemy otherwise)
       const target = ctx.target?.side === 'enemy' ? ctx.target : undefined;
@@ -278,14 +283,17 @@ export const EFFECTS: Record<string, EffectOp> = {
       which: { type: 'enum', default: 'hand', label: 'どのカード', options: [['this', 'このカード'], ['hand', '手札から選ぶ'], ['handAll', '手札すべて']] },
       select: { type: 'enum', default: 'choose', label: '選び方（手札から選ぶ時）', options: SELECT },
       count: { type: 'num', default: 1, label: '枚数（手札から選ぶ時）' },
+      optional: { type: 'bool', default: true, label: '選ばなくてもよい', help: '手札から選ぶ時、少なく選んだり選ばずに進んだりできる' },
+      prompt: { type: 'string', label: '選ぶときの案内文', help: '空なら「（キーワード）を付けるカードを選ぶ」' },
     },
     defaultTo: null,
     *run(cb, ctx, e) {
       const k = String(e.keyword ?? 'retain');
+      const prompt = String(e.prompt ?? '') || cb.text('choice.keyword').replace('{keyword}', cb.content.text.keywords[k]?.name ?? k);
       let cards: CardInst[] = [];
       if (e.which === 'this') cards = ctx.card ? [ctx.card] : [];
       else if (e.which === 'handAll') cards = cb.hand.filter(c => c !== ctx.card);
-      else cards = yield* cb.pickCards(ctx, { pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: '', pred: c => !cb.view(c).keywords?.includes(k), prompt: cb.text('choice.keyword') });
+      else cards = yield* cb.pickCards(ctx, { pile: 'hand', select: String(e.select ?? 'choose'), count: num(e, 'count', ctx, 1), filter: '', pred: c => !cb.view(c).keywords?.includes(k), optional: e.optional !== false, prompt });
       for (const c of cards) if (!c.kw?.includes(k)) c.kw = [...(c.kw ?? []), k];
     },
   },

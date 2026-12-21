@@ -688,7 +688,7 @@ export class Combat {
   }
 
   /** pick cards from a pile: asks the player when allowed, otherwise picks automatically */
-  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string; tag?: string; keyword?: string; pred?: (c: CardInst) => boolean }): Generator<ChoiceReq, CardInst[], CardInst[]> {
+  *pickCards(ctx: EffectCtx, o: { pile: string; select: string; count: number; filter: string; prompt: string; tag?: string; keyword?: string; pred?: (c: CardInst) => boolean; optional?: boolean }): Generator<ChoiceReq, CardInst[], CardInst[]> {
     let cands = o.pile === 'all' ? [...this.hand, ...this.drawPile, ...this.discard] : [...this.pileOf(o.pile)];
     if (ctx.card) cands = cands.filter(c => c !== ctx.card);
     if (o.tag) cands = cands.filter(c => this.view(c).tags?.includes(o.tag!));
@@ -702,7 +702,8 @@ export class Combat {
     if (o.select === 'top') return cands.slice(-n).reverse();
     if (o.select === 'random' || !ctx.canAsk) return this.rng.shuffle(cands).slice(0, n);
     if (!cands.length) return [];
-    const picked = yield { prompt: o.prompt, cards: cands, min: Math.min(n, cands.length), max: Math.min(n, cands.length) };
+    // optional: the player may pick fewer, even none (for choices that only help)
+    const picked = yield { prompt: o.prompt, cards: cands, min: o.optional ? 0 : Math.min(n, cands.length), max: Math.min(n, cands.length) };
     return picked;
   }
 
