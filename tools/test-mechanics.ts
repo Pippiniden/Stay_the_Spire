@@ -1190,8 +1190,8 @@ if (c.characters.has('tiberius')) {
   const playOn = (cb: Combat, id: string) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[0].uid); };
   const txt = (l: { t: string }[][]) => l.map(x => x.map(p => p.t).join('')).join(' / ');
   { const cb = ie(['ie_strike']); expect('家康: 最初は通常装備で天下1', [cb.player.statuses.ie_normal, cb.player.statuses.ie_tenka], [1, 1]); }
-  { const cb = ie(['ie_strike']); cb.player.statuses.ie_tenka = 10; playOn(cb, 'ie_strike'); expect('家康: 天下10でダメージ+2', cb.enemies[0].hp, 92); }
-  { const cb = ie(['ie_strike']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_strike'); expect('家康: 天下9ではダメージ+1（5につき1）', cb.enemies[0].hp, 93); }
+  { const cb = ie(['ie_strike']); cb.player.statuses.ie_tenka = 10; playOn(cb, 'ie_strike'); expect('家康: 天下10でダメージ+1', cb.enemies[0].hp, 93); }
+  { const cb = ie(['ie_strike']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_strike'); expect('家康: 天下9ではダメージは増えない（10ごとに1）', cb.enemies[0].hp, 94); }
   { const cb = ie(['ie_shogun']); cb.player.statuses.ie_tenka = 40; cb.energy = 3; playOn(cb, 'ie_shogun'); expect('家康: 天下は68まで', cb.player.statuses.ie_tenka, 68); }
   { const cb = ie(['ie_defend']); cb.player.statuses.ie_tenka = 5; playOn(cb, 'ie_defend'); expect('家康: 天下5でブロック+1', cb.player.block, 6); }
   {
@@ -1244,10 +1244,10 @@ if (c.characters.has('tiberius')) {
   {
     const cb = ie(['ie_henkei']); cb.player.statuses.ie_tenka = 6; cb.energy = 3; playOn(cb, 'ie_henkei');
     expect('家康: 変形は最後に通常装備に戻る', [cb.player.statuses.ie_normal, cb.player.statuses.ie_seki ?? 0, cb.player.statuses.ie_osaka ?? 0], [1, 0, 0]);
-    expect('家康: 変形のダメージ（天下6で(6+1)×3と(14+1+大阪1)）', [cb.enemies[0].hp, cb.enemies[0].statuses.vulnerable], [100 - 21 - 16, 1]);
+    expect('家康: 変形のダメージ（天下6で6×3と(14+大阪1)）', [cb.enemies[0].hp, cb.enemies[0].statuses.vulnerable], [100 - 18 - 15, 1]);
   }
   { const cb = ie(['ie_shogun']); cb.player.statuses.ie_tenka = 5; cb.energy = 3; playOn(cb, 'ie_shogun'); expect('家康: 征夷大将軍で天下2倍', cb.player.statuses.ie_tenka, 10); }
-  { const cb = ie(['ie_onri']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_onri'); expect('家康: 厭離穢土は天下の半分×4（天下9→4払って16＋天下補正1）', [cb.enemies[0].hp, cb.player.statuses.ie_tenka], [100 - 17, 5]); }
+  { const cb = ie(['ie_onri']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_onri'); expect('家康: 厭離穢土は天下の半分×4（天下9→4払って16、天下補正なし）', [cb.enemies[0].hp, cb.player.statuses.ie_tenka], [100 - 16, 5]); }
 }
 
 /* ----- Karl XII (fate): 加速・急停止・軍勢 ----- */
@@ -1325,14 +1325,14 @@ if (c.characters.has('tiberius')) {
   { const cb = setup(); use(cb, 'ie_wait', true); expect('家康札: 時を待て+ ブロック8・天下+2', [cb.player.block, st(cb, 'ie_tenka')], [8, 3]); }
   { const cb = setup(); use(cb, 'ie_sohaya'); expect('家康札: ソハヤノツルキ 通常装備で7と弱体1', [cb.enemies[0].hp, est(cb, 'weak')], [93, 1]); }
   { const cb = setup({ tenka: 3, mode: 'ie_seki' }); use(cb, 'ie_sohaya'); expect('家康札: ソハヤノツルキ 関ヶ原では弱体なし', [cb.enemies[0].hp, est(cb, 'weak')], [93, 0]); }
-  { const cb = setup(); const n = cb.hand.length; use(cb, 'ie_okehazama'); expect('家康札: 桶狭間の夜討ち 4と、次のターンに1枚多く引く', [cb.enemies[0].hp, cb.hand.length, cb.energy, st(cb, 'draw_next')], [96, n, 9, 1]); }
-  { const cb = setup({ tenka: 3, mode: 'ie_seki' }); const n = cb.hand.length; use(cb, 'ie_okehazama'); expect('家康札: 桶狭間の夜討ち 関ヶ原では引かない', [cb.enemies[0].hp, cb.hand.length, st(cb, 'draw_next')], [96, n, 0]); }
-  { const cb = setup(); use(cb, 'ie_falconry'); expect('家康札: 鷹狩り 7と天下+1', [cb.enemies[0].hp, st(cb, 'ie_tenka')], [93, 2]); }
-  { const cb = setup(); use(cb, 'ie_thruster'); expect('家康札: スラスター突撃 通常は1回', cb.enemies[0].hp, 94); }
-  { const cb = setup({ tenka: 3, mode: 'ie_seki' }); use(cb, 'ie_thruster'); expect('家康札: スラスター突撃 関ヶ原は2回', cb.enemies[0].hp, 88); }
-  { const cb = setup(); use(cb, 'ie_cannon'); expect('家康札: 砲撃用意 通常は12だけ', [cb.enemies[0].hp, est(cb, 'vulnerable')], [88, 0]); }
-  { const cb = setup({ tenka: 6, mode: 'ie_osaka' }); use(cb, 'ie_cannon'); expect('家康札: 砲撃用意 大阪は12＋天下1＋大阪1と脆弱3（当てた1＋札の2）', [cb.enemies[0].hp, est(cb, 'vulnerable')], [86, 3]); }
-  { const cb = setup(); use(cb, 'ie_mikawa'); expect('家康札: 三河武士 敵全体に8', cb.enemies[0].hp, 92); }
+  { const cb = setup(); const n = cb.hand.length; use(cb, 'ie_okehazama'); expect('家康札: 桶狭間の夜討ち 3と、次のターンに1枚多く引く', [cb.enemies[0].hp, cb.hand.length, cb.energy, st(cb, 'draw_next')], [97, n, 9, 1]); }
+  { const cb = setup({ tenka: 3, mode: 'ie_seki' }); const n = cb.hand.length; use(cb, 'ie_okehazama'); expect('家康札: 桶狭間の夜討ち 関ヶ原では引かない', [cb.enemies[0].hp, cb.hand.length, st(cb, 'draw_next')], [97, n, 0]); }
+  { const cb = setup(); use(cb, 'ie_falconry'); expect('家康札: 鷹狩り 6と天下+1', [cb.enemies[0].hp, st(cb, 'ie_tenka')], [94, 2]); }
+  { const cb = setup(); use(cb, 'ie_thruster'); expect('家康札: スラスター突撃 通常は1回', cb.enemies[0].hp, 96); }
+  { const cb = setup({ tenka: 3, mode: 'ie_seki' }); use(cb, 'ie_thruster'); expect('家康札: スラスター突撃 関ヶ原は2回', cb.enemies[0].hp, 92); }
+  { const cb = setup(); use(cb, 'ie_cannon'); expect('家康札: 砲撃用意 通常は10だけ', [cb.enemies[0].hp, est(cb, 'vulnerable')], [90, 0]); }
+  { const cb = setup({ tenka: 6, mode: 'ie_osaka' }); use(cb, 'ie_cannon'); expect('家康札: 砲撃用意 大阪は10＋大阪1と脆弱3（当てた1＋札の2）', [cb.enemies[0].hp, est(cb, 'vulnerable')], [89, 3]); }
+  { const cb = setup(); use(cb, 'ie_mikawa'); expect('家康札: 三河武士 敵全体に7', cb.enemies[0].hp, 93); }
   { const cb = setup(); use(cb, 'ie_kirikaeshi'); expect('家康札: 金陀美の斬り返し 5とブロック5', [cb.enemies[0].hp, cb.player.block], [95, 5]); }
   { const cb = setup(); const n = cb.hand.length; use(cb, 'ie_iga'); expect('家康札: 伊賀越え ブロック8と1枚引く', [cb.player.block, cb.hand.length], [8, n + 1]); }
   {
@@ -1356,10 +1356,10 @@ if (c.characters.has('tiberius')) {
     expect('家康札: 直政の赤備え+ 脆弱1、天下2', [est(up, 'vulnerable'), st(up, 'ie_tenka')], [1, 2]);
     expect('家康札: 直政の赤備えは天賦', c.cards.get('ie_cavalry')!.keywords?.includes('innate'), true);
   }
-  { const cb = setup({ tenka: 10, mode: 'ie_seki' }); use(cb, 'ie_strike'); expect('家康札: 関ヶ原では攻撃の強化はそのまま（6＋2）', cb.enemies[0].hp, 92); }
-  { const cb = setup({ tenka: 10, mode: 'ie_seki' }); use(cb, 'ie_defend'); expect('家康札: 関ヶ原はブロックの強化が2倍（5＋2＋2）', cb.player.block, 9); }
-  { const cb = setup({ tenka: 10, mode: 'ie_osaka' }); use(cb, 'ie_strike'); expect('家康札: 大阪は攻撃の強化が2倍（6＋2＋2）', cb.enemies[0].hp, 90); }
-  { const cb = setup({ tenka: 10, mode: 'ie_osaka' }); use(cb, 'ie_defend'); expect('家康札: 大阪ではブロックの強化はそのまま（5＋2）', cb.player.block, 7); }
+  { const cb = setup({ tenka: 10, mode: 'ie_seki' }); use(cb, 'ie_strike'); expect('家康札: 関ヶ原では攻撃の強化はそのまま（6＋1）', cb.enemies[0].hp, 93); }
+  { const cb = setup({ tenka: 10, mode: 'ie_seki' }); use(cb, 'ie_defend'); expect('家康札: 関ヶ原はブロックがさらに増える（5＋1＋2）', cb.player.block, 8); }
+  { const cb = setup({ tenka: 10, mode: 'ie_osaka' }); use(cb, 'ie_strike'); expect('家康札: 大阪は攻撃がさらに増える（6＋1＋2）', cb.enemies[0].hp, 91); }
+  { const cb = setup({ tenka: 10, mode: 'ie_osaka' }); use(cb, 'ie_defend'); expect('家康札: 大阪ではブロックの強化はそのまま（5＋1）', cb.player.block, 6); }
   { const cb = setup({ tenka: 6 }); use(cb, 'ie_to_seki'); use(cb, 'ie_to_osaka'); expect('家康札: 関ヶ原へ・大阪へは廃棄', cb.exhaustPile.map(x => x.id), ['ie_to_seki', 'ie_to_osaka']); }
   { const cb = setup({ tenka: 6 }); const inst = add(cb, 'ie_to_osaka', true); expect('家康札: 大阪へ+ コスト0', cb.costOf(inst), 0); }
   {
@@ -1386,11 +1386,11 @@ if (c.characters.has('tiberius')) {
   }
   {
     expect('家康札: 大筒斉射 通常装備では使えない', ok(setup({ tenka: 9 }), 'ie_ozutsu'), false);
-    const cb = setup({ tenka: 6, mode: 'ie_osaka' }); use(cb, 'ie_ozutsu'); expect('家康札: 大筒斉射 12＋天下1＋大阪1と脆弱2', [cb.enemies[0].hp, est(cb, 'vulnerable')], [86, 2]);
+    const cb = setup({ tenka: 6, mode: 'ie_osaka' }); use(cb, 'ie_ozutsu'); expect('家康札: 大筒斉射 10＋大阪1と脆弱2', [cb.enemies[0].hp, est(cb, 'vulnerable')], [89, 2]);
   }
   {
     expect('家康札: 早駆け 通常装備では使えない', ok(setup(), 'ie_hayagake'), false);
-    const cb = setup({ tenka: 5, mode: 'ie_seki' }); use(cb, 'ie_hayagake'); expect('家康札: 早駆け (4+天下1)×2', cb.enemies[0].hp, 90);
+    const cb = setup({ tenka: 5, mode: 'ie_seki' }); use(cb, 'ie_hayagake'); expect('家康札: 早駆け 2×2（天下5では攻撃は増えない）', cb.enemies[0].hp, 96);
   }
   { const cb = setup(); use(cb, 'ie_geta'); expect('家康札: 下駄を履く前に 1枚目は3', cb.enemies[0].hp, 97); }
   { const cb = setup(); use(cb, 'ie_toi_deppo'); expect('家康札: 問鉄砲 弱体2と脆弱1', [est(cb, 'weak'), est(cb, 'vulnerable')], [2, 1]); }
@@ -1412,7 +1412,7 @@ if (c.characters.has('tiberius')) {
     expect('家康札: 結界があっても木臼で天下は0になり、結界は減らない', [st(cb, 'ie_tenka'), st(cb, 'artifact')], [1, 3]);
   }
   { expect('家康札: 変形 天下5では使えない', ok(setup({ tenka: 5 }), 'ie_henkei'), false); }
-  { const cb = setup({ tenka: 5 }); use(cb, 'ie_onri'); expect('家康札: 厭離穢土 天下5→2払って8（＋天下補正1）', [cb.enemies[0].hp, st(cb, 'ie_tenka')], [91, 3]); }
+  { const cb = setup({ tenka: 5 }); use(cb, 'ie_onri'); expect('家康札: 厭離穢土 天下5→2払って8（天下5では補正なし）', [cb.enemies[0].hp, st(cb, 'ie_tenka')], [92, 3]); }
   { const cb = setup({ tenka: 3 }); const inst = add(cb, 'ie_shogun', true); expect('家康札: 征夷大将軍+ コスト1', cb.costOf(inst), 1); }
   { const cb = setup({ tenka: 9 }); use(cb, 'ie_zashite'); cb.endTurn(); expect('家康札: 座して喰らふ 天下10でエネルギー+1・1枚多く引く', [cb.energy, cb.hand.length], [4, 6]); }
   { const cb = setup({ tenka: 8 }); use(cb, 'ie_tanuki'); use(cb, 'ie_zashite'); cb.endTurn(); expect('家康札: 座して喰らふ 後から出した狸寝入りの天下も数える（8+2+1）', [st(cb, 'ie_tenka'), cb.energy], [11, 4]); }
