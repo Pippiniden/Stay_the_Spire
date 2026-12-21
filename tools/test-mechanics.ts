@@ -54,6 +54,18 @@ function expect(name: string, got: unknown, want: unknown) {
   expect('選んだカードが廃棄', cb.exhaustPile.map(x => x.id), ['defend']);
   expect('選択後に引く（山札の残り1枚）', cb.hand.length, 4);
 }
+{ // choices that only help may be skipped; paying choices (discard, exhaust) may not
+  c.cards.set('t_kw', { id: 't_kw', name: 't', type: 'skill', rarity: 'special', cost: 0, target: 'none', effects: [{ op: 'addKeyword', keyword: 'retain', which: 'hand', count: 1 }] } as CardDef);
+  const cb = battle(['t_kw', 'strike', 'defend']);
+  play(cb, 't_kw');
+  expect('保留を付ける: 選ばなくてもよい', [cb.choice?.min, cb.choice?.max], [0, 1]);
+  expect('保留を付ける: 案内文にキーワード名', cb.choice?.prompt, `${c.text.keywords.retain.name}を付けるカードを選ぶ`);
+  cb.choose([]);
+  expect('選ばずに進むと何も付かない', [!!cb.choice, cb.hand.some(x => cb.view(x).keywords?.includes('retain'))], [false, false]);
+  const cb2 = battle(['burning_pact', 'strike', 'defend']);
+  play(cb2, 'burning_pact');
+  expect('廃棄する選択は選ばずに進めない', cb2.choice?.min, 1);
+}
 { const cb = battle(['soul_reaver'], { playerHp: 50 }); play(cb, 'soul_reaver'); expect('プラグイン: 吸収攻撃', [cb.enemies[0].hp, cb.player.hp], [96, 54]); }
 { const cb = battle(['coup_de_grace']); cb.enemies[0].hp = 20; play(cb, 'coup_de_grace'); expect('プラグイン: とどめ', cb.enemies[0].alive, false); }
 { const cb = battle(['dropkick', 'strike', 'strike', 'strike', 'strike'], { enemyStatuses: { vulnerable: 1 } }); const e0 = cb.energy; play(cb, 'dropkick'); expect('跳び蹴り: 脆弱ならエネルギー戻る', cb.energy, e0); }
@@ -1237,6 +1249,54 @@ if (c.characters.has('tiberius')) {
   { const cb = ie(['ie_shogun']); cb.player.statuses.ie_tenka = 5; cb.energy = 3; playOn(cb, 'ie_shogun'); expect('家康: 征夷大将軍で天下2倍', cb.player.statuses.ie_tenka, 10); }
   { const cb = ie(['ie_onri']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_onri'); expect('家康: 厭離穢土は天下の半分×4（天下9→4払って16＋天下補正1）', [cb.enemies[0].hp, cb.player.statuses.ie_tenka], [100 - 17, 5]); }
 }
+
+/* ----- Karl XII (fate): 加速・急停止・軍勢 ----- */
+{
+  const setup = (o: { accel?: number; army?: number; hp?: number } = {}) => {
+    const deck: CardInst[] = Array.from({ length: 10 }, () => ({ uid: uid++, id: 'ka_defend', up: false }));
+    const cb = new Combat(c, { charId: 'karl', hp: o.hp ?? 70, maxHp: 72, deck, relics: ['ka_horse'], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    if (o.accel !== undefined) { if (o.accel) cb.player.statuses.ka_accel = o.accel; else delete cb.player.statuses.ka_accel; }
+    if (o.army) cb.player.statuses.ka_army = o.army;
+    cb.energy = 9;
+    return cb;
+  };
+  const add = (cb: Combat, id: string, up = false) => { const inst = { uid: uid++, id, up }; cb.hand.push(inst); return inst; };
+  const use = (cb: Combat, id: string, up = false) => { const inst = add(cb, id, up); cb.play(cb.hand.indexOf(inst), cb.enemies[0].uid); return inst; };
+  const st = (cb: Combat, id: string) => cb.player.statuses[id] ?? 0;
+  { const cb = setup(); expect('カール: 愛馬で加速2から始まる', st(cb, 'ka_accel'), 2); }
+  { const cb = setup(); use(cb, 'ka_strike'); expect('カール: 加速2で6+2、使ったあと加速3', [cb.enemies[0].hp, st(cb, 'ka_accel')], [92, 3]); }
+    { const cb = setup({ accel: 7 }); use(cb, 'ka_defend'); expect('カール: 加速7以上でブロック-3', cb.player.block, 2); }
+  { const cb = setup({ accel: 6 }); use(cb, 'ka_defend'); expect('カール: 加速6ならブロックは減らない', cb.player.block, 5); }
+  { const cb = setup({ accel: 4 }); cb.endTurn(); expect('カール: アタックなしで急停止（HP8失い、脆弱2で15受ける。次の敵の攻撃前に切れる1が残る）', [cb.player.hp, st(cb, 'ka_accel'), st(cb, 'vulnerable')], [70 - 8 - 15, 0, 1]); }
+  { const cb = setup({ accel: 4 }); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: アタックを使えば急停止しない（次のターン開始時に2減る）', [cb.player.hp, st(cb, 'ka_accel')], [60, 3]); }
+  { const cb = setup({ accel: 1 }); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: 加速2から2減ると0', st(cb, 'ka_accel'), 0); }
+  { const cb = setup({ accel: 4 }); use(cb, 'ka_rein_pull'); expect('カール: 手綱を引く 加速4→2払ってブロック4', [cb.player.block, st(cb, 'ka_accel'), st(cb, 'ka_rein')], [4, 2, 1]); cb.endTurn(); expect('カール: 手綱で急停止しない（加速2は次のターン開始時に2減る）', [cb.player.hp, st(cb, 'ka_accel'), st(cb, 'ka_rein')], [64, 0, 0]); }
+  { const cb = setup({ accel: 9 }); cb.player.statuses.ka_poltava = 1; cb.endTurn(); expect('カール: ポルタヴァの教訓で加速が半分（9→4、次のターン開始時に2減って2）', [cb.player.hp, st(cb, 'ka_accel')], [60, 2]); }
+  { const cb = setup({ accel: 4 }); cb.player.statuses.ka_noreturn = 1; cb.endTurn(); expect('カール: 引き返せぬ道で急停止のHPが半分', cb.player.hp, 70 - 4 - 15); }
+  { const cb = setup({ accel: 12 }); cb.player.statuses.ka_noreturn = 1; use(cb, 'ka_spur'); expect('カール: 引き返せぬ道で上限15', st(cb, 'ka_accel'), 14); use(cb, 'ka_spur'); expect('カール: 上限15で止まる', st(cb, 'ka_accel'), 15); }
+  { const cb = setup({ accel: 10 }); use(cb, 'ka_spur'); expect('カール: 加速は10まで', st(cb, 'ka_accel'), 10); }
+  { const cb = setup({ accel: 0, army: 3 }); use(cb, 'ka_strike'); expect('カール: 軍勢3で+2', cb.enemies[0].hp, 92); cb.endTurn(); expect('カール: 一度に5以上HPを失うと軍勢が1減る', st(cb, 'ka_army'), 2); }
+  { const cb = setup({ army: 3 }); use(cb, 'ka_slow'); cb.player.block = 6; cb.endTurn(); expect('カール: 軍勢3でターン終了時ブロック3。1しか失わなければ軍勢は減らない', [cb.player.hp, st(cb, 'ka_army')], [69, 3]); }
+  { const cb = setup({ army: 5 }); cb.player.statuses.ka_guard = 1; use(cb, 'ka_slow'); cb.endTurn(); expect('カール: 近衛騎兵なら軍勢が減らない', st(cb, 'ka_army'), 5); }
+  { const cb = setup({ accel: 4 }); use(cb, 'ka_meteor'); expect('カール: 墜ちよ 8+4×3+加速4、加速の半分を払って2＋使った分1', [cb.enemies[0].hp, st(cb, 'ka_accel')], [76, 3]); }
+  { const cb = setup({ accel: 3 }); use(cb, 'ka_bear'); expect('カール: 熊殺し 8+3+加速3', cb.enemies[0].hp, 86); }
+  { const cb = setup({ accel: 10 }); use(cb, 'ka_polaris'); expect('カール: 極星墜落 加速10で20+10、加速5払って+1', [cb.enemies[0].hp, st(cb, 'ka_accel')], [70, 6]); }
+  { const cb = setup({ accel: 9 }); use(cb, 'ka_polaris'); expect('カール: 極星墜落 加速9なら1体に20+9', [cb.enemies[0].hp, st(cb, 'ka_accel')], [71, 5]); }
+  {
+    const cb = setup({ accel: 5, army: 2 }); use(cb, 'ka_parade');
+    expect('カール: 流星群 5×2+2×3+加速5、HP5失う、加速0・軍勢0・残滓3・廃棄', [cb.enemies[0].hp, cb.player.hp, st(cb, 'ka_accel'), st(cb, 'ka_army'), cb.enemies[0].statuses.ka_trail, cb.exhaustPile.length], [100 - 21, 65, 0, 0, 3, 1]);
+  }
+  { const cb = setup({ accel: 3 }); use(cb, 'ka_crown'); expect('カール: 自ら戴く王冠で加速2倍', st(cb, 'ka_accel'), 6); }
+  { const cb = setup({ accel: 5 }); const n = cb.hand.length; use(cb, 'ka_ponder'); expect('カール: 沈思 加速5で2枚引いて加速0', [cb.hand.length, st(cb, 'ka_accel')], [n + 2, 0]); }
+  { const cb = setup(); use(cb, 'ka_bender'); expect('カール: ベンデルの籠城 攻撃予定1体で11', cb.player.block, 11); }
+  { const cb = setup({ accel: 2 }); cb.player.statuses.ka_storm = 1; cb.player.statuses.ka_rein = 1; cb.endTurn(); expect('カール: 雪嵐 敵1体で加速+1と弱体1（2減るので2→1）', [st(cb, 'ka_accel'), cb.enemies[0].statuses.weak], [1, 1]); }
+  { const cb = setup({ accel: 0 }); cb.player.statuses.ka_front = 2; use(cb, 'ka_slow'); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: 陣頭に立つ王 アタック2枚でブロック4', cb.player.hp, 64); }
+  { const cb = setup({ accel: 0, hp: 5 }); use(cb, 'ka_never'); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: 負けを認めぬ王 HP1で踏みとどまり加速が上限に（次のターン開始時に2減って8）', [cb.player.hp, cb.over, st(cb, 'ka_accel')], [1, false, 8]); }
+  { const cb = setup(); use(cb, 'ka_banner'); const b = cb.discard.find(x => x.id === 'ka_banner')!; expect('カール: 蒼と金十字 軍勢4、次からコスト2', [st(cb, 'ka_army'), cb.costOf(b)], [4, 2]); }
+  { const cb = setup({ accel: 0 }); add(cb, 'ka_strike'); use(cb, 'ka_order'); expect('カール: 進軍命令は選ばなくてもよい', cb.choice?.min, 0); cb.choose([cb.choice!.cards.find(x => x.id === 'ka_strike')!.uid]); expect('カール: 進軍命令でアタックを使う', [cb.enemies[0].hp, cb.energy], [100 - 6, 8]); }
+}
+
 
 /* ----- Ieyasu (fate): 全カードを1枚ずつ使う ----- */
 {
