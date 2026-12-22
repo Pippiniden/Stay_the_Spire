@@ -1,8 +1,8 @@
 /* Plays one whole run with a policy and reports what happened. No printing here: the CLI aggregates. */
-import { newRun, reachable, enterNode, startCombat, finishCombat, takeGold, takeRelic, takeCard, leaveNode, restHeal, upgradeCard, takePotion, takeRelicChoice } from '../../src/engine/run.ts';
+import { newRun, reachable, enterNode, startCombat, finishCombat, takeGold, takeRelic, takeCard, leaveNode, restHeal, upgradeCard, takePotion, takeRelicChoice, takeAltRelic, takeKeyRelic, doRestAction } from '../../src/engine/run.ts';
 import type { Content } from '../../src/engine/content.ts';
 import { Rng, deriveSeed } from '../../src/engine/rng.ts';
-import { eventOptions, chooseEventOption, resolveChoice, choiceCandidates, buyCard, startRemoval, shopPrice } from '../../src/engine/run-effects.ts';
+import { eventOptions, chooseEventOption, resolveChoice, choiceCandidates, buyCard, buyRelic, buyPotion, startRemoval, shopPrice } from '../../src/engine/run-effects.ts';
 import type { RunState } from '../../src/engine/types.ts';
 import type { BotCtx, Policy } from './policy/types.ts';
 
@@ -93,6 +93,8 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
       const plan = policy.shop(run, ctx);
       if (plan.remove && startRemoval(c, run).ok) { answerChoices(c, run, policy, ctx); r.removed++; }
       for (const i of plan.buy) { const it = run.shop!.cards[i]; if (it && run.gold >= shopPrice(c, run, it.price)) buyCard(c, run, i); }
+      for (const i of plan.relics ?? []) { buyRelic(c, run, i); answerChoices(c, run, policy, ctx); }
+      for (const i of plan.potions ?? []) buyPotion(c, run, i);
       r.spent += g0 - run.gold;
       leaveNode(run, c);
     }
@@ -116,7 +118,10 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
       if ((run.phase as RunState['phase']) === 'lost') r.deathEnc = run.encounter; // finishCombat changed the phase
     }
     if (run.phase === 'reward' || run.phase === 'treasure') {
-      takeGold(run); takeRelic(c, run); takePotion(run);
+      takeGold(run);
+      if (run.pending?.altRelic && policy.keyInChest?.(run, ctx)) takeAltRelic(c, run); else takeRelic(c, run);
+      if (policy.takeKeys) takeKeyRelic(c, run);
+      takePotion(run);
       if (run.pending?.relicChoices?.length) takeRelicChoice(c, run, policy.relicChoice(run, run.pending.relicChoices, ctx));
       answerChoices(c, run, policy, ctx);
       if (run.pending?.nextAct) r.actsCleared = Math.max(r.actsCleared, (run.act ?? 0) + 1);
@@ -125,7 +130,9 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
       leaveNode(run, c);
     } else if (run.phase === 'rest') {
       const choice = policy.rest(run, ctx);
-      if (choice.kind === 'upgrade') upgradeCard(c, run, choice.uid); else restHeal(c, run);
+      if (choice.kind === 'upgrade') upgradeCard(c, run, choice.uid);
+      else if (choice.kind === 'action') { doRestAction(c, run, choice.id); answerChoices(c, run, policy, ctx); }
+      else restHeal(c, run);
       leaveNode(run, c);
     }
   }

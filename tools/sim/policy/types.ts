@@ -20,12 +20,15 @@ export interface FightInfo {
   hard: boolean;
 }
 
-export type RestChoice = { kind: 'heal' } | { kind: 'upgrade'; uid: number };
+export type RestChoice = { kind: 'heal' } | { kind: 'upgrade'; uid: number } | { kind: 'action'; id: string };
 export interface ShopPlan {
   /** remove a card first (the card itself is picked through deckChoice) */
   remove: boolean;
   /** shop card slots to buy, in order; the runner skips any the gold no longer covers */
   buy: number[];
+  /** shop relic / potion slots to buy after the cards (missing = none) */
+  relics?: number[];
+  potions?: number[];
 }
 
 export interface Policy {
@@ -44,6 +47,10 @@ export interface Policy {
   /** card reward: uid to take, or null to skip */
   cardReward(run: RunState, cards: CardInst[], ctx: BotCtx): number | null;
   rest(run: RunState, ctx: BotCtx): RestChoice;
+  /** take key relics (rules.keys) off elites; missing = leave them */
+  takeKeys?: boolean;
+  /** treasure room that also holds a key relic: true = take the key in place of the chest's relic */
+  keyInChest?(run: RunState, ctx: BotCtx): boolean;
   /** labels for the finished run, grouped in the report (e.g. { build: 'stones' }) */
   tags?(run: RunState, ctx: BotCtx): Record<string, string | number>;
 }

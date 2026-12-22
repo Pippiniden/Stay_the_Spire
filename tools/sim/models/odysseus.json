@@ -1,0 +1,3258 @@
+{
+ "char": "odysseus",
+ "bot": "search-honest",
+ "acts": [
+  {
+   "act": 1,
+   "b0": 85.35342400957288,
+   "w": {
+    "od_pierce": -9.43091454177086,
+    "od_strike": -0.718354071245701,
+    "od_tailwind": -1.8090430106259139,
+    "od_great_bow": 2.0491572289115663,
+    "od_circe": 4.180142399345074,
+    "od_net": 3.7180460136335514,
+    "od_wine": -0.9731384933353513,
+    "od_defend": -6.600752231186371,
+    "od_multilock": -1.9831520930367663,
+    "od_snipe": 4.184067605334516,
+    "od_helm_on": 10.962142720888345,
+    "od_volley": -0.29140691209954794,
+    "od_raise_shield": 3.446068392956891,
+    "od_penelope": -0.008862201879726257,
+    "od_emerge": -0.7558347628905296,
+    "od_rapid": -0.607917465340978,
+    "od_farsight": -3.0273908172549366,
+    "od_take_spear": 16.406885502698557,
+    "od_don_armor": 7.086528647841986,
+    "od_knee_shot": 5.32513797091563,
+    "od_siren": -0.892073749014859,
+    "od_scylla": 5.546920523280684,
+    "od_pendulum": 7.824281083056126,
+    "od_pin": -0.9503379261834032,
+    "od_train": 2.4603455970328856,
+    "od_dive": 4.676012184850899,
+    "od_scout": -2.538733252559674,
+    "od_cyclops_eye": 4.993802140779124,
+    "od_retreat": -1.2806479644960957,
+    "od_lure": 6.303678259164556,
+    "od_master_plan": -1.2383664220151696,
+    "od_aimed_shot": -0.29777372627623155,
+    "od_silver_tongue": 0.552942298626223,
+    "od_fan": -2.3665167515671883,
+    "od_reset": 3.1062486913238727,
+    "od_double_lock": -2.722525405216999,
+    "od_nobody": -1.7635265303619787,
+    "od_seven_shots": 3.77500651870657,
+    "od_bow_bash": 3.802363443967415,
+    "od_bag_of_winds": 1.069633686408868,
+    "od_athena_shield": -1.5378846987133663,
+    "od_strategist": -4.121161360244771,
+    "od_tripwire": 1.6101334454320597,
+    "od_arrow_rain": 6.6953576393855,
+    "od_troy": 1.106916539660846,
+    "od_horse_shadow": 11.071467572294946,
+    "od_comrades": 38.010030670377446,
+    "od_contest": -0.2810587614265654,
+    "od_patience": -3.841466326320763,
+    "od_storm_route": -0.19147904419983786,
+    "od_reunion": -3.7434474296116584,
+    "od_ricochet": -1.9316703389744303,
+    "od_atonement": -0.22046820378992243,
+    "od_hawk_eye": -3.6986985019770753,
+    "od_soldiers": -3.404987507883016,
+    "od_hide_horse": 19.26637657722758,
+    "od_scheme": -2.570382446251984
+   },
+   "q": {
+    "od_tailwind": -1.9631229325160269,
+    "od_great_bow": 0.27090340735956225,
+    "od_circe": 0.2900826372499309,
+    "od_net": -1.3472386509682686,
+    "od_wine": -0.5011021938404209,
+    "od_snipe": -0.8854227597404375,
+    "od_helm_on": -1.4975149812037376,
+    "od_volley": -3.1188453258135653,
+    "od_raise_shield": 2.8771086999734496,
+    "od_penelope": -1.327694285195651,
+    "od_emerge": -3.1316844102759704,
+    "od_rapid": -0.13049399609455076,
+    "od_farsight": -4.372599430193446,
+    "od_take_spear": -4.453113046807911,
+    "od_don_armor": -2.9708813890353745,
+    "od_knee_shot": -0.9864115424991208,
+    "od_siren": -0.9718909337232936,
+    "od_scylla": -1.5055229356315014,
+    "od_pendulum": -1.9690149146961882,
+    "od_pin": -2.4448200501367046,
+    "od_train": 0.23778386589074213,
+    "od_dive": -0.4263123491290943,
+    "od_scout": -2.3938529350682716,
+    "od_cyclops_eye": -0.9146661737451811,
+    "od_retreat": -1.5898297026224186,
+    "od_lure": -1.223158400232306,
+    "od_master_plan": -0.5967324739710933,
+    "od_aimed_shot": 0.2515824045206459,
+    "od_silver_tongue": 0.2629179852856572,
+    "od_fan": 0.5640242001084936,
+    "od_reset": -0.18434828507796885,
+    "od_double_lock": -2.6909767604182524,
+    "od_nobody": -3.2349043295329265,
+    "od_seven_shots": -0.5069046512590971,
+    "od_bow_bash": -2.1365049504318687,
+    "od_bag_of_winds": -1.2094460176767294,
+    "od_athena_shield": -0.023312346059666485,
+    "od_strategist": -0.3103061378691633,
+    "od_tripwire": -0.3413651900212915,
+    "od_arrow_rain": -1.1770941113745856,
+    "od_troy": -3.3891979314436105,
+    "od_horse_shadow": -2.8473076695274844,
+    "od_comrades": -5.363820507116371,
+    "od_contest": -0.5887063195243182,
+    "od_patience": -0.7909952875205108,
+    "od_storm_route": -0.2842834081235237,
+    "od_reunion": -1.3540509372627554,
+    "od_ricochet": 0.921772338293059,
+    "od_atonement": -1.1842475974568618,
+    "od_hawk_eye": -1.8717070385941328,
+    "od_soldiers": -0.6430085016510307,
+    "od_hide_horse": -1.1748043637374577,
+    "od_scheme": -1.939208884673575
+   },
+   "pairs": [
+    [
+     "od_rapid",
+     "od_snipe",
+     -0.46674447018177917
+    ],
+    [
+     "od_rapid",
+     "od_scylla",
+     -1.2810724492506431
+    ],
+    [
+     "od_rapid",
+     "od_take_spear",
+     -1.7293816814723204
+    ],
+    [
+     "od_rapid",
+     "od_volley",
+     0.09785416365895186
+    ],
+    [
+     "od_rapid",
+     "od_ricochet",
+     -0.23048524057202444
+    ],
+    [
+     "od_rapid",
+     "od_penelope",
+     2.8996612380331173
+    ],
+    [
+     "od_rapid",
+     "od_comrades",
+     -0.7018695806061749
+    ],
+    [
+     "od_rapid",
+     "od_bow_bash",
+     -1.57580040381134
+    ],
+    [
+     "od_rapid",
+     "od_pin",
+     -0.9612676028912472
+    ],
+    [
+     "od_rapid",
+     "od_train",
+     -2.20545985017069
+    ],
+    [
+     "od_rapid",
+     "od_great_bow",
+     -1.2005001807196087
+    ],
+    [
+     "od_rapid",
+     "od_knee_shot",
+     -3.282341793577118
+    ],
+    [
+     "od_rapid",
+     "od_wine",
+     -0.6886553482036821
+    ],
+    [
+     "od_rapid",
+     "od_circe",
+     0.7447394881381968
+    ],
+    [
+     "od_fan",
+     "od_snipe",
+     1.3508209369053052
+    ],
+    [
+     "od_fan",
+     "od_scylla",
+     -0.9197481765978104
+    ],
+    [
+     "od_fan",
+     "od_volley",
+     0.04720169530439835
+    ],
+    [
+     "od_fan",
+     "od_ricochet",
+     -0.3721004912578687
+    ],
+    [
+     "od_fan",
+     "od_penelope",
+     0.14792095591045515
+    ],
+    [
+     "od_fan",
+     "od_bow_bash",
+     0.29789909932796743
+    ],
+    [
+     "od_fan",
+     "od_pin",
+     -1.210879179647163
+    ],
+    [
+     "od_fan",
+     "od_great_bow",
+     1.7623594942642764
+    ],
+    [
+     "od_fan",
+     "od_knee_shot",
+     -2.9409196703092677
+    ],
+    [
+     "od_fan",
+     "od_wine",
+     -1.7784490753914475
+    ],
+    [
+     "od_fan",
+     "od_circe",
+     0.13852186976406294
+    ],
+    [
+     "od_snipe",
+     "od_silver_tongue",
+     -3.3582974118011486
+    ],
+    [
+     "od_snipe",
+     "od_hide_horse",
+     -4.968194985843482
+    ],
+    [
+     "od_snipe",
+     "od_emerge",
+     0.9797733398624029
+    ],
+    [
+     "od_snipe",
+     "od_double_lock",
+     1.3786290018469654
+    ],
+    [
+     "od_snipe",
+     "od_helm_on",
+     2.0842262131027907
+    ],
+    [
+     "od_snipe",
+     "od_comrades",
+     -3.6085041196562946
+    ],
+    [
+     "od_snipe",
+     "od_aimed_shot",
+     -2.528652201325072
+    ],
+    [
+     "od_snipe",
+     "od_net",
+     1.533959943148817
+    ],
+    [
+     "od_snipe",
+     "od_tailwind",
+     0.6312338607909591
+    ],
+    [
+     "od_snipe",
+     "od_seven_shots",
+     -1.4992985932938945
+    ],
+    [
+     "od_snipe",
+     "od_master_plan",
+     -0.7085297427385326
+    ],
+    [
+     "od_snipe",
+     "od_siren",
+     1.7721190243247666
+    ],
+    [
+     "od_scylla",
+     "od_silver_tongue",
+     -0.05177778641710382
+    ],
+    [
+     "od_scylla",
+     "od_hide_horse",
+     2.1699110873877143
+    ],
+    [
+     "od_scylla",
+     "od_emerge",
+     -1.5160959994219196
+    ],
+    [
+     "od_scylla",
+     "od_double_lock",
+     1.2136203256100462
+    ],
+    [
+     "od_scylla",
+     "od_helm_on",
+     2.70764220930308
+    ],
+    [
+     "od_scylla",
+     "od_comrades",
+     -1.0811871126046135
+    ],
+    [
+     "od_scylla",
+     "od_aimed_shot",
+     -0.9961026722163866
+    ],
+    [
+     "od_scylla",
+     "od_net",
+     -1.2985777662489706
+    ],
+    [
+     "od_scylla",
+     "od_tailwind",
+     -1.104627188946916
+    ],
+    [
+     "od_scylla",
+     "od_seven_shots",
+     -2.0413193769405873
+    ],
+    [
+     "od_scylla",
+     "od_master_plan",
+     -1.3127040054556756
+    ],
+    [
+     "od_scylla",
+     "od_siren",
+     -1.0539085421757013
+    ],
+    [
+     "od_arrow_rain",
+     "od_take_spear",
+     -2.665468014831117
+    ],
+    [
+     "od_arrow_rain",
+     "od_comrades",
+     -3.655041834819175
+    ],
+    [
+     "od_arrow_rain",
+     "od_train",
+     -0.4673903878283743
+    ],
+    [
+     "od_take_spear",
+     "od_volley",
+     3.390671927991868
+    ],
+    [
+     "od_take_spear",
+     "od_penelope",
+     2.047771288066184
+    ],
+    [
+     "od_take_spear",
+     "od_comrades",
+     -10.64127043299719
+    ],
+    [
+     "od_take_spear",
+     "od_pin",
+     -0.13131540433557407
+    ],
+    [
+     "od_take_spear",
+     "od_seven_shots",
+     0.7207571103447573
+    ],
+    [
+     "od_don_armor",
+     "od_comrades",
+     0.35053442956276026
+    ],
+    [
+     "od_horse_shadow",
+     "od_emerge",
+     -2.187094096009158
+    ],
+    [
+     "od_silver_tongue",
+     "od_volley",
+     -0.13822917415712502
+    ],
+    [
+     "od_silver_tongue",
+     "od_ricochet",
+     2.0355137775037364
+    ],
+    [
+     "od_silver_tongue",
+     "od_penelope",
+     0.024637288212005035
+    ],
+    [
+     "od_silver_tongue",
+     "od_bow_bash",
+     -0.0029031710702789298
+    ],
+    [
+     "od_silver_tongue",
+     "od_pin",
+     -0.7922525021950377
+    ],
+    [
+     "od_silver_tongue",
+     "od_great_bow",
+     0.40164308900407525
+    ],
+    [
+     "od_silver_tongue",
+     "od_knee_shot",
+     -0.6174193965880983
+    ],
+    [
+     "od_silver_tongue",
+     "od_wine",
+     -2.386122527797783
+    ],
+    [
+     "od_silver_tongue",
+     "od_circe",
+     -1.0544340021268772
+    ],
+    [
+     "od_volley",
+     "od_hide_horse",
+     5.659617306617311
+    ],
+    [
+     "od_volley",
+     "od_emerge",
+     -0.9489345787107062
+    ],
+    [
+     "od_volley",
+     "od_double_lock",
+     -1.6172660462305708
+    ],
+    [
+     "od_volley",
+     "od_helm_on",
+     -0.8633831835542505
+    ],
+    [
+     "od_volley",
+     "od_atonement",
+     0.3978370536200221
+    ],
+    [
+     "od_volley",
+     "od_comrades",
+     -1.26436234514412
+    ],
+    [
+     "od_volley",
+     "od_aimed_shot",
+     -0.17469822770680488
+    ],
+    [
+     "od_volley",
+     "od_net",
+     -0.7823172520237509
+    ],
+    [
+     "od_volley",
+     "od_tailwind",
+     0.4229814918718806
+    ],
+    [
+     "od_volley",
+     "od_train",
+     -0.820988169772369
+    ],
+    [
+     "od_volley",
+     "od_seven_shots",
+     -0.7373499802613591
+    ],
+    [
+     "od_volley",
+     "od_master_plan",
+     -2.0595057208944914
+    ],
+    [
+     "od_volley",
+     "od_siren",
+     -1.913525850908474
+    ],
+    [
+     "od_ricochet",
+     "od_hide_horse",
+     4.252002901824968
+    ],
+    [
+     "od_ricochet",
+     "od_emerge",
+     -0.4284299608424471
+    ],
+    [
+     "od_ricochet",
+     "od_double_lock",
+     1.5858176196014357
+    ],
+    [
+     "od_ricochet",
+     "od_helm_on",
+     1.4991167932237308
+    ],
+    [
+     "od_ricochet",
+     "od_comrades",
+     -1.9697198790948152
+    ],
+    [
+     "od_ricochet",
+     "od_aimed_shot",
+     0.03895091383475251
+    ],
+    [
+     "od_ricochet",
+     "od_net",
+     -1.1170297382130994
+    ],
+    [
+     "od_ricochet",
+     "od_tailwind",
+     -2.023136205511452
+    ],
+    [
+     "od_ricochet",
+     "od_seven_shots",
+     -0.8008285795246181
+    ],
+    [
+     "od_ricochet",
+     "od_master_plan",
+     -3.3268444559281725
+    ],
+    [
+     "od_ricochet",
+     "od_siren",
+     1.0249746412245233
+    ],
+    [
+     "od_hide_horse",
+     "od_emerge",
+     4.582752436377077
+    ],
+    [
+     "od_hide_horse",
+     "od_penelope",
+     1.347161276105598
+    ],
+    [
+     "od_hide_horse",
+     "od_bow_bash",
+     -3.35456116462962
+    ],
+    [
+     "od_hide_horse",
+     "od_pin",
+     0.2909218116814592
+    ],
+    [
+     "od_hide_horse",
+     "od_great_bow",
+     -3.340345620982193
+    ],
+    [
+     "od_hide_horse",
+     "od_knee_shot",
+     -5.332006583608414
+    ],
+    [
+     "od_hide_horse",
+     "od_wine",
+     -1.218896526936703
+    ],
+    [
+     "od_hide_horse",
+     "od_circe",
+     -2.842483949823007
+    ],
+    [
+     "od_emerge",
+     "od_penelope",
+     -1.425319250430039
+    ],
+    [
+     "od_emerge",
+     "od_troy",
+     -0.4594601188104465
+    ],
+    [
+     "od_emerge",
+     "od_bow_bash",
+     -1.812874354985202
+    ],
+    [
+     "od_emerge",
+     "od_dive",
+     -0.5833424454868086
+    ],
+    [
+     "od_emerge",
+     "od_pin",
+     -0.41252859462057956
+    ],
+    [
+     "od_emerge",
+     "od_great_bow",
+     -1.165948950441745
+    ],
+    [
+     "od_emerge",
+     "od_knee_shot",
+     -1.0566079309583425
+    ],
+    [
+     "od_emerge",
+     "od_wine",
+     -1.8054183466037543
+    ],
+    [
+     "od_emerge",
+     "od_circe",
+     -0.9196786854082573
+    ],
+    [
+     "od_double_lock",
+     "od_penelope",
+     -1.7467767250200024
+    ],
+    [
+     "od_double_lock",
+     "od_bow_bash",
+     -2.0854882075857937
+    ],
+    [
+     "od_double_lock",
+     "od_pin",
+     -0.6923955291366052
+    ],
+    [
+     "od_double_lock",
+     "od_great_bow",
+     -1.4944890904337238
+    ],
+    [
+     "od_double_lock",
+     "od_knee_shot",
+     0.4510074762837493
+    ],
+    [
+     "od_double_lock",
+     "od_wine",
+     0.3465528583341756
+    ],
+    [
+     "od_double_lock",
+     "od_circe",
+     -1.646955550853298
+    ],
+    [
+     "od_raise_shield",
+     "od_comrades",
+     -3.3291463331038615
+    ],
+    [
+     "od_helm_on",
+     "od_penelope",
+     -0.3765108888034749
+    ],
+    [
+     "od_helm_on",
+     "od_comrades",
+     -10.770459931699742
+    ],
+    [
+     "od_helm_on",
+     "od_bow_bash",
+     1.7192179317855663
+    ],
+    [
+     "od_helm_on",
+     "od_pin",
+     -2.00372119932707
+    ],
+    [
+     "od_helm_on",
+     "od_great_bow",
+     -5.782634848362725
+    ],
+    [
+     "od_helm_on",
+     "od_knee_shot",
+     0.749739907991434
+    ],
+    [
+     "od_helm_on",
+     "od_wine",
+     1.8722796174643808
+    ],
+    [
+     "od_helm_on",
+     "od_circe",
+     -1.0570266426422192
+    ],
+    [
+     "od_reunion",
+     "od_comrades",
+     5.5145650660386005
+    ],
+    [
+     "od_penelope",
+     "od_atonement",
+     -0.7994512057153642
+    ],
+    [
+     "od_penelope",
+     "od_comrades",
+     -3.914779844381313
+    ],
+    [
+     "od_penelope",
+     "od_aimed_shot",
+     0.4069108974250374
+    ],
+    [
+     "od_penelope",
+     "od_net",
+     1.1571628782123784
+    ],
+    [
+     "od_penelope",
+     "od_tailwind",
+     0.2637844214987121
+    ],
+    [
+     "od_penelope",
+     "od_train",
+     1.9269796366338758
+    ],
+    [
+     "od_penelope",
+     "od_seven_shots",
+     0.9515885442095368
+    ],
+    [
+     "od_penelope",
+     "od_master_plan",
+     1.1482606351518845
+    ],
+    [
+     "od_penelope",
+     "od_siren",
+     -0.3397634290167523
+    ],
+    [
+     "od_atonement",
+     "od_pin",
+     1.453640588412744
+    ],
+    [
+     "od_atonement",
+     "od_great_bow",
+     -2.2134071153115245
+    ],
+    [
+     "od_comrades",
+     "od_bow_bash",
+     2.551089535313598
+    ],
+    [
+     "od_comrades",
+     "od_pin",
+     -9.477046691582277
+    ],
+    [
+     "od_comrades",
+     "od_seven_shots",
+     2.1683189545747554
+    ],
+    [
+     "od_comrades",
+     "od_great_bow",
+     -2.9149432994661275
+    ],
+    [
+     "od_comrades",
+     "od_knee_shot",
+     -1.0714041227218924
+    ],
+    [
+     "od_comrades",
+     "od_wine",
+     -3.0725004044885424
+    ],
+    [
+     "od_comrades",
+     "od_circe",
+     -5.367329082656339
+    ],
+    [
+     "od_aimed_shot",
+     "od_bow_bash",
+     0.9848039652571575
+    ],
+    [
+     "od_aimed_shot",
+     "od_pin",
+     -2.0648346701394273
+    ],
+    [
+     "od_aimed_shot",
+     "od_great_bow",
+     -1.29169866771083
+    ],
+    [
+     "od_aimed_shot",
+     "od_knee_shot",
+     -0.2245733509536901
+    ],
+    [
+     "od_aimed_shot",
+     "od_wine",
+     2.614089407054157
+    ],
+    [
+     "od_aimed_shot",
+     "od_circe",
+     -1.559071457712272
+    ],
+    [
+     "od_bow_bash",
+     "od_net",
+     -0.07670551477621246
+    ],
+    [
+     "od_bow_bash",
+     "od_tailwind",
+     -0.07866658217034489
+    ],
+    [
+     "od_bow_bash",
+     "od_seven_shots",
+     -0.7785030046296609
+    ],
+    [
+     "od_bow_bash",
+     "od_master_plan",
+     -0.5216168312213069
+    ],
+    [
+     "od_bow_bash",
+     "od_siren",
+     0.23169291032843756
+    ],
+    [
+     "od_net",
+     "od_pin",
+     -0.17562048693016072
+    ],
+    [
+     "od_net",
+     "od_great_bow",
+     1.7466841373682354
+    ],
+    [
+     "od_net",
+     "od_knee_shot",
+     -0.004392027583864874
+    ],
+    [
+     "od_net",
+     "od_wine",
+     -0.7376434332740885
+    ],
+    [
+     "od_net",
+     "od_circe",
+     -1.9332383397502535
+    ],
+    [
+     "od_tailwind",
+     "od_pin",
+     -0.3392408706276125
+    ],
+    [
+     "od_tailwind",
+     "od_great_bow",
+     -0.5948747486222363
+    ],
+    [
+     "od_tailwind",
+     "od_knee_shot",
+     1.7503664072589633
+    ],
+    [
+     "od_tailwind",
+     "od_wine",
+     -1.6457777805992766
+    ],
+    [
+     "od_tailwind",
+     "od_circe",
+     1.7379296345411281
+    ],
+    [
+     "od_pin",
+     "od_train",
+     -1.5922566453003366
+    ],
+    [
+     "od_pin",
+     "od_seven_shots",
+     -1.733522592321802
+    ],
+    [
+     "od_pin",
+     "od_master_plan",
+     -0.013967450360458725
+    ],
+    [
+     "od_pin",
+     "od_siren",
+     2.1095879517085376
+    ],
+    [
+     "od_train",
+     "od_seven_shots",
+     -4.92983997985248
+    ],
+    [
+     "od_seven_shots",
+     "od_great_bow",
+     0.8108711125367905
+    ],
+    [
+     "od_seven_shots",
+     "od_knee_shot",
+     -1.1812181727392457
+    ],
+    [
+     "od_seven_shots",
+     "od_wine",
+     1.5398633587712907
+    ],
+    [
+     "od_seven_shots",
+     "od_circe",
+     -0.5247575735115786
+    ],
+    [
+     "od_great_bow",
+     "od_master_plan",
+     -2.8532364175171834
+    ],
+    [
+     "od_great_bow",
+     "od_siren",
+     0.7084619203986291
+    ],
+    [
+     "od_master_plan",
+     "od_knee_shot",
+     -0.2395102633917597
+    ],
+    [
+     "od_master_plan",
+     "od_wine",
+     0.8227412250937257
+    ],
+    [
+     "od_master_plan",
+     "od_circe",
+     -1.4039234902270352
+    ],
+    [
+     "od_knee_shot",
+     "od_siren",
+     -0.6858629257735717
+    ],
+    [
+     "od_wine",
+     "od_siren",
+     0.8174984798775404
+    ],
+    [
+     "od_siren",
+     "od_circe",
+     -0.1307799949244485
+    ]
+   ],
+   "size2": 0.15803478573917623,
+   "r2": 0.7566782875918087,
+   "lambda": 3,
+   "n": 600
+  },
+  {
+   "act": 2,
+   "b0": 73.14430151310613,
+   "w": {
+    "od_defend": -3.820694138749974,
+    "od_strike": -3.829815189361097,
+    "od_seven_shots": -0.11664225090445599,
+    "od_wine": 0.6119861136961402,
+    "od_take_spear": 6.121840610185023,
+    "od_multilock": -1.7405673453611257,
+    "od_pierce": -3.360531805721329,
+    "od_cyclops_eye": 4.382397466266287,
+    "od_double_lock": -3.555334871894996,
+    "od_siren": 2.3541537902978678,
+    "od_soldiers": -2.1330377549138033,
+    "od_train": 2.7617042866242216,
+    "od_fan": -1.4215917597545962,
+    "od_scylla": 1.9900812783076915,
+    "od_patience": -0.27082000627437874,
+    "od_rapid": -2.7207266569798025,
+    "od_circe": 3.5323514008070456,
+    "od_hawk_eye": -3.4265570974650297,
+    "od_farsight": -1.9232518474200866,
+    "od_snipe": -1.9824173580203837,
+    "od_tailwind": -0.6299455394996382,
+    "od_helm_on": 8.325439683400969,
+    "od_volley": -4.5173998459348175,
+    "od_pin": -4.323344637824113,
+    "od_scout": -2.4990097982558326,
+    "od_athena_shield": 1.0509712897591597,
+    "od_emerge": -2.674370190685085,
+    "od_reset": 0.2515876492152127,
+    "od_penelope": -1.9046950759509746,
+    "od_knee_shot": 1.6526734145170778,
+    "od_horse_shadow": 6.973432212280468,
+    "od_nobody": -2.0038442588139467,
+    "od_dive": 4.367711228200433,
+    "od_atonement": -1.3236535587854603,
+    "od_raise_shield": 2.5114616900090208,
+    "od_aimed_shot": -0.752428815304797,
+    "od_silver_tongue": 3.1776086262020304,
+    "od_bow_bash": 0.47907605618125343,
+    "od_arrow_rain": -1.7756682438680271,
+    "od_master_plan": 0.25272594548643434,
+    "od_pendulum": 2.442587745226081,
+    "od_hide_horse": 13.648910151539607,
+    "od_great_bow": 1.1474382057877661,
+    "od_ricochet": -3.059395816734719,
+    "od_bag_of_winds": -0.4577121513759777,
+    "od_scheme": -2.9585010779104524,
+    "od_comrades": 24.438484963425676,
+    "od_strategist": -1.0547810465440872,
+    "od_storm_route": -2.120574764757467,
+    "od_lure": 2.0547840056818334,
+    "od_reunion": -0.4999726689972108,
+    "od_net": 1.2388582751040904,
+    "od_don_armor": 2.7155280511334285,
+    "od_contest": -0.9125035236757011,
+    "od_retreat": -1.5630045441881246,
+    "od_troy": -1.474435364750261,
+    "od_tripwire": -1.5749519410706632
+   },
+   "q": {
+    "od_seven_shots": 0.6776050870739593,
+    "od_wine": 0.12656694963087434,
+    "od_take_spear": -1.2949814953617023,
+    "od_cyclops_eye": -2.431050780483166,
+    "od_double_lock": -0.30607139763997615,
+    "od_siren": -1.3084041351209519,
+    "od_soldiers": -0.25463299606684486,
+    "od_train": -0.309653478297207,
+    "od_fan": -0.5934934843687362,
+    "od_scylla": -0.7652270043637374,
+    "od_patience": -1.051774992096317,
+    "od_rapid": 0.42581211280160874,
+    "od_circe": -0.3729328587251247,
+    "od_hawk_eye": -0.006353061604380041,
+    "od_farsight": -1.7284359082121001,
+    "od_snipe": 0.025264402058846384,
+    "od_tailwind": -1.817363644271985,
+    "od_helm_on": -2.0280148916819773,
+    "od_volley": 0.35132715333094117,
+    "od_pin": 0.3649755324902809,
+    "od_scout": -0.2969153131027292,
+    "od_athena_shield": -1.0598600628340824,
+    "od_emerge": -1.420645991059621,
+    "od_reset": -0.12197245605022349,
+    "od_penelope": -1.4734060728551297,
+    "od_knee_shot": -0.636924200436531,
+    "od_horse_shadow": -0.061173151282757264,
+    "od_nobody": -0.9779633073467642,
+    "od_dive": 0.3958994504577329,
+    "od_atonement": -0.15928688287071863,
+    "od_raise_shield": 0.2270108530328607,
+    "od_aimed_shot": 0.09348764250092302,
+    "od_silver_tongue": -1.0109879194101619,
+    "od_bow_bash": -0.7882599862781149,
+    "od_arrow_rain": 0.1470202608777643,
+    "od_master_plan": -0.6441843268519757,
+    "od_pendulum": 0.04341188577833636,
+    "od_hide_horse": -1.1045897280368921,
+    "od_great_bow": -1.0425925619258114,
+    "od_ricochet": -0.3605087850926861,
+    "od_bag_of_winds": 0.33504108449125664,
+    "od_scheme": -1.080623963779102,
+    "od_comrades": -3.239864949390142,
+    "od_strategist": -0.12376600988002168,
+    "od_storm_route": 0.010088317793390924,
+    "od_lure": -0.2331680225852716,
+    "od_reunion": 0.351827574505645,
+    "od_net": -0.21677436374610973,
+    "od_don_armor": -1.0141138260323024,
+    "od_contest": -0.5150464118172802,
+    "od_retreat": -0.4331182997142188,
+    "od_troy": -1.5996819160691609,
+    "od_tripwire": 0.8904128259942842
+   },
+   "pairs": [
+    [
+     "od_rapid",
+     "od_snipe",
+     0.6265168830138801
+    ],
+    [
+     "od_rapid",
+     "od_scylla",
+     -0.4955951877826628
+    ],
+    [
+     "od_rapid",
+     "od_take_spear",
+     -0.12798949934358556
+    ],
+    [
+     "od_rapid",
+     "od_volley",
+     -0.3422917507896972
+    ],
+    [
+     "od_rapid",
+     "od_ricochet",
+     0.49451890302658413
+    ],
+    [
+     "od_rapid",
+     "od_penelope",
+     0.7659169159647857
+    ],
+    [
+     "od_rapid",
+     "od_comrades",
+     1.132277689026622
+    ],
+    [
+     "od_rapid",
+     "od_bow_bash",
+     1.2451448954125772
+    ],
+    [
+     "od_rapid",
+     "od_pin",
+     0.23520036247820666
+    ],
+    [
+     "od_rapid",
+     "od_train",
+     -0.5949911651577646
+    ],
+    [
+     "od_rapid",
+     "od_great_bow",
+     -1.501671992191405
+    ],
+    [
+     "od_rapid",
+     "od_knee_shot",
+     -1.662225852768351
+    ],
+    [
+     "od_rapid",
+     "od_wine",
+     0.6019808204056202
+    ],
+    [
+     "od_rapid",
+     "od_circe",
+     -0.4457879279251554
+    ],
+    [
+     "od_fan",
+     "od_snipe",
+     -0.3181515820016914
+    ],
+    [
+     "od_fan",
+     "od_scylla",
+     0.2879345749351031
+    ],
+    [
+     "od_fan",
+     "od_volley",
+     -0.4347738884947556
+    ],
+    [
+     "od_fan",
+     "od_ricochet",
+     0.8259541195291067
+    ],
+    [
+     "od_fan",
+     "od_penelope",
+     0.9193886068326215
+    ],
+    [
+     "od_fan",
+     "od_bow_bash",
+     -0.4094846577993844
+    ],
+    [
+     "od_fan",
+     "od_pin",
+     0.007673089029888457
+    ],
+    [
+     "od_fan",
+     "od_great_bow",
+     -0.7628455662957775
+    ],
+    [
+     "od_fan",
+     "od_knee_shot",
+     -0.3794158573865537
+    ],
+    [
+     "od_fan",
+     "od_wine",
+     -0.36933468229264993
+    ],
+    [
+     "od_fan",
+     "od_circe",
+     0.6020751988150085
+    ],
+    [
+     "od_snipe",
+     "od_silver_tongue",
+     0.8704227627642528
+    ],
+    [
+     "od_snipe",
+     "od_hide_horse",
+     0.7129812428615093
+    ],
+    [
+     "od_snipe",
+     "od_emerge",
+     0.9894694576848664
+    ],
+    [
+     "od_snipe",
+     "od_double_lock",
+     -0.1833755670462913
+    ],
+    [
+     "od_snipe",
+     "od_helm_on",
+     0.2678417012385175
+    ],
+    [
+     "od_snipe",
+     "od_comrades",
+     0.7949693374718176
+    ],
+    [
+     "od_snipe",
+     "od_aimed_shot",
+     -0.47508688277222977
+    ],
+    [
+     "od_snipe",
+     "od_net",
+     0.48204154108565955
+    ],
+    [
+     "od_snipe",
+     "od_tailwind",
+     -0.20967751557462666
+    ],
+    [
+     "od_snipe",
+     "od_seven_shots",
+     -0.386741549145851
+    ],
+    [
+     "od_snipe",
+     "od_master_plan",
+     0.4769617516427479
+    ],
+    [
+     "od_snipe",
+     "od_siren",
+     -1.1713521776055626
+    ],
+    [
+     "od_scylla",
+     "od_silver_tongue",
+     -0.7099245598631634
+    ],
+    [
+     "od_scylla",
+     "od_hide_horse",
+     1.940753503679676
+    ],
+    [
+     "od_scylla",
+     "od_emerge",
+     0.7600913773011008
+    ],
+    [
+     "od_scylla",
+     "od_double_lock",
+     0.7589099845240896
+    ],
+    [
+     "od_scylla",
+     "od_helm_on",
+     -0.7950334036356149
+    ],
+    [
+     "od_scylla",
+     "od_comrades",
+     2.290536643662696
+    ],
+    [
+     "od_scylla",
+     "od_aimed_shot",
+     -0.9658209010528318
+    ],
+    [
+     "od_scylla",
+     "od_net",
+     0.41951405721315543
+    ],
+    [
+     "od_scylla",
+     "od_tailwind",
+     0.25405707725581533
+    ],
+    [
+     "od_scylla",
+     "od_seven_shots",
+     -0.6209003089467494
+    ],
+    [
+     "od_scylla",
+     "od_master_plan",
+     -0.7731825949083801
+    ],
+    [
+     "od_scylla",
+     "od_siren",
+     -0.5712561060718814
+    ],
+    [
+     "od_arrow_rain",
+     "od_take_spear",
+     0.3602854753738806
+    ],
+    [
+     "od_arrow_rain",
+     "od_comrades",
+     -0.5932256809119193
+    ],
+    [
+     "od_arrow_rain",
+     "od_train",
+     -0.13337841953715218
+    ],
+    [
+     "od_take_spear",
+     "od_volley",
+     1.1900283414284027
+    ],
+    [
+     "od_take_spear",
+     "od_penelope",
+     2.9907648618921634
+    ],
+    [
+     "od_take_spear",
+     "od_comrades",
+     -2.7561992929121337
+    ],
+    [
+     "od_take_spear",
+     "od_pin",
+     -0.397014685389934
+    ],
+    [
+     "od_take_spear",
+     "od_seven_shots",
+     -1.978236041994097
+    ],
+    [
+     "od_don_armor",
+     "od_comrades",
+     -0.9836038634176447
+    ],
+    [
+     "od_horse_shadow",
+     "od_emerge",
+     -2.0070515831801585
+    ],
+    [
+     "od_silver_tongue",
+     "od_volley",
+     -0.6831217031022835
+    ],
+    [
+     "od_silver_tongue",
+     "od_ricochet",
+     -0.33916975862667265
+    ],
+    [
+     "od_silver_tongue",
+     "od_penelope",
+     -0.2524910172415062
+    ],
+    [
+     "od_silver_tongue",
+     "od_bow_bash",
+     -0.13766959056985323
+    ],
+    [
+     "od_silver_tongue",
+     "od_pin",
+     -1.7814037323422298
+    ],
+    [
+     "od_silver_tongue",
+     "od_great_bow",
+     0.20150778904201022
+    ],
+    [
+     "od_silver_tongue",
+     "od_knee_shot",
+     1.4794797067238787
+    ],
+    [
+     "od_silver_tongue",
+     "od_wine",
+     0.5564288054151779
+    ],
+    [
+     "od_silver_tongue",
+     "od_circe",
+     -1.1022601229813715
+    ],
+    [
+     "od_volley",
+     "od_hide_horse",
+     0.7817328686828516
+    ],
+    [
+     "od_volley",
+     "od_emerge",
+     -1.1591388218302834
+    ],
+    [
+     "od_volley",
+     "od_double_lock",
+     -0.6078372025414355
+    ],
+    [
+     "od_volley",
+     "od_helm_on",
+     1.854671155047976
+    ],
+    [
+     "od_volley",
+     "od_atonement",
+     -2.264214376613442
+    ],
+    [
+     "od_volley",
+     "od_comrades",
+     0.14596680817323332
+    ],
+    [
+     "od_volley",
+     "od_aimed_shot",
+     -0.14107482556945383
+    ],
+    [
+     "od_volley",
+     "od_net",
+     -1.4812400728871566
+    ],
+    [
+     "od_volley",
+     "od_tailwind",
+     -1.1133523562231145
+    ],
+    [
+     "od_volley",
+     "od_train",
+     -0.5687181723372362
+    ],
+    [
+     "od_volley",
+     "od_seven_shots",
+     -0.7921460765524092
+    ],
+    [
+     "od_volley",
+     "od_master_plan",
+     0.15334878772426927
+    ],
+    [
+     "od_volley",
+     "od_siren",
+     -0.5423587470855217
+    ],
+    [
+     "od_ricochet",
+     "od_hide_horse",
+     -2.1398940172922374
+    ],
+    [
+     "od_ricochet",
+     "od_emerge",
+     -1.0631870143958864
+    ],
+    [
+     "od_ricochet",
+     "od_double_lock",
+     -1.2194293902676288
+    ],
+    [
+     "od_ricochet",
+     "od_helm_on",
+     0.8076878932413031
+    ],
+    [
+     "od_ricochet",
+     "od_comrades",
+     -0.2176898991013353
+    ],
+    [
+     "od_ricochet",
+     "od_aimed_shot",
+     -0.30438781794991865
+    ],
+    [
+     "od_ricochet",
+     "od_net",
+     -0.4059470694494385
+    ],
+    [
+     "od_ricochet",
+     "od_tailwind",
+     -0.41460862428659245
+    ],
+    [
+     "od_ricochet",
+     "od_seven_shots",
+     -0.5527527364652379
+    ],
+    [
+     "od_ricochet",
+     "od_master_plan",
+     1.1130808777020587
+    ],
+    [
+     "od_ricochet",
+     "od_siren",
+     -1.393711950999791
+    ],
+    [
+     "od_hide_horse",
+     "od_emerge",
+     -0.6672228739391542
+    ],
+    [
+     "od_hide_horse",
+     "od_penelope",
+     4.052576704620744
+    ],
+    [
+     "od_hide_horse",
+     "od_bow_bash",
+     -0.821497637201665
+    ],
+    [
+     "od_hide_horse",
+     "od_pin",
+     1.0025885318830845
+    ],
+    [
+     "od_hide_horse",
+     "od_great_bow",
+     1.3912711756334197
+    ],
+    [
+     "od_hide_horse",
+     "od_knee_shot",
+     -0.060062136959874356
+    ],
+    [
+     "od_hide_horse",
+     "od_wine",
+     0.43903041597839804
+    ],
+    [
+     "od_hide_horse",
+     "od_circe",
+     -0.17928395383990434
+    ],
+    [
+     "od_emerge",
+     "od_penelope",
+     0.48069761821154294
+    ],
+    [
+     "od_emerge",
+     "od_troy",
+     1.660507775530033
+    ],
+    [
+     "od_emerge",
+     "od_bow_bash",
+     -1.0741445335910367
+    ],
+    [
+     "od_emerge",
+     "od_dive",
+     0.26497360520443464
+    ],
+    [
+     "od_emerge",
+     "od_pin",
+     -0.41588993726840817
+    ],
+    [
+     "od_emerge",
+     "od_great_bow",
+     -0.052344869247179064
+    ],
+    [
+     "od_emerge",
+     "od_knee_shot",
+     0.11372385422912061
+    ],
+    [
+     "od_emerge",
+     "od_wine",
+     -1.2241924239432387
+    ],
+    [
+     "od_emerge",
+     "od_circe",
+     1.3906887106655366
+    ],
+    [
+     "od_double_lock",
+     "od_penelope",
+     0.28132272141513115
+    ],
+    [
+     "od_double_lock",
+     "od_bow_bash",
+     0.5079519146789435
+    ],
+    [
+     "od_double_lock",
+     "od_pin",
+     -0.996708146883121
+    ],
+    [
+     "od_double_lock",
+     "od_great_bow",
+     -1.3348344263125616
+    ],
+    [
+     "od_double_lock",
+     "od_knee_shot",
+     -0.45021825981013974
+    ],
+    [
+     "od_double_lock",
+     "od_wine",
+     0.5426740846366389
+    ],
+    [
+     "od_double_lock",
+     "od_circe",
+     2.0064038589045747
+    ],
+    [
+     "od_raise_shield",
+     "od_comrades",
+     -2.874545578067895
+    ],
+    [
+     "od_helm_on",
+     "od_penelope",
+     2.423567002948065
+    ],
+    [
+     "od_helm_on",
+     "od_comrades",
+     -3.0646832697596245
+    ],
+    [
+     "od_helm_on",
+     "od_bow_bash",
+     -1.0021801914941428
+    ],
+    [
+     "od_helm_on",
+     "od_pin",
+     -0.08511661764492083
+    ],
+    [
+     "od_helm_on",
+     "od_great_bow",
+     -1.0689610824439624
+    ],
+    [
+     "od_helm_on",
+     "od_knee_shot",
+     -0.09147854233345931
+    ],
+    [
+     "od_helm_on",
+     "od_wine",
+     1.1624454887021234
+    ],
+    [
+     "od_helm_on",
+     "od_circe",
+     2.477128263667194
+    ],
+    [
+     "od_reunion",
+     "od_comrades",
+     3.639988558167798
+    ],
+    [
+     "od_penelope",
+     "od_atonement",
+     -1.7002834957629382
+    ],
+    [
+     "od_penelope",
+     "od_comrades",
+     2.5514041303902815
+    ],
+    [
+     "od_penelope",
+     "od_aimed_shot",
+     -1.6441202168249551
+    ],
+    [
+     "od_penelope",
+     "od_net",
+     1.3326415533724463
+    ],
+    [
+     "od_penelope",
+     "od_tailwind",
+     1.086644302289385
+    ],
+    [
+     "od_penelope",
+     "od_train",
+     -0.24428692967843335
+    ],
+    [
+     "od_penelope",
+     "od_seven_shots",
+     0.11691689157739836
+    ],
+    [
+     "od_penelope",
+     "od_master_plan",
+     -0.9138607327346735
+    ],
+    [
+     "od_penelope",
+     "od_siren",
+     -0.43999491307551775
+    ],
+    [
+     "od_atonement",
+     "od_pin",
+     0.6796167446220166
+    ],
+    [
+     "od_atonement",
+     "od_great_bow",
+     0.5744250478808174
+    ],
+    [
+     "od_comrades",
+     "od_bow_bash",
+     1.7800029810125735
+    ],
+    [
+     "od_comrades",
+     "od_pin",
+     3.272989806789846
+    ],
+    [
+     "od_comrades",
+     "od_seven_shots",
+     -0.8666025831528152
+    ],
+    [
+     "od_comrades",
+     "od_great_bow",
+     1.3302243020854134
+    ],
+    [
+     "od_comrades",
+     "od_knee_shot",
+     -0.2562536298212475
+    ],
+    [
+     "od_comrades",
+     "od_wine",
+     -0.7125866703631109
+    ],
+    [
+     "od_comrades",
+     "od_circe",
+     -0.7896851574207667
+    ],
+    [
+     "od_aimed_shot",
+     "od_bow_bash",
+     0.39118938347525
+    ],
+    [
+     "od_aimed_shot",
+     "od_pin",
+     1.0083135628368771
+    ],
+    [
+     "od_aimed_shot",
+     "od_great_bow",
+     0.7603519359175486
+    ],
+    [
+     "od_aimed_shot",
+     "od_knee_shot",
+     0.3836955442002015
+    ],
+    [
+     "od_aimed_shot",
+     "od_wine",
+     -0.6806309389427034
+    ],
+    [
+     "od_aimed_shot",
+     "od_circe",
+     0.8582814005532731
+    ],
+    [
+     "od_bow_bash",
+     "od_net",
+     -0.15520312359649832
+    ],
+    [
+     "od_bow_bash",
+     "od_tailwind",
+     0.17519406551866068
+    ],
+    [
+     "od_bow_bash",
+     "od_seven_shots",
+     0.6146101969967898
+    ],
+    [
+     "od_bow_bash",
+     "od_master_plan",
+     0.19024800123394062
+    ],
+    [
+     "od_bow_bash",
+     "od_siren",
+     -0.42790809823132464
+    ],
+    [
+     "od_net",
+     "od_pin",
+     0.4813656574656957
+    ],
+    [
+     "od_net",
+     "od_great_bow",
+     1.0663359586419987
+    ],
+    [
+     "od_net",
+     "od_knee_shot",
+     -1.640649764116976
+    ],
+    [
+     "od_net",
+     "od_wine",
+     0.3887304565328799
+    ],
+    [
+     "od_net",
+     "od_circe",
+     1.7882175075461537
+    ],
+    [
+     "od_tailwind",
+     "od_pin",
+     0.0953365499446908
+    ],
+    [
+     "od_tailwind",
+     "od_great_bow",
+     -0.28955396572715536
+    ],
+    [
+     "od_tailwind",
+     "od_knee_shot",
+     -0.4628286511101254
+    ],
+    [
+     "od_tailwind",
+     "od_wine",
+     0.36925711898313074
+    ],
+    [
+     "od_tailwind",
+     "od_circe",
+     1.4315081039725812
+    ],
+    [
+     "od_pin",
+     "od_train",
+     -1.6521195639497703
+    ],
+    [
+     "od_pin",
+     "od_seven_shots",
+     0.04242341020930985
+    ],
+    [
+     "od_pin",
+     "od_master_plan",
+     0.5845789603170835
+    ],
+    [
+     "od_pin",
+     "od_siren",
+     -2.2930973486874238
+    ],
+    [
+     "od_train",
+     "od_seven_shots",
+     0.5635078142372472
+    ],
+    [
+     "od_seven_shots",
+     "od_great_bow",
+     -1.3005901882883977
+    ],
+    [
+     "od_seven_shots",
+     "od_knee_shot",
+     -0.5954963870019352
+    ],
+    [
+     "od_seven_shots",
+     "od_wine",
+     0.14064018707768647
+    ],
+    [
+     "od_seven_shots",
+     "od_circe",
+     -0.1931415374022913
+    ],
+    [
+     "od_great_bow",
+     "od_master_plan",
+     -2.505463188259479
+    ],
+    [
+     "od_great_bow",
+     "od_siren",
+     0.006011221903175751
+    ],
+    [
+     "od_master_plan",
+     "od_knee_shot",
+     -0.5052072748362763
+    ],
+    [
+     "od_master_plan",
+     "od_wine",
+     -1.3540820594148169
+    ],
+    [
+     "od_master_plan",
+     "od_circe",
+     0.37568704654817386
+    ],
+    [
+     "od_knee_shot",
+     "od_siren",
+     -0.014675147981051453
+    ],
+    [
+     "od_wine",
+     "od_siren",
+     -1.3022204218135474
+    ],
+    [
+     "od_siren",
+     "od_circe",
+     1.3321048269702578
+    ]
+   ],
+   "size2": 0.07490729344283732,
+   "r2": 0.7119864517440041,
+   "lambda": 10,
+   "n": 600
+  },
+  {
+   "act": 3,
+   "b0": 50.9506753566779,
+   "w": {
+    "od_defend": -2.768814066977435,
+    "od_multilock": -1.0102832701154458,
+    "od_strike": -3.282998809283019,
+    "od_circe": 0.0636458786932967,
+    "od_wine": -0.7864577152543223,
+    "od_master_plan": 0.3588828057114686,
+    "od_tailwind": -0.979534598884682,
+    "od_siren": 0.18002711910183922,
+    "od_aimed_shot": -0.5070561649079076,
+    "od_pendulum": 1.1412978970400351,
+    "od_horse_shadow": 2.328622126273103,
+    "od_silver_tongue": 0.5086161415329168,
+    "od_snipe": 0.42700084437295077,
+    "od_penelope": -0.76934409888727,
+    "od_train": 3.1570634731748837,
+    "od_helm_on": 3.6082214010382585,
+    "od_great_bow": 0.16830512313465612,
+    "od_athena_shield": -0.8952079050472674,
+    "od_don_armor": -0.6075445163247427,
+    "od_bow_bash": -0.013281760585745,
+    "od_volley": -1.9789327710373739,
+    "od_pierce": -1.4083147582280273,
+    "od_hawk_eye": 0.16023114182553885,
+    "od_take_spear": 1.682733727026622,
+    "od_ricochet": -1.7747484796202964,
+    "od_storm_route": -0.8106846171452814,
+    "od_cyclops_eye": 1.24737208637197,
+    "od_patience": -1.770380919837909,
+    "od_reset": 0.7418644744470426,
+    "od_lure": 0.8955160767195992,
+    "od_rapid": 0.7956041752891837,
+    "od_net": 3.2239958540753055,
+    "od_retreat": -0.6307948155227264,
+    "od_seven_shots": 0.3903177668472446,
+    "od_scheme": -1.1810331955144486,
+    "od_troy": -0.7463327863444448,
+    "od_reunion": 0.23186052918177869,
+    "od_scylla": -0.9628961018130499,
+    "od_fan": -0.680762037977466,
+    "od_double_lock": -1.1519182897258564,
+    "od_soldiers": -1.1735119668178102,
+    "od_dive": 2.394499364429568,
+    "od_raise_shield": 1.4591819266783368,
+    "od_scout": -0.6792829106983334,
+    "od_atonement": -0.20576470439418407,
+    "od_hide_horse": 6.606831269379175,
+    "od_knee_shot": 0.8508033939364061,
+    "od_arrow_rain": 0.2958219957893837,
+    "od_strategist": -0.40806200495112493,
+    "od_emerge": -3.2805646161060227,
+    "od_tripwire": 1.4340645144812159,
+    "od_comrades": 9.526079590718096,
+    "od_farsight": -2.496799489334941,
+    "od_nobody": 0.12734628413115764,
+    "od_pin": -1.057673393111122,
+    "od_bag_of_winds": 0.8010575413152966,
+    "od_contest": -0.6269707018262533
+   },
+   "q": {
+    "od_circe": 0.32982624289201123,
+    "od_wine": 0.2956728242492781,
+    "od_master_plan": -0.678499331855298,
+    "od_tailwind": -0.5239884706186306,
+    "od_siren": -0.30603319941872836,
+    "od_aimed_shot": -0.5332953584269807,
+    "od_pendulum": 0.25784581020191927,
+    "od_horse_shadow": -0.05970666298646491,
+    "od_silver_tongue": -0.12675319901619056,
+    "od_snipe": -0.17661004267117192,
+    "od_penelope": -1.2652104739321104,
+    "od_train": 0.1775738386540942,
+    "od_helm_on": -1.11969485197994,
+    "od_great_bow": -1.1995943215919405,
+    "od_athena_shield": -0.3019016499295122,
+    "od_don_armor": -0.05751879079337988,
+    "od_bow_bash": -0.205350397751419,
+    "od_volley": -0.2311117334657602,
+    "od_hawk_eye": -1.638875943971281,
+    "od_take_spear": -0.10684945621273587,
+    "od_ricochet": -0.33283246949809236,
+    "od_storm_route": -0.3992924359019046,
+    "od_cyclops_eye": -0.5874937703501055,
+    "od_patience": -0.21824559685841446,
+    "od_reset": 0.4827561730539905,
+    "od_lure": 1.513243778824356,
+    "od_rapid": 0.2278052698189437,
+    "od_net": -1.0536764838147696,
+    "od_retreat": 0.5986516259073007,
+    "od_seven_shots": -0.5490564339130847,
+    "od_scheme": -0.4730283950903783,
+    "od_troy": 0.30738642019118795,
+    "od_reunion": 1.7542307424702497,
+    "od_scylla": -0.054367054862734326,
+    "od_fan": -0.43231388989992764,
+    "od_double_lock": -0.33594804721304183,
+    "od_soldiers": -0.25255635895753725,
+    "od_dive": -0.5388824185725353,
+    "od_raise_shield": -0.6912428605941382,
+    "od_scout": -1.574893404614566,
+    "od_atonement": -1.283663297886591,
+    "od_hide_horse": -0.7178017226821699,
+    "od_knee_shot": -0.2720292304026793,
+    "od_arrow_rain": 0.052788333524839894,
+    "od_strategist": 0.1831589615558958,
+    "od_emerge": -0.2566888869464167,
+    "od_tripwire": -0.32684163910463543,
+    "od_comrades": -1.4136981928025423,
+    "od_farsight": -0.8997195395187163,
+    "od_nobody": -0.7207977444860726,
+    "od_pin": -0.4939722699145799,
+    "od_bag_of_winds": 0.660041658371388,
+    "od_contest": 0.0611187633033577
+   },
+   "pairs": [
+    [
+     "od_rapid",
+     "od_snipe",
+     -0.7248310381765097
+    ],
+    [
+     "od_rapid",
+     "od_scylla",
+     -0.0629398875198109
+    ],
+    [
+     "od_rapid",
+     "od_take_spear",
+     0.20322096947854942
+    ],
+    [
+     "od_rapid",
+     "od_volley",
+     -0.5517975074852076
+    ],
+    [
+     "od_rapid",
+     "od_ricochet",
+     -1.5626664146267455
+    ],
+    [
+     "od_rapid",
+     "od_penelope",
+     -1.1381341077907632
+    ],
+    [
+     "od_rapid",
+     "od_comrades",
+     0.47971874175681883
+    ],
+    [
+     "od_rapid",
+     "od_bow_bash",
+     -0.4358451082613819
+    ],
+    [
+     "od_rapid",
+     "od_pin",
+     -0.43862052508201277
+    ],
+    [
+     "od_rapid",
+     "od_train",
+     -0.5042762176678404
+    ],
+    [
+     "od_rapid",
+     "od_great_bow",
+     0.02545648731926752
+    ],
+    [
+     "od_rapid",
+     "od_knee_shot",
+     -1.080838985961963
+    ],
+    [
+     "od_rapid",
+     "od_wine",
+     -0.4299882723579795
+    ],
+    [
+     "od_rapid",
+     "od_circe",
+     -0.4294699157017409
+    ],
+    [
+     "od_fan",
+     "od_snipe",
+     -0.9055571276894391
+    ],
+    [
+     "od_fan",
+     "od_scylla",
+     0.13828601265302767
+    ],
+    [
+     "od_fan",
+     "od_volley",
+     -1.230021373129419
+    ],
+    [
+     "od_fan",
+     "od_ricochet",
+     -0.7596758078778948
+    ],
+    [
+     "od_fan",
+     "od_penelope",
+     -0.25662354791169073
+    ],
+    [
+     "od_fan",
+     "od_bow_bash",
+     0.32398626980931017
+    ],
+    [
+     "od_fan",
+     "od_pin",
+     0.18917605906727972
+    ],
+    [
+     "od_fan",
+     "od_great_bow",
+     1.0423456005893341
+    ],
+    [
+     "od_fan",
+     "od_knee_shot",
+     -0.13976626436006828
+    ],
+    [
+     "od_fan",
+     "od_wine",
+     -0.7822892652372068
+    ],
+    [
+     "od_fan",
+     "od_circe",
+     1.1057603752077847
+    ],
+    [
+     "od_snipe",
+     "od_silver_tongue",
+     0.689599046629747
+    ],
+    [
+     "od_snipe",
+     "od_hide_horse",
+     0.8231013946231661
+    ],
+    [
+     "od_snipe",
+     "od_emerge",
+     -0.595152646622529
+    ],
+    [
+     "od_snipe",
+     "od_double_lock",
+     -0.39098097087483136
+    ],
+    [
+     "od_snipe",
+     "od_helm_on",
+     -0.6613904213023976
+    ],
+    [
+     "od_snipe",
+     "od_comrades",
+     1.2426389565676388
+    ],
+    [
+     "od_snipe",
+     "od_aimed_shot",
+     -0.01953800392685558
+    ],
+    [
+     "od_snipe",
+     "od_net",
+     0.04378641082896735
+    ],
+    [
+     "od_snipe",
+     "od_tailwind",
+     -0.3899897194813287
+    ],
+    [
+     "od_snipe",
+     "od_seven_shots",
+     1.2024758649228002
+    ],
+    [
+     "od_snipe",
+     "od_master_plan",
+     0.10471918525074968
+    ],
+    [
+     "od_snipe",
+     "od_siren",
+     -0.12539264284418852
+    ],
+    [
+     "od_scylla",
+     "od_silver_tongue",
+     0.12429844331579246
+    ],
+    [
+     "od_scylla",
+     "od_hide_horse",
+     0.8607662400483308
+    ],
+    [
+     "od_scylla",
+     "od_emerge",
+     0.36167690013666726
+    ],
+    [
+     "od_scylla",
+     "od_double_lock",
+     0.3498975431255267
+    ],
+    [
+     "od_scylla",
+     "od_helm_on",
+     0.6492464405010827
+    ],
+    [
+     "od_scylla",
+     "od_comrades",
+     1.3565863956654733
+    ],
+    [
+     "od_scylla",
+     "od_aimed_shot",
+     -1.1637485761227158
+    ],
+    [
+     "od_scylla",
+     "od_net",
+     -0.0732856340948616
+    ],
+    [
+     "od_scylla",
+     "od_tailwind",
+     0.1537205732883883
+    ],
+    [
+     "od_scylla",
+     "od_seven_shots",
+     -1.478848929476747
+    ],
+    [
+     "od_scylla",
+     "od_master_plan",
+     -0.06985571805319023
+    ],
+    [
+     "od_scylla",
+     "od_siren",
+     -0.0025798663058252598
+    ],
+    [
+     "od_arrow_rain",
+     "od_take_spear",
+     -0.2905564424583332
+    ],
+    [
+     "od_arrow_rain",
+     "od_comrades",
+     0.5706641048743182
+    ],
+    [
+     "od_arrow_rain",
+     "od_train",
+     -0.5271023508050109
+    ],
+    [
+     "od_take_spear",
+     "od_volley",
+     -0.9823093669101974
+    ],
+    [
+     "od_take_spear",
+     "od_penelope",
+     0.9102628701164005
+    ],
+    [
+     "od_take_spear",
+     "od_comrades",
+     -1.0637061149744023
+    ],
+    [
+     "od_take_spear",
+     "od_pin",
+     -1.0745957051774315
+    ],
+    [
+     "od_take_spear",
+     "od_seven_shots",
+     -0.008683842370303183
+    ],
+    [
+     "od_don_armor",
+     "od_comrades",
+     0.1967079251524893
+    ],
+    [
+     "od_horse_shadow",
+     "od_emerge",
+     0.5111907160302627
+    ],
+    [
+     "od_silver_tongue",
+     "od_volley",
+     -0.8671098074171949
+    ],
+    [
+     "od_silver_tongue",
+     "od_ricochet",
+     -0.04506971838076169
+    ],
+    [
+     "od_silver_tongue",
+     "od_penelope",
+     0.8805057203113309
+    ],
+    [
+     "od_silver_tongue",
+     "od_bow_bash",
+     -0.4247414498962167
+    ],
+    [
+     "od_silver_tongue",
+     "od_pin",
+     1.1676183287318667
+    ],
+    [
+     "od_silver_tongue",
+     "od_great_bow",
+     0.29479683726672234
+    ],
+    [
+     "od_silver_tongue",
+     "od_knee_shot",
+     0.15754499158129978
+    ],
+    [
+     "od_silver_tongue",
+     "od_wine",
+     -1.1756189432941253
+    ],
+    [
+     "od_silver_tongue",
+     "od_circe",
+     1.508567686525531
+    ],
+    [
+     "od_volley",
+     "od_hide_horse",
+     -0.1294393476295487
+    ],
+    [
+     "od_volley",
+     "od_emerge",
+     -0.46965362333771726
+    ],
+    [
+     "od_volley",
+     "od_double_lock",
+     -0.19880305196927467
+    ],
+    [
+     "od_volley",
+     "od_helm_on",
+     -0.04834769145722758
+    ],
+    [
+     "od_volley",
+     "od_atonement",
+     -1.406741737878037
+    ],
+    [
+     "od_volley",
+     "od_comrades",
+     -0.5848677992319747
+    ],
+    [
+     "od_volley",
+     "od_aimed_shot",
+     0.6499615408321505
+    ],
+    [
+     "od_volley",
+     "od_net",
+     0.4441976195667644
+    ],
+    [
+     "od_volley",
+     "od_tailwind",
+     -0.6961917029577318
+    ],
+    [
+     "od_volley",
+     "od_train",
+     -0.5736414006972764
+    ],
+    [
+     "od_volley",
+     "od_seven_shots",
+     0.08880794472582192
+    ],
+    [
+     "od_volley",
+     "od_master_plan",
+     -0.7179760738753047
+    ],
+    [
+     "od_volley",
+     "od_siren",
+     -0.14522897638093413
+    ],
+    [
+     "od_ricochet",
+     "od_hide_horse",
+     1.3822523236068607
+    ],
+    [
+     "od_ricochet",
+     "od_emerge",
+     0.7209185778963302
+    ],
+    [
+     "od_ricochet",
+     "od_double_lock",
+     -0.5357613630044212
+    ],
+    [
+     "od_ricochet",
+     "od_helm_on",
+     0.60755352899448
+    ],
+    [
+     "od_ricochet",
+     "od_comrades",
+     1.2801113209955362
+    ],
+    [
+     "od_ricochet",
+     "od_aimed_shot",
+     -0.3072432108937413
+    ],
+    [
+     "od_ricochet",
+     "od_net",
+     0.13770268796024532
+    ],
+    [
+     "od_ricochet",
+     "od_tailwind",
+     0.4020869259856337
+    ],
+    [
+     "od_ricochet",
+     "od_seven_shots",
+     -0.40252820472849843
+    ],
+    [
+     "od_ricochet",
+     "od_master_plan",
+     0.07460028915315295
+    ],
+    [
+     "od_ricochet",
+     "od_siren",
+     0.058889269018758406
+    ],
+    [
+     "od_hide_horse",
+     "od_emerge",
+     1.0327984203770901
+    ],
+    [
+     "od_hide_horse",
+     "od_penelope",
+     0.025626741923119957
+    ],
+    [
+     "od_hide_horse",
+     "od_bow_bash",
+     1.312552686495828
+    ],
+    [
+     "od_hide_horse",
+     "od_pin",
+     2.0207359708157173
+    ],
+    [
+     "od_hide_horse",
+     "od_great_bow",
+     3.1812263584853264
+    ],
+    [
+     "od_hide_horse",
+     "od_knee_shot",
+     0.3792244382195461
+    ],
+    [
+     "od_hide_horse",
+     "od_wine",
+     0.6320408178794702
+    ],
+    [
+     "od_hide_horse",
+     "od_circe",
+     1.3385016116517494
+    ],
+    [
+     "od_emerge",
+     "od_penelope",
+     -0.011355237197929469
+    ],
+    [
+     "od_emerge",
+     "od_troy",
+     0.633152377894203
+    ],
+    [
+     "od_emerge",
+     "od_bow_bash",
+     0.393087225910394
+    ],
+    [
+     "od_emerge",
+     "od_dive",
+     -0.5495008067233829
+    ],
+    [
+     "od_emerge",
+     "od_pin",
+     -0.7957141670971943
+    ],
+    [
+     "od_emerge",
+     "od_great_bow",
+     0.25671658065608577
+    ],
+    [
+     "od_emerge",
+     "od_knee_shot",
+     -0.49727061214267276
+    ],
+    [
+     "od_emerge",
+     "od_wine",
+     -0.15819008590551725
+    ],
+    [
+     "od_emerge",
+     "od_circe",
+     0.162087077608321
+    ],
+    [
+     "od_double_lock",
+     "od_penelope",
+     -0.5416852400009895
+    ],
+    [
+     "od_double_lock",
+     "od_bow_bash",
+     -0.8918638611943862
+    ],
+    [
+     "od_double_lock",
+     "od_pin",
+     0.5920605106128166
+    ],
+    [
+     "od_double_lock",
+     "od_great_bow",
+     -0.05090159511122843
+    ],
+    [
+     "od_double_lock",
+     "od_knee_shot",
+     -1.0376477546888905
+    ],
+    [
+     "od_double_lock",
+     "od_wine",
+     -0.17115967463215562
+    ],
+    [
+     "od_double_lock",
+     "od_circe",
+     -0.01352420079798295
+    ],
+    [
+     "od_raise_shield",
+     "od_comrades",
+     0.3771700273543228
+    ],
+    [
+     "od_helm_on",
+     "od_penelope",
+     1.089810231287266
+    ],
+    [
+     "od_helm_on",
+     "od_comrades",
+     0.23313208992092394
+    ],
+    [
+     "od_helm_on",
+     "od_bow_bash",
+     0.6518194091724028
+    ],
+    [
+     "od_helm_on",
+     "od_pin",
+     1.2434764834344376
+    ],
+    [
+     "od_helm_on",
+     "od_great_bow",
+     2.583583348411528
+    ],
+    [
+     "od_helm_on",
+     "od_knee_shot",
+     1.0357594056005843
+    ],
+    [
+     "od_helm_on",
+     "od_wine",
+     1.4069136827730175
+    ],
+    [
+     "od_helm_on",
+     "od_circe",
+     1.5183416776462002
+    ],
+    [
+     "od_reunion",
+     "od_comrades",
+     0.8509138248247106
+    ],
+    [
+     "od_penelope",
+     "od_atonement",
+     -0.5787604222232698
+    ],
+    [
+     "od_penelope",
+     "od_comrades",
+     1.5596588540493597
+    ],
+    [
+     "od_penelope",
+     "od_aimed_shot",
+     0.23321051557298977
+    ],
+    [
+     "od_penelope",
+     "od_net",
+     1.1533103576705463
+    ],
+    [
+     "od_penelope",
+     "od_tailwind",
+     0.48920394168443515
+    ],
+    [
+     "od_penelope",
+     "od_train",
+     0.8621341357060074
+    ],
+    [
+     "od_penelope",
+     "od_seven_shots",
+     -0.3635480849474095
+    ],
+    [
+     "od_penelope",
+     "od_master_plan",
+     0.1775397218060147
+    ],
+    [
+     "od_penelope",
+     "od_siren",
+     0.5297742378452758
+    ],
+    [
+     "od_atonement",
+     "od_pin",
+     -0.6674270000214468
+    ],
+    [
+     "od_atonement",
+     "od_great_bow",
+     0.6136527112395959
+    ],
+    [
+     "od_comrades",
+     "od_bow_bash",
+     0.8006929104982372
+    ],
+    [
+     "od_comrades",
+     "od_pin",
+     -0.4721400124742018
+    ],
+    [
+     "od_comrades",
+     "od_seven_shots",
+     0.8416396899391816
+    ],
+    [
+     "od_comrades",
+     "od_great_bow",
+     0.8921354345883618
+    ],
+    [
+     "od_comrades",
+     "od_knee_shot",
+     1.1585588312829023
+    ],
+    [
+     "od_comrades",
+     "od_wine",
+     0.25195610153510656
+    ],
+    [
+     "od_comrades",
+     "od_circe",
+     -0.035082734976809436
+    ],
+    [
+     "od_aimed_shot",
+     "od_bow_bash",
+     -0.35706791152695344
+    ],
+    [
+     "od_aimed_shot",
+     "od_pin",
+     -0.4660556818914315
+    ],
+    [
+     "od_aimed_shot",
+     "od_great_bow",
+     0.06983265812495659
+    ],
+    [
+     "od_aimed_shot",
+     "od_knee_shot",
+     0.03263343544020809
+    ],
+    [
+     "od_aimed_shot",
+     "od_wine",
+     0.26560478525127723
+    ],
+    [
+     "od_aimed_shot",
+     "od_circe",
+     1.4323656685659485
+    ],
+    [
+     "od_bow_bash",
+     "od_net",
+     0.7228787966086268
+    ],
+    [
+     "od_bow_bash",
+     "od_tailwind",
+     -0.9858053860482995
+    ],
+    [
+     "od_bow_bash",
+     "od_seven_shots",
+     -0.25656105668620177
+    ],
+    [
+     "od_bow_bash",
+     "od_master_plan",
+     0.1017250388703284
+    ],
+    [
+     "od_bow_bash",
+     "od_siren",
+     0.07740241492625384
+    ],
+    [
+     "od_net",
+     "od_pin",
+     -0.41180289466895537
+    ],
+    [
+     "od_net",
+     "od_great_bow",
+     -0.5924165268019063
+    ],
+    [
+     "od_net",
+     "od_knee_shot",
+     0.3733078282151232
+    ],
+    [
+     "od_net",
+     "od_wine",
+     -0.24656600544492696
+    ],
+    [
+     "od_net",
+     "od_circe",
+     -0.6107899761354472
+    ],
+    [
+     "od_tailwind",
+     "od_pin",
+     -0.7700245703250888
+    ],
+    [
+     "od_tailwind",
+     "od_great_bow",
+     0.06063414945443205
+    ],
+    [
+     "od_tailwind",
+     "od_knee_shot",
+     0.3470173129033339
+    ],
+    [
+     "od_tailwind",
+     "od_wine",
+     0.12047053866015987
+    ],
+    [
+     "od_tailwind",
+     "od_circe",
+     1.0044531071939868
+    ],
+    [
+     "od_pin",
+     "od_train",
+     -1.0501436818077134
+    ],
+    [
+     "od_pin",
+     "od_seven_shots",
+     0.29495158134428956
+    ],
+    [
+     "od_pin",
+     "od_master_plan",
+     -0.9044135085133007
+    ],
+    [
+     "od_pin",
+     "od_siren",
+     0.8587488874570852
+    ],
+    [
+     "od_train",
+     "od_seven_shots",
+     0.14080552625313908
+    ],
+    [
+     "od_seven_shots",
+     "od_great_bow",
+     -0.3852337939422016
+    ],
+    [
+     "od_seven_shots",
+     "od_knee_shot",
+     0.1335219132788442
+    ],
+    [
+     "od_seven_shots",
+     "od_wine",
+     -0.6222977905062539
+    ],
+    [
+     "od_seven_shots",
+     "od_circe",
+     0.028233768528049166
+    ],
+    [
+     "od_great_bow",
+     "od_master_plan",
+     1.33414449602458
+    ],
+    [
+     "od_great_bow",
+     "od_siren",
+     -0.6186142511801361
+    ],
+    [
+     "od_master_plan",
+     "od_knee_shot",
+     -1.1686423508650385
+    ],
+    [
+     "od_master_plan",
+     "od_wine",
+     0.2814742077445657
+    ],
+    [
+     "od_master_plan",
+     "od_circe",
+     -0.01777664921880852
+    ],
+    [
+     "od_knee_shot",
+     "od_siren",
+     0.5846698753849944
+    ],
+    [
+     "od_wine",
+     "od_siren",
+     -0.15549569577850883
+    ],
+    [
+     "od_siren",
+     "od_circe",
+     -1.2547460360618534
+    ],
+    [
+     "od_comrades",
+     "od_siren",
+     1.7605013355929426
+    ],
+    [
+     "od_pendulum",
+     "od_comrades",
+     1.6571878107214137
+    ],
+    [
+     "od_horse_shadow",
+     "od_net",
+     1.8996986197163357
+    ],
+    [
+     "od_silver_tongue",
+     "od_comrades",
+     1.759792895883073
+    ],
+    [
+     "od_strategist",
+     "od_knee_shot",
+     -1.5465430440418475
+    ],
+    [
+     "od_reunion",
+     "od_knee_shot",
+     -2.292987118113691
+    ],
+    [
+     "od_hide_horse",
+     "od_cyclops_eye",
+     1.765116064099566
+    ],
+    [
+     "od_comrades",
+     "od_master_plan",
+     1.974662162496304
+    ],
+    [
+     "od_hide_horse",
+     "od_strategist",
+     1.6144068319134481
+    ],
+    [
+     "od_pendulum",
+     "od_master_plan",
+     -1.8152162604623203
+    ],
+    [
+     "od_reunion",
+     "od_net",
+     -1.8389239676994473
+    ],
+    [
+     "od_comrades",
+     "od_train",
+     1.6458387713970106
+    ],
+    [
+     "od_comrades",
+     "od_bag_of_winds",
+     1.406002791113489
+    ],
+    [
+     "od_train",
+     "od_wine",
+     1.590237699746181
+    ],
+    [
+     "od_storm_route",
+     "od_comrades",
+     1.179262942015367
+    ],
+    [
+     "od_dive",
+     "od_knee_shot",
+     1.2836053951084605
+    ],
+    [
+     "od_raise_shield",
+     "od_strategist",
+     -1.109707450418201
+    ],
+    [
+     "od_wine",
+     "od_circe",
+     -0.8755921733159936
+    ],
+    [
+     "od_take_spear",
+     "od_circe",
+     1.5110527046345146
+    ],
+    [
+     "od_retreat",
+     "od_wine",
+     -1.6001746579526015
+    ],
+    [
+     "od_helm_on",
+     "od_atonement",
+     1.8813689760217123
+    ],
+    [
+     "od_take_spear",
+     "od_knee_shot",
+     1.359088689907189
+    ],
+    [
+     "od_retreat",
+     "od_hide_horse",
+     1.6193723778514177
+    ],
+    [
+     "od_horse_shadow",
+     "od_comrades",
+     1.0702027434525356
+    ],
+    [
+     "od_net",
+     "od_tailwind",
+     1.6614515846033895
+    ],
+    [
+     "od_emerge",
+     "od_athena_shield",
+     -1.5952607603677478
+    ],
+    [
+     "od_hide_horse",
+     "od_double_lock",
+     1.5437750962336318
+    ],
+    [
+     "od_penelope",
+     "od_circe",
+     -1.037753170494284
+    ],
+    [
+     "od_snipe",
+     "od_raise_shield",
+     -1.505907172637714
+    ],
+    [
+     "od_raise_shield",
+     "od_tailwind",
+     0.6054697207944741
+    ]
+   ],
+   "size2": 0.04471388945433941,
+   "r2": 0.7304431526887711,
+   "lambda": 30,
+   "n": 600
+  }
+ ]
+}

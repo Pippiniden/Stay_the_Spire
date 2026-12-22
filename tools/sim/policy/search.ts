@@ -179,6 +179,11 @@ const cardWorth = (cb: Combat, c: CardInst) => {
 function answerCandidates(cb: Combat, req: ChoiceReq): number[][] {
   const n = req.cards.length, k = req.max;
   const uids = req.cards.map(x => x.uid);
+  // pick as many as you like, down to none (scry, "discard any number"): none, the worst one, the worst two, all
+  if (req.min < k && k === n && n > 1) {
+    const worst = [...req.cards].sort((a, b) => cardWorth(cb, a) - cardWorth(cb, b)).map(x => x.uid);
+    return [...new Set([0, 1, 2, n])].filter(x => x >= req.min).map(x => worst.slice(0, x));
+  }
   const combos: number[][] = [];
   const rec = (start: number, pick: number[]) => {
     if (combos.length > 8) return;
