@@ -26,6 +26,7 @@ export function resumeRun(app: App): void {
 export function startRunWith(app: App, charId: string, seed?: number, asc = selectedAsc(app, charId)) {
   const origin = app.content.origins.has(app.ui.originId) ? app.ui.originId : undefined;
   app.run = newRun(app.content, charId, seed, asc, origin);
+  app.playlog.begin(app.run);
   app.save();
   resumeRun(app); // the map, or the start event (Neow) when the rules have one
 }
@@ -59,6 +60,8 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActio
   continueRun(app) {
     const r = app.loadSave(); if (!r) return false;
     app.run = r;
+    app.playlog.resume(r, app.loadLog());
+    app.save();
     resumeRun(app);
     return false;
   },

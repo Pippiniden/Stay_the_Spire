@@ -14,6 +14,7 @@ import { Rng } from '../src/engine/rng.ts';
 import { evalNum } from '../src/engine/expr.ts';
 import { rulesOf, ascMods } from '../src/engine/ascension.ts';
 import type { CardInst, CardDef, EnemyDef } from '../src/engine/types.ts';
+import { PlayLogger, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
 
 const { content: c } = await loadNodeContent();
 c.enemies.set('dummy', { id: 'dummy', name: '木人', hp: [100, 100], size: 'medium', art: 'enemy.golem', moves: { wait: { name: '待機', intent: 'unknown', effects: [] }, hit: { name: '殴る', intent: 'attack', effects: [{ op: 'damage', amount: 10 }] } }, ai: { type: 'sequence', order: ['hit'] } } as EnemyDef);
@@ -1466,6 +1467,50 @@ if (c.characters.has('tiberius')) {
   hit.endTurn();
   const k = hit.hand.findIndex(x => x.id === 'strike'); const str = target.statuses.strength ?? 0; hit.play(k, target.uid);
   expect('不屈の意志: 4回目の攻撃で筋力+1', (target.statuses.strength ?? 0) - str, 1);
+}
+
+// ===== プレイ記録: 記録した操作だけで、同じ戦闘を最後まで再現できる =====
+{
+  const picks = new Rng(5);
+  for (const id of c.characters.keys()) {
+    const run = newRun(c, id, 4242, 10);
+    const rec = new PlayLogger(c); rec.begin(run);
+    for (const x of ['fire_potion']) if (c.potions.has(x)) givePotion(run, x);
+    run.at = { floor: 0, col: run.map.floors[0].findIndex(Boolean) }; run.phase = 'battle';
+    run.encounter = [...c.encounters.values()].find(e => e.pool === 'normal')!.id;
+    rec.step(run);
+    const cb = startCombat(c, run);
+    rec.battleStart(run); cb.start(); rec.battleDid(cb, null);
+    for (let n = 0; n < 400 && !cb.over; n++) {
+      if (cb.choice) {
+        const req = cb.choice, uids = req.cards.slice(0, Math.max(req.min, picks.int(0, req.max))).map(x => x.uid);
+        const f = cb.choose(uids);
+        rec.battleDid(cb, { k: 'choose', prompt: req.prompt, from: req.cards.map(cardLabel), uids, picked: [] }, f); continue;
+      }
+      const slot = cb.potions.findIndex((p, i) => p && cb.canUsePotion(i)), target = cb.enemies.find(e => e.alive)!.uid;
+      if (slot >= 0) { const potion = cb.potions[slot]!; rec.battleDid(cb, { k: 'potion', slot, potion, target }, cb.usePotion(slot, target)); continue; }
+      const can = cb.hand.map((x, i) => [x, i] as const).filter(([x]) => cb.canPlay(x));
+      if (!can.length || picks.chance(.1)) { rec.battleDid(cb, { k: 'endTurn' }, cb.endTurn()); continue; }
+      const [card, i] = picks.pick(can), label = cardLabel(card);
+      rec.battleDid(cb, { k: 'play', uid: card.uid, card: label, target }, cb.play(i, target));
+    }
+    const saved = JSON.parse(JSON.stringify(rec.log!)) as typeof rec.log;
+    const b = saved!.entries.find(e => e.t === 'battle') as BattleEntry;
+    const again = replayBattle(c, b);
+    const state = (x: Combat) => [x.phase, x.turn, x.player.hp, x.energy, x.player.statuses, x.enemies.map(e => [e.hp, e.statuses]), x.hand.map(h => h.uid), x.rng.state];
+    expect(`プレイ記録: ${id} の戦闘を記録から再現`, state(again), state(cb));
+    expect(`プレイ記録: ${id} の結果とターンの数`, [b.result, b.log.filter(x => x.k === 'turn').length], [cb.phase, cb.phase === 'won' || cb.phase === 'lost' ? new Set(b.log.flatMap(x => x.k === 'turn' ? [x.turn] : [])).size : -1]);
+  }
+  const run = newRun(c, char, 7), rec = new PlayLogger(c); rec.begin(run);
+  rec.step(run);
+  run.gold += 30; run.hp -= 5; run.deck[0].up = true; run.deck.push({ uid: run.nextUid++, id: 'strike', up: false });
+  rec.note('選んだこと'); rec.step(run); rec.step(run);
+  const steps = rec.log!.entries as StepEntry[], last = steps.at(-1)!;
+  expect('プレイ記録: 変わったことだけを1回書く', [steps.length, last.did, last.goldChange, last.hpChange, last.cards?.got, last.cards?.changed?.length], [2, '選んだこと', 30, -5, ['strike'], 1]);
+  const next = new PlayLogger(c); next.resume(run, JSON.parse(JSON.stringify(rec.log)));
+  expect('プレイ記録: 続きから遊ぶと前の記録につながる', [next.log!.entries.length, next.log!.entries.at(-1)], [3, { t: 'resume' }]);
+  const other = new PlayLogger(c); other.resume(newRun(c, char, 8), JSON.parse(JSON.stringify(rec.log)));
+  expect('プレイ記録: 別のランの記録にはつながない', [other.log!.seed, other.log!.entries], [8, [{ t: 'resume', partial: true }]]);
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

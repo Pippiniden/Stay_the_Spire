@@ -11,6 +11,7 @@ import { actDef, actRegion, actName, runScore } from '../engine/run.ts';
 import type { ScreenId } from './registry-names.ts';
 import { SysUi } from './menu.ts';
 import { loadSettings, uiRules } from './settings.ts';
+import { PlayLogger, type PlayLog } from './playlog.ts';
 
 /* ===== App: owns the current screen, the run, the battle and the UI state ===== */
 
@@ -87,6 +88,8 @@ export class App {
   /** set by the editor's play test: saves go to memory only */
   embedded = false;
   private memorySave: string | null = null;
+  /** everything done in the current run (written out from the result screen: playlog-export.ts) */
+  playlog: PlayLogger;
   ui: UiState;
   private faceTimer = 0;
   private bannerTimer = 0;
@@ -99,6 +102,7 @@ export class App {
     this.vfx = new Vfx(content.vfx, stage);
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
+    this.playlog = new PlayLogger(content);
     this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
     // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
     addEventListener('keydown', ev => {
@@ -305,9 +309,20 @@ export class App {
   save() {
     if (!this.run) return;
     this.sys.discover();
+    this.playlog.step(this.run);
+    this.saveLog();
     const t = JSON.stringify(this.run);
     if (this.embedded) { this.memorySave = t; return; }
     try { localStorage.setItem(storageKey(this.content, 'run-v1'), t); } catch { /* storage may be unavailable */ }
+  }
+  /** the play log is stored apart from the save, so a full storage never costs the run itself */
+  saveLog() {
+    if (this.embedded || !this.playlog.log) return;
+    try { localStorage.setItem(storageKey(this.content, 'playlog-v1'), JSON.stringify(this.playlog.log)); } catch { /* full or blocked: the log goes on in memory */ }
+  }
+  loadLog(): PlayLog | null {
+    if (this.embedded) return null;
+    try { return JSON.parse(localStorage.getItem(storageKey(this.content, 'playlog-v1')) ?? 'null') as PlayLog | null; } catch { return null; }
   }
   loadSave(): RunState | null {
     try {

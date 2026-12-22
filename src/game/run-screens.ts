@@ -306,8 +306,10 @@ const W: Record<RunWidgetName, Widget> = {
           const desc = o.option.desc !== undefined ? fillText(c, run, o.option.desc) : describeRun(c, o.option.effects, vars);
           const why = !o.enabled && o.option.disabledText ? `<small class="why">${esc(fillText(c, run, o.option.disabledText))}</small>` : '';
           btn(`<b>${esc(fillText(c, run, o.option.label))}</b>${desc ? `<small>${esc(desc)}</small>` : ''}${why}`, o.enabled, () => {
+            const label = fillText(c, run, o.option.label);
             const res = chooseEventOption(c, run, o.index);
             if (res.status === 'invalid') return;
+            app.playlog.note(label);
             showLog(app, res.log);
             after(app, res.status);
           });
@@ -369,6 +371,7 @@ const W: Record<RunWidgetName, Widget> = {
             app.ui.restDone = true; // one action per rest site, as with resting or upgrading
             app.ui.picked.clear();
             const res = doRestAction(app.content, run, a.id);
+            app.playlog.note(a.label);
             showLog(app, res.log);
             after(app, res.status);
           });
@@ -393,7 +396,8 @@ const A: Record<RunActionName, Action> = {
   },
   discardPotion(app) {
     const slot = app.ui.potion; if (slot === null) return false;
-    if (app.combat) app.combat.discardPotion(slot); else if (app.run) { discardPotion(app.run, slot); app.save(); }
+    const cb = app.combat, id = cb?.potions[slot];
+    if (cb) { cb.discardPotion(slot); if (id) app.playlog.battleDid(cb, { k: 'dropPotion', slot, potion: id }); } else if (app.run) { discardPotion(app.run, slot); app.save(); }
     app.ui.potion = null;
     app.refresh();
     return false;

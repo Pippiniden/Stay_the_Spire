@@ -3,7 +3,7 @@ import { canUpgrade } from './content.ts';
 import type { CardInst, MapData, MapNode, NodeType, RunState, Rarity, EncounterDef, Effect, UnknownOutcome, ActDef, ActRegion, Rules, RelicDef, RestAction } from './types.ts';
 import { deepMerge } from './content.ts';
 import { Rng, deriveSeed } from './rng.ts';
-import { Combat } from './combat.ts';
+import { Combat, type CombatSetup } from './combat.ts';
 import { rulesOf, ascMods, clampAsc } from './ascension.ts';
 import { makeCtx, runRunEffects, undoable, saveRng, pickRelic, makeShop, pickEvent, startEvent, runRng, potionRules, pickPotion, givePotion, runVars, type RunLog } from './run-effects.ts';
 import { evalCond } from './expr.ts';
@@ -304,18 +304,19 @@ function pickEncounter(c: Content, rng: Rng, pool: EncounterDef['pool'], floor: 
   return rng.weighted(list, e => e.weight ?? 1) ?? list[0];
 }
 
-export function startCombat(c: Content, run: RunState): Combat {
+/** the starting conditions of the run's current fight (plain data: the same setup and inputs always play out the same) */
+export function combatSetup(c: Content, run: RunState): CombatSetup {
   const enc = c.encounters.get(run.encounter!)!;
   const node = currentNode(run);
-  const cb = new Combat(c, {
+  return {
     enemyStatuses: node?.key && !run.relics.includes(node.key) ? node.keyBuff : undefined,
     charId: run.char, hp: run.hp, maxHp: run.maxHp, deck: run.deck, relics: run.relics, enemies: enc.enemies,
     battleStatuses: run.battleStatuses, relicUses: run.relicUses, gold: run.gold,
     seeds: { battle: run.rng.battle, ai: run.rng.ai }, potions: run.potions ?? [],
     asc: run.asc ?? 0, pool: enc.pool,
-  });
-  return cb;
+  };
 }
+export function startCombat(c: Content, run: RunState): Combat { return new Combat(c, combatSetup(c, run)); }
 
 /** call when the battle is over; moves the run to reward / won / lost */
 export function finishCombat(c: Content, run: RunState, cb: Combat): void {
