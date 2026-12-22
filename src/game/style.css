@@ -562,5 +562,11 @@ span.codex-icon { border-radius: 50%; background: #2a2c35; }
 .error-report-row { display: flex; gap: 8px; justify-content: flex-end; }
 .error-report-row button { padding: 6px 12px; border-radius: 6px; border: 1px solid #e05a5a; background: #2a1014; color: #fdd; }
 
+/* play log export (playlog-export.ts) */
+.playlog-box { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); translate: -50% 0; z-index: 1900; width: min(420px, calc(100vw - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: rgba(14,18,26,.97); border: 1px solid #5a86a8; color: #e6eef5; font-size: 13px; }
+.playlog-box p { margin: 0; overflow-wrap: anywhere; }
+.playlog-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.playlog-row button { min-height: 40px; padding: 6px 12px; border-radius: 6px; border: 1px solid #5a86a8; background: #1a2836; color: #e6eef5; }
+
 /* title: the "can not be undone" line of the delete confirmations */
 [data-screen="TITLE"] [data-qid="S4"], [data-screen="TITLE"] [data-qid="T4"] { color: #ff9a8a; font-size: 13px; }

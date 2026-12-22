@@ -13,6 +13,7 @@ import { potionText } from '../engine/run-effects.ts';
 import { evalNum } from '../engine/expr.ts';
 import { rulesOf, ascensionLevels } from '../engine/ascension.ts';
 import { ascUnlocked, ascCleared } from './progress.ts';
+import { installLogTap } from './playlog-export.ts';
 
 /* ===== Widgets: what fills an element with a given bind.
    update() runs on every refresh, so each one only touches the DOM when its data changed.
@@ -765,7 +766,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     },
   },
 
-  'result.portrait': { update(n, app) { const ch = char(app); if (!ch) return; const won = app.run?.phase === 'won'; paint(n.el, String(won), () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(img(app.content, won ? ch.portrait.happy ?? ch.portrait.normal : ch.portrait.hurt ?? ch.portrait.normal, ch.name)); }); } },
+  'result.portrait': { mount(n, app) { installLogTap(n.el, app); }, update(n, app) { const ch = char(app); if (!ch) return; const won = app.run?.phase === 'won'; paint(n.el, String(won), () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(img(app.content, won ? ch.portrait.happy ?? ch.portrait.normal : ch.portrait.hurt ?? ch.portrait.normal, ch.name)); }); } },
   'result.title': text(app => app.run?.phase === 'won' ? app.t('result.won') : app.t('result.lost')),
   'result.stats': text(app => {
     const run = app.run, s = run?.stats; if (!s) return '';

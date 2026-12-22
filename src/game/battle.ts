@@ -5,6 +5,7 @@ import type { CombatEvent } from '../engine/types.ts';
 import { scaled } from './settings.ts';
 import { reportError } from './error-report.ts';
 import { recordWin } from './progress.ts';
+import { cardLabel, type BattleInput } from './playlog.ts';
 
 /* ===== Battle flow on screen: play the engine's frames with effects and sound, handle input ===== */
 
@@ -16,7 +17,16 @@ export function beginBattle(app: App) {
   app.combat = cb;
   app.view = cb.snapshot();
   app.go('BATTLE');
-  void playFrames(app, cb.start());
+  app.playlog.battleStart(app.run!);
+  const frames = cb.start();
+  app.playlog.battleDid(cb, null);
+  void playFrames(app, frames);
+}
+
+/** write an input to the play log and show what it did */
+function act(app: App, input: BattleInput, frames: Frame[], done = frames.length > 0) {
+  if (done) { app.playlog.battleDid(app.combat!, input, frames); if (input.k === 'endTurn') app.saveLog(); }
+  void playFrames(app, frames);
 }
 
 export const enemyEl = (app: App, uid: number) => app.screen?.root.querySelector<HTMLElement>(`.enemy[data-uid="${uid}"] .enemy-body`) ?? null;
@@ -216,14 +226,16 @@ export function playCard(app: App, uid: number, target?: number) {
   const el = app.screen?.root.querySelector<HTMLElement>(`[data-bind="hand"] .card[data-uid="${uid}"]`);
   if (el) flyAway(app, el);
   app.ui.selected = null;
-  void playFrames(app, cb.play(idx, target));
+  act(app, { k: 'play', uid, card: cardLabel(cb.hand[idx]), target }, cb.play(idx, target));
 }
 
 export function confirmChoice(app: App) {
   const cb = app.combat; if (!cb || !cb.choice || app.ui.busy) return;
   const picked = [...app.ui.picked];
   app.ui.picked = new Set();
-  void playFrames(app, cb.choose(picked));
+  const req = cb.choice, { prompt, cards } = req;
+  const frames = cb.choose(picked);
+  act(app, { k: 'choose', prompt, from: cards.map(cardLabel), uids: picked, picked: cards.filter(c => picked.includes(c.uid)).map(cardLabel) }, frames, cb.choice !== req); // an empty pick may show nothing, but it is still an input
 }
 
 /** relics the player can tap in battle (RelicDef.use), in relic order */
@@ -244,7 +256,7 @@ export function useRelic(app: App, id: string) {
   if (!cb.canUseRelic(id)) { app.banner(app.t('relicUse.notNow'), 900); return; }
   app.ui.selected = null;
   app.sound.se('relic');
-  void playFrames(app, cb.useRelic(id));
+  act(app, { k: 'relic', relic: id }, cb.useRelic(id));
 }
 
 /** drink a potion in battle; potions aimed at one enemy wait for an enemy tap when there are several */
@@ -260,7 +272,7 @@ export function drinkPotion(app: App, slot: number, target?: number) {
   app.ui.potionTarget = null;
   app.ui.banner = '';
   app.sound.se('potion');
-  void playFrames(app, cb.usePotion(slot, target));
+  act(app, { k: 'potion', slot, potion: d.id, target }, cb.usePotion(slot, target));
 }
 
 export function tapEnemy(app: App, uid: number) {
@@ -277,7 +289,7 @@ export function tapEnemy(app: App, uid: number) {
 export function endTurn(app: App) {
   const cb = app.combat; if (!cb || app.ui.busy || cb.choice) return;
   app.ui.selected = null;
-  void playFrames(app, cb.endTurn());
+  act(app, { k: 'endTurn' }, cb.endTurn());
 }
 
 function flyAway(app: App, el: HTMLElement) {
