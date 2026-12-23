@@ -1,4 +1,4 @@
-/* npm run sim:train -- char=connla [acts=1,2,3 decks=600 fights=4 bot=honest asc=0 refit=1 fresh=1 name=<char>]
+/* npm run sim:train -- char=connla [acts=1,2,3 decks=600 fights=4 bot=honest asc=0 refit=1 fresh=1 name=<char> ideas=id,id|all around=40]
    Trains the deck model (deckmodel.ts) the model pick policy uses (policy/model.ts, pick=model).
    For each act: random decks of a size that act sees (starting deck, a few starters removed, cards added — often
    cards linked to ones already added, so builds and multiple copies show up) fight the act's elites and bosses
@@ -9,6 +9,9 @@
    texts aside), new decks for cards new to the pool, and drops the decks holding cards that are gone. Anything else
    changed (enemies, statuses, relics, the character, rules, fights=, bot=, asc=) fights everything again.
    asc=10 trains on ascension 10 fights; data and models of different ascensions are never mixed.
+   ideas=… adds decks close to the deck ideas of tools/sim/ideas.json: `around` per idea and act, the idea's deck itself and
+   copies with 1–3 of its cards swapped for others. Random decks hold few finished builds, so what a build is worth once it
+   comes together is hard to learn from them alone. Kept in sim-out/train-<char>-ideas-act<n>.json. Leave ideas= out = not used.
    Changes in engine or plugin code cannot be seen: fresh=1 fights everything again. refit=1 only fits again.
    The model goes to tools/sim/models/<char>.json. name=x keeps everything apart (sim-out/train-x-act<n>.json, sim-out/model-x.json):
    a trial, to compare with the saved model (sim … model=sim-out/model-x.json) before replacing it. */
@@ -18,6 +21,7 @@ import { loadNodeContent } from '../node-content.ts';
 import { Rng } from '../../src/engine/rng.ts';
 import { makePolicy, type SimArgs } from './policies.ts';
 import { findLinks } from './links.ts';
+import { loadIdeas } from './ideas.ts';
 import { setupStudy, runDecks, mean } from './study.ts';
 import { counts, cvR2, featureValue, ridge, toActModel, predict, type ActModel, type DeckModel, type Feature } from './deckmodel.ts';
 const args: SimArgs = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
@@ -147,6 +151,33 @@ for (const act of acts) {
     data = { decks, y, fp, gen: (old && args.fresh !== '1' ? (old.gen ?? 0) + 1 : 0) };
     mkdirSync(new URL('../../sim-out/', import.meta.url), { recursive: true });
     writeFileSync(file, JSON.stringify(data));
+  }
+
+  // decks around the ideas: fought again only when the content or the deck itself changed
+  if (args.ideas) {
+    const rng = new Rng(Number(args.seed ?? 1) * 7919 + act + 15485863);
+    const anyCard = () => { const r = rng.weighted(RARITY, ([, w]) => w)![0]; const of = pool.filter(id => c.cards.get(id)!.rarity === r); return rng.pick(of.length ? of : pool); };
+    const near: string[][] = [];
+    for (const x of loadIdeas(c, s.charId, args.ideas === 'all' ? undefined : args.ideas)) for (let i = 0; i < Number(args.around ?? 40); i++) {
+      const deck = [...s.ch.deck], added = x.cards(act);
+      if (i) {
+        for (let r = rng.int(0, REMOVE[act] ?? 2); r > 0; r--) deck.splice(rng.int(0, deck.length - 1), 1);
+        for (let k = rng.int(1, 3); k > 0; k--) added[rng.int(0, added.length - 1)] = anyCard();
+      }
+      near.push(rng.shuffle([...deck, ...added]));
+    }
+    const nearFile = new URL(`../../sim-out/train-${args.name ?? s.charId}-ideas-act${act}.json`, import.meta.url);
+    const was: TrainData | null = existsSync(nearFile) && args.fresh !== '1' ? JSON.parse(readFileSync(nearFile, 'utf8')) : null;
+    const known = new Map(was && stable(was.fp) === stable(fp) ? was.decks.map((d, i) => [d.join(), was.y[i]]) : []);
+    const y = near.map(d => known.get(d.join()) ?? NaN), redo = near.map((_, i) => i).filter(i => Number.isNaN(y[i]));
+    console.log(`  完成形デッキの案のまわり：${redo.length}／${near.length}デッキを戦わせる`);
+    if (redo.length) {
+      const res = await runDecks(s, redo.map(i => near[i]), redo.map(() => []));
+      redo.forEach((i, k) => (y[i] = mean(s.encs.flatMap(e => res.get(`${k}|${e}`)!.score))));
+    }
+    writeFileSync(nearFile, JSON.stringify({ decks: near, y, fp }));
+    // the cross-validation folds go by index, so every fold gets some of both kinds
+    data = { ...data, decks: [...data.decks, ...near], y: [...data.y, ...y] };
   }
 
   // features: every card seen (linear + square), linked pairs, size²; then the pairs that best explain what is left

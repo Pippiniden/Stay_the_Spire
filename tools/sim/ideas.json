@@ -1,0 +1,83 @@
+{
+  "_doc": "完成形デッキの案（docs/sim-design.md §10 4g）。キャラID → 案の一覧。acts = その幕のボス時点で、初期デッキに足している札（id*枚数）。core = 中心の札、support = 相性のよい札、avoid = 取らない札、when = どの札が見えたらこの形に向かうか。npm run sim:ideas で強さを測り、sim:train の ideas= で学習データに足す",
+  "connla": [
+    {
+      "id": "stones_burst", "name": "炸裂弾の石つぶて",
+      "plan": "石つぶてを1ターンに何枚も投げ、炸裂弾で敵全体に固定ダメージを重ねる。守りは石拾いと残像",
+      "when": "ルーン刻印か赤枝狩が見えたとき。小舟やつぶて連打を先に2枚持っていればなおよい",
+      "core": ["cn_rune_bullet", "cn_red_branch_hunt", "cn_boat", "cn_volley"],
+      "support": ["cn_knucklebones", "cn_pick_stones", "cn_stone_pouch", "cn_stone_storm", "cn_tathlum", "cn_hundred_stones", "cn_shadow_lessons"],
+      "avoid": ["cn_mind_eye", "cn_training", "cn_footprint", "cn_duel", "cn_tackle", "cn_false_eye"],
+      "acts": {
+        "1": ["cn_volley*2", "cn_rune_bullet", "cn_boat", "cn_knucklebones", "cn_pick_stones"],
+        "2": ["cn_volley*2", "cn_rune_bullet*2", "cn_boat", "cn_knucklebones*2", "cn_pick_stones*2", "cn_stone_pouch", "cn_stone_storm", "cn_red_branch_hunt"],
+        "3": ["cn_volley*3", "cn_rune_bullet*2", "cn_boat*2", "cn_knucklebones*2", "cn_pick_stones*2", "cn_stone_pouch", "cn_geis_name", "cn_stone_storm", "cn_calm_mind", "cn_red_branch_hunt", "cn_shadow_lessons", "cn_tathlum"]
+      }
+    },
+    {
+      "id": "stones_strength", "name": "筋力の石つぶて",
+      "plan": "名を名乗らぬ誓約で筋力をためて、0コストの石つぶて1枚1枚を重くする。残像で投げながら守る",
+      "when": "名を名乗らぬ誓約が見えたとき、石つぶてを出す札を1枚でも持っている",
+      "core": ["cn_geis_name", "cn_volley", "cn_shadow_lessons", "cn_shadow_secret"],
+      "support": ["cn_pick_stones", "cn_boat", "cn_knucklebones", "cn_stone_pouch", "cn_geis_bind", "cn_geis_path", "cn_hundred_stones"],
+      "avoid": ["cn_rune_bullet", "cn_mind_eye", "cn_boulder", "cn_tackle", "cn_bronze_boat"],
+      "acts": {
+        "1": ["cn_geis_name*2", "cn_volley*2", "cn_pick_stones", "cn_boat"],
+        "2": ["cn_geis_name*2", "cn_geis_bind", "cn_volley*2", "cn_pick_stones*2", "cn_boat", "cn_knucklebones*2", "cn_stone_pouch", "cn_shadow_lessons"],
+        "3": ["cn_geis_name*2", "cn_geis_path", "cn_geis_bind", "cn_volley*3", "cn_pick_stones*2", "cn_boat", "cn_knucklebones*2", "cn_stone_pouch", "cn_training", "cn_calm_mind", "cn_shadow_lessons", "cn_shadow_secret", "cn_hundred_stones"]
+      }
+    },
+    {
+      "id": "geis_three", "name": "三つの誓約",
+      "plan": "種類の違う誓約を3つ結んで、引く枚数・エネルギー・筋力を増やし、多段の攻撃で押し切る",
+      "when": "種類の違う誓約が2枚そろったとき、または三つの誓約が見えたとき",
+      "core": ["cn_geis_name", "cn_geis_path", "cn_geis_challenge", "cn_geis_bind", "cn_three_geis"],
+      "support": ["cn_spear_art", "cn_brave_charge", "cn_ring_fist", "cn_duel", "cn_calm_mind", "cn_predator"],
+      "avoid": ["cn_juggle", "cn_knucklebones", "cn_acrobatics", "cn_weak_point", "cn_tumbling"],
+      "acts": {
+        "1": ["cn_geis_name", "cn_geis_path", "cn_geis_bind", "cn_ring_fist", "cn_spear_art", "cn_brave_charge"],
+        "2": ["cn_geis_name", "cn_geis_path", "cn_geis_bind", "cn_geis_challenge", "cn_spear_art", "cn_ring_fist*2", "cn_brave_charge", "cn_calm_mind", "cn_predator", "cn_backstep", "cn_three_geis"],
+        "3": ["cn_geis_name*2", "cn_geis_path", "cn_geis_bind", "cn_geis_challenge", "cn_spear_art*2", "cn_ring_fist*2", "cn_calm_mind*2", "cn_training", "cn_mind_eye", "cn_predator", "cn_air_dash", "cn_three_geis*2", "cn_duel"]
+      }
+    },
+    {
+      "id": "discard", "name": "捨てて攻めて守る",
+      "plan": "手札を捨てるたびに、弱点を突くでダメージ、曲芸でブロックを得る。最後は青銅船で全体に大ダメージ",
+      "when": "弱点を突くか曲芸が見えたとき、捨てる札（お手玉・回し蹴り・影の国の剣技）を2枚以上持っている",
+      "core": ["cn_weak_point", "cn_tumbling", "cn_juggle", "cn_bronze_boat"],
+      "support": ["cn_knucklebones", "cn_spin_kick", "cn_shadow_sword", "cn_acrobatics", "cn_shadow_lessons", "cn_burst"],
+      "avoid": ["cn_geis_path", "cn_geis_challenge", "cn_sling_rush", "cn_mind_eye", "cn_boulder"],
+      "acts": {
+        "1": ["cn_weak_point", "cn_tumbling", "cn_knucklebones*2", "cn_spin_kick", "cn_shadow_sword"],
+        "2": ["cn_weak_point*2", "cn_tumbling*2", "cn_knucklebones*2", "cn_juggle", "cn_spin_kick*2", "cn_shadow_sword", "cn_acrobatics", "cn_bronze_boat"],
+        "3": ["cn_weak_point*2", "cn_tumbling*2", "cn_knucklebones*3", "cn_juggle*2", "cn_spin_kick*2", "cn_shadow_sword", "cn_acrobatics", "cn_calm_mind", "cn_bronze_boat", "cn_shadow_lessons", "cn_burst", "cn_backstep"]
+      }
+    },
+    {
+      "id": "endure", "name": "心眼と敏捷で耐える",
+      "plan": "敏捷と心眼の構えで受ける傷を減らし、弱体と少数の重い攻撃で長い戦いに勝つ",
+      "when": "心眼の構えか影の国の鍛錬が見えたとき、重い攻撃（岩石・騎士崩し）を持っている",
+      "core": ["cn_mind_eye", "cn_training", "cn_shadow_secret", "cn_calm_mind"],
+      "support": ["cn_ring_fist", "cn_predator", "cn_boulder", "cn_backstep", "cn_air_dash", "cn_light_feet", "cn_footprint", "cn_feint"],
+      "avoid": ["cn_geis_name", "cn_geis_challenge", "cn_rune_bullet", "cn_volley", "cn_knucklebones"],
+      "acts": {
+        "1": ["cn_mind_eye", "cn_training", "cn_ring_fist*2", "cn_boulder", "cn_backstep"],
+        "2": ["cn_mind_eye*2", "cn_training", "cn_ring_fist*2", "cn_boulder", "cn_calm_mind*2", "cn_predator", "cn_backstep", "cn_air_dash", "cn_shadow_secret"],
+        "3": ["cn_mind_eye*2", "cn_training*2", "cn_light_feet", "cn_calm_mind*2", "cn_false_eye", "cn_feint", "cn_footprint", "cn_ring_fist*2", "cn_predator*2", "cn_spear_art", "cn_shadow_secret", "cn_burst", "cn_shadow_lessons"]
+      }
+    },
+    {
+      "id": "full_hand", "name": "手札いっぱいの連続投石",
+      "plan": "引く枚数を増やし、ほかの手札の数だけ当たる連続投石を筋力つきで打つ。若き激情で2回打つ",
+      "when": "連続投石が見えたとき、名を名乗らぬ誓約か騎士崩しを持っている",
+      "core": ["cn_sling_rush", "cn_geis_name", "cn_geis_path", "cn_predator"],
+      "support": ["cn_boat", "cn_backstep", "cn_volley", "cn_geis_bind", "cn_youthful_fury", "cn_burst", "cn_shadow_secret", "cn_calm_mind"],
+      "avoid": ["cn_knucklebones", "cn_juggle", "cn_weak_point", "cn_tumbling", "cn_mind_eye"],
+      "acts": {
+        "1": ["cn_sling_rush*2", "cn_geis_name", "cn_predator", "cn_boat", "cn_backstep"],
+        "2": ["cn_sling_rush*2", "cn_geis_name*2", "cn_geis_path", "cn_predator*2", "cn_boat", "cn_backstep", "cn_calm_mind", "cn_volley", "cn_youthful_fury"],
+        "3": ["cn_sling_rush*3", "cn_geis_name*2", "cn_geis_path", "cn_geis_bind", "cn_predator*2", "cn_boat", "cn_backstep", "cn_calm_mind*2", "cn_volley", "cn_training", "cn_youthful_fury", "cn_burst", "cn_shadow_secret"]
+      }
+    }
+  ]
+}
