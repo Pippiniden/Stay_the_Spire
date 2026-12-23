@@ -251,12 +251,12 @@ export function relicChargesOf(app: App, id: string): { left: number; max: numbe
   return { left: Math.max(0, u.charges - used), max: u.charges };
 }
 /** use a relic in battle (after the confirm panel) */
-export function useRelic(app: App, id: string) {
+export function useRelic(app: App, id: string, option?: number) {
   const cb = app.combat; if (!cb || app.ui.busy || cb.choice) return;
   if (!cb.canUseRelic(id)) { app.banner(app.t('relicUse.notNow'), 900); return; }
   app.ui.selected = null;
   app.sound.se('relic');
-  act(app, { k: 'relic', relic: id }, cb.useRelic(id));
+  act(app, { k: 'relic', relic: id, ...(option === undefined ? {} : { option }) }, cb.useRelic(id, option));
 }
 
 /** drink a potion in battle; potions aimed at one enemy wait for an enemy tap when there are several */

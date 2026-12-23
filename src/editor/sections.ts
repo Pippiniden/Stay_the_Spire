@@ -56,7 +56,11 @@ function actsCard(): HTMLElement {
         h('div', { class: 'inline' },
           h('span', { class: 'ep' }, h('span', { class: 'ep-l' }, i ? '幕の始まりのイベント（古代の存在）' : '冒険の始まりのイベント（Neow）'), select(String(a.startEvent ?? ''), [['', i ? '（なし）' : '（ルール全体の設定）'], ...eventOpts()], v => { a.startEvent = v || undefined; save(); })),
           h('span', { class: 'ep' }, h('span', { class: 'ep-l' }, '報酬が強化済みの確率'), input(a.upgradedChance as number, v => { a.upgradedChance = v === '' ? undefined : Number(v); save(); }, { type: 'number', class: 'mono num', step: 0.05, min: 0, max: 1, placeholder: String(val(R, ['rewards', 'upgradedChance']) ?? '') }))),
-        h('div', { class: 'inline' }, art('backgrounds', 'MAP', 'マップの背景', false), art('backgrounds', 'BATTLE', '戦闘の背景', false), art('bgm', 'MAP', 'マップの音楽', true), art('bgm', 'battle', '戦闘の音楽', true), art('bgm', 'boss', 'ボス戦の音楽', true)),
+        row('始まりの語り', textarea(((a.prologues as string[][] | undefined) ?? []).map(p => p.join('\n')).join('\n\n'), v => {
+          const list = v.split(/\n\s*\n/).map(p => p.split('\n').map(l => l.trim()).filter(Boolean)).filter(p => p.length);
+          a.prologues = list.length ? list : undefined; save();
+        }, { rows: 5 }), '幕に入る前に1行ずつ出る文。空の行で区切ると候補になり、冒険ごとに1つ選ばれる', true),
+        h('div', { class: 'inline' }, art('backgrounds', 'PROLOGUE', '語りの背景', false), art('backgrounds', 'MAP', 'マップの背景', false), art('backgrounds', 'BATTLE', '戦闘の背景', false), art('bgm', 'MAP', 'マップの音楽', true), art('bgm', 'battle', '戦闘の音楽', true), art('bgm', 'boss', 'ボス戦の音楽', true)),
         h('div', { class: 'btnrow' }, button(`▶ 第${i + 1}幕から試す`, () => playtest({ run: { char: ed.project.ids('characters')[0] ?? '', act: i + 1 } }), 'sm'))));
     });
     box.appendChild(button('＋ 幕を追加', () => { acts.push({ name: `第${acts.length + 1}幕`, healPercent: 75 }); save(); draw(); }, 'sm'));

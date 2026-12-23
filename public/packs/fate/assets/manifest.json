@@ -165,6 +165,7 @@
   "bg.shop": "bg/shop.webp",
   "bg.event": "bg/event.webp",
   "bg.result": "bg/result.webp",
+  "bg.defeat": "bg/defeat.webp",
   "enemy.x3_trojan": "enemy/x3_trojan.webp",
   "enemy.x3_botnet": "enemy/x3_botnet.webp",
   "enemy.x3_ransom": "enemy/x3_ransom.webp",
@@ -482,5 +483,12 @@
   "portrait.karl.pinch": "portrait/karl_pinch.webp",
   "portrait.karl.happy": "portrait/karl_happy.webp",
   "select.karl": "portrait/karl_select.webp",
-  "list.karl": "portrait/karl_list.webp"
+  "list.karl": "portrait/karl_list.webp",
+  "ending.aethelstan": "ending/aethelstan.webp",
+  "ending.raikou": "ending/raikou.webp",
+  "ending.connla": "ending/connla.webp",
+  "ending.odysseus": "ending/odysseus.webp",
+  "ending.tiberius": "ending/tiberius.webp",
+  "ending.ieyasu": "ending/ieyasu.webp",
+  "ending.karl": "ending/karl.webp"
 }

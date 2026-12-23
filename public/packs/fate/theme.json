@@ -45,6 +45,7 @@
     "REST": "bg.rest",
     "SHOP": "bg.shop",
     "EVENT": "bg.event",
-    "RESULT": "bg.result"
+    "RESULT": "bg.result",
+    "DEFEAT": "bg.defeat"
   }
 }

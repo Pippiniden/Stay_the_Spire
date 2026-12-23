@@ -48,8 +48,8 @@ export const WIDGET_INFO = {
   'originselect.title': '出自（マスターなど）選択の見出し。文字は text の originselect.title',
   'originselect.art': '選んでいる出自の絵',
   'originselect.name': '出自の名前と肩書',
-  'originselect.info': '出自の紹介と、最初にもらえるレリックの説明',
-  'originselect.relics': '出自でもらえるレリックを、アイコン・名前・効果の行で並べる（originselect.info の代わりに使う）',
+  'originselect.info': '出自の紹介と、最初にもらえるレリックの説明（全員に共通のものは出さない）',
+  'originselect.relics': '出自でもらえるレリックを、アイコン・名前・効果の行で並べる（originselect.info の代わりに使う。全員に共通のものは出さない）',
   'originselect.list': '出自の一覧（タップで選ぶ。折り返して並ぶ）',
   'charselect.title': '主人公選択の見出し',
   'charselect.art': '選んでいる主人公の絵',
@@ -68,6 +68,7 @@ export const WIDGET_INFO = {
   'player.orbs': 'オーブの枠（左から発動。数字は通常効果の値。タップで説明。枠が0の主人公では空）',
   'player.relicUses': '戦闘中に使えるレリック（relics の use。残りの回数を印で表示。高さが40以上なら名前も出る。タップで確認を開く）',
   'relicUse.info': '使えるレリックの確認の中身（名前・残りの回数・説明。show="relicUse" の重ね表示に置く）',
+  'relicUse.options': '使えるレリックの、選べる効果の一覧（use.options。タップで選び、relicUse.use で使う。無ければ空）',
   'relicUse.use': '使えるレリックを使うボタン（on="tap: useRelic"。使えない時は押せない）',
   'run.floor': '階層',
   'run.gold': '所持金',
@@ -106,6 +107,10 @@ export const WIDGET_INFO = {
   'result.title': '勝敗',
   'result.stats': '記録',
   'result.score': 'スコアとシード',
+  'result.tap': '一枚絵を見せている間の「タップで結果へ」の文字（show="endingArt" と一緒に使う）',
+  'result.servant': '結果画面の主人公（顔・見出し・名前・クラス role）。見出しは text の result.servant',
+  'result.origin': '結果画面の出自（絵・見出し・名前）。見出しは text の result.d.origin。出自が無ければ空',
+  'result.details': '細かい結果（到達・戦闘・持ち物の表）',
   'charselect.seed': 'シード指定ボタンの文字',
   'history.list': 'これまでの冒険の記録（タイトルの「記録」）',
   ...RUN_WIDGET_INFO,
@@ -145,6 +150,7 @@ export const ACTION_INFO = {
   closeRelicChoice: 'ボスのレリックのシートを閉じる（あとで選ぶ）',
   setSeed: '次の冒険のシードを入力する（空ならランダム）',
   clearHistory: '冒険の記録を消す',
+  showResult: '結果画面で、一枚絵の上に結果を出す',
 } as const;
 export const RUN_ACTIONS = ['shopTab', 'shopBuy', 'shopCancel', 'shopRemoval', 'confirmDeckChoice', 'cancelDeckChoice', 'usePotion', 'discardPotion', 'closePotion', 'closeRelicChoice'] as const;
 export type RunActionName = typeof RUN_ACTIONS[number];

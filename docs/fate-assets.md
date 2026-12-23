@@ -365,12 +365,14 @@
 | `bg.battle` | BATTLE（第一幕） | 第一幕「第一幕 灯火の回廊」の戦場 |
 | `bg.battle_act2` | BATTLE（第二幕） | 第二幕「第二幕 沈んだ大書庫」の戦場 |
 | `bg.boss` | BATTLE（ボス） | ボス戦用 |
-| `bg.battle_act4` | BATTLE（第四層） | 「第四層 霊子の玉座」の戦場（今は第三層の絵を仮に使用） |
+| `bg.battle_act4` | BATTLE（第四層） | 「第四層 熾天の玉座」の戦場（今は第三層の絵を仮に使用） |
 | `bg.boss_act4` | BATTLE（第四層のボス） | 玉座の間（今は第三層のボスの絵を仮に使用） |
 | `bg.rest` | REST | 焚き火を囲む夜 |
 | `bg.shop` | SHOP | 店の中 |
 | `bg.event` | EVENT | 「？」マスの下地 |
-| `bg.result` | RESULT | 勝敗の画面 |
+| `bg.result` | RESULT | 勝敗の画面（一枚絵が無い時） |
+| `bg.defeat` | RESULT（負けた時） | 赤い水平線と月の、暗い電子の海。`theme.json → backgrounds → DEFEAT` |
+| `ending.<主人公>` | RESULT（クリアした時） | 主人公ごとの一枚絵。780×1688、`ending/` にある。元の絵は 1024×1536 で、主役が収まる位置を縦長に切り抜いて使う |
 
 ## 5. UIスキン（★★）
 

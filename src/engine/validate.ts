@@ -81,6 +81,8 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
   for (const d of c.relics.values()) { triggers('relics', d.id, d.triggers); modifiers('relics', d.id, d.modifiers); asset('relics', d.id, d.icon); runEffects('relics', d.id, '拾った時', d.onPickup); runEffects('relics', d.id, '戦闘に勝った時', d.onBattleWon);
     if (d.use) {
       effects('relics', d.id, '使った時', d.use.effects);
+      d.use.options?.forEach((o, i) => { if (o.icon) asset('relics', d.id, o.icon); effects('relics', d.id, `使った時の選択肢${i + 1}`, o.effects); if (!o.label) err('relics', d.id, `使った時の選択肢${i + 1}に名前がありません`); });
+      if (!d.use.effects.length && !d.use.options?.length) warn('relics', d.id, '使っても何も起きません（効果も選択肢も空です）');
       if (!(d.use.charges >= 1)) err('relics', d.id, '使える回数は1以上にしてください');
       if (d.use.when) { const m = checkExpr(d.use.when); if (m) err('relics', d.id, `使える条件: ${m}`); }
       d.use.stages?.forEach(k => asset('relics', d.id, k));
@@ -141,6 +143,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
       if (!NODE_TYPES.includes(n.type)) err('rules', `act${a}`, `決まった地図の${i + 1}番目: マスの種類「${n.type}」は使えません`);
       if (n.encounter && !c.encounters.has(n.encounter)) err('rules', `act${a}`, `決まった地図の${i + 1}番目: 遭遇「${n.encounter}」がありません`);
     });
+    if (def?.prologues !== undefined && !(Array.isArray(def.prologues) && def.prologues.every(p => Array.isArray(p) && p.length && p.every(l => typeof l === 'string' && l.trim())))) err('rules', `act${a}`, '始まりの語り（prologues）は「文の配列」の配列で書きます（空の文や空の候補は使えません）');
     if (def?.when) { const m = checkExpr(def.when); if (m) err('rules', `act${a}`, `進める条件: ${m}`); }
   }
   const keys = c.rules.keys;
@@ -182,6 +185,7 @@ export function validateContent(c: Content, extra: { widgets?: string[]; actions
     d.relics.forEach(id => { if (!c.relics.has(id)) err('characters', d.id, `レリック「${id}」がありません`); });
     Object.values(d.portrait).forEach(k => asset('characters', d.id, k));
     asset('characters', d.id, d.selectArt);
+    if (d.endingArt) asset('characters', d.id, d.endingArt);
     asset('characters', d.id, d.listArt);
     if (!d.portrait.normal) warn('characters', d.id, '顔グラフィック normal がありません');
     if (!d.cardPools.length) warn('characters', d.id, 'カードプールが空なので報酬にカードが出ません');
