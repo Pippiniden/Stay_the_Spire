@@ -455,6 +455,7 @@ img { display: block; max-width: 100%; }
 [data-bind="charselect.name"] b { font-family: var(--f-display); font-size: 24px; color: var(--c-parchment); }
 [data-bind="charselect.info"] { text-align: center; font-size: 13px; }
 [data-bind="charselect.info"] p { margin: 0 0 4px; }
+[data-bind="charselect.intro"] p { margin: 0; }
 [data-bind="charselect.info"] .cs-stats { color: var(--c-ink); font-variant-numeric: tabular-nums; }
 [data-bind="charselect.list"] { justify-content: safe center; padding: 4px; }
 [data-bind="charselect.ascension"] { flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }

@@ -55,7 +55,7 @@ export const WIDGET_INFO = {
   'charselect.art': '選んでいる主人公の絵',
   'charselect.name': '名前と肩書',
   'charselect.info': '紹介と初期ステータス',
-  'charselect.intro': '主人公の紹介文だけ（charselect.info を分けて置きたい時）',
+  'charselect.intro': '主人公の紹介文だけ（charselect.info を分けて置きたい時）。文の中で改行すると段落に分かれるので、セリフを分けて見せられる',
   'charselect.stats': '初期ステータスのタイル（HP・エネルギー・所持金・初期デッキの枚数）',
   'charselect.relics': '最初のレリックを、アイコン・名前・効果の行で並べる',
   'charselect.list': '主人公の一覧（タップで選ぶ）',

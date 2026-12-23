@@ -60,9 +60,16 @@
 .cs-stat { border-radius: 0; background: linear-gradient(var(--cy), var(--cy)) left 0 center / 2px 60% no-repeat, var(--plate); box-shadow: var(--plate-line); }
 .cs-stat small { font-size: 12px; line-height: 1.2; }
 .cs-stat b { font-family: var(--f-ui); font-size: 20px; color: #fff; }
-[data-bind="charselect.intro"] { padding: 7px 12px; font-size: 14px; line-height: 1.5; color: var(--c-ink); background: var(--plate); box-shadow: var(--plate-line); }
-.cs-relic { border-radius: 0; padding: 8px 10px; background: linear-gradient(var(--gold), var(--gold)) left 0 center / 3px 60% no-repeat, var(--plate); box-shadow: var(--plate-line); }
+[data-bind="charselect.intro"] { padding: 5px 10px; font-size: 13px; line-height: 1.42; color: var(--c-ink); background: var(--plate); box-shadow: var(--plate-line); }
+/* 2段落目はセリフ：紹介と色を変え、少し離す */
+[data-bind="charselect.intro"] { align-content: safe center; }
+[data-bind="charselect.intro"] p { text-wrap: balance; }
+[data-bind="charselect.intro"] p + p { margin-top: 2px; font-weight: 700; color: var(--cy); }
+/* 説明が短い時は欄いっぱいに広げ、すき間を残さない */
+.cs-relic { flex: 1 0 auto; align-items: center; gap: 8px; border-radius: 0; padding: 4px 8px 4px 11px; background: linear-gradient(var(--gold), var(--gold)) left 0 center / 3px 60% no-repeat, var(--plate); box-shadow: var(--plate-line); }
 .cs-relic b { color: var(--gold); }
+.cs-relic img { width: 34px; height: 34px; }
+.cs-relic p { margin-top: 0; line-height: 1.38; }
 /* 一覧：暗く沈めず、選んでいる1人だけ枠を光らせる */
 .cs-pick, .cs-pick.cleared { position: relative; padding: 2px; border: 0; border-radius: 0; opacity: 1; clip-path: var(--chamfer-sm); background: rgba(111, 240, 255, .4); box-shadow: none; }
 .cs-pick img { clip-path: var(--chamfer-sm); border-radius: 0; object-position: 50% 15%; background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #2f6fd0) 55%, #1a4a9a), #061646); filter: brightness(.72); }
@@ -71,14 +78,12 @@
 .cs-pick.cleared { background: rgba(255, 212, 90, .75); }
 .cs-pick.cleared.on { background: linear-gradient(180deg, #fff6d0, #ffd45a); }
 [data-bind="charselect.list"], [data-bind="originselect.list"] { padding: 0; }
-[data-bind="charselect.list"] .cs-pick { width: 100%; height: 64px; aspect-ratio: auto; }
-[data-bind="originselect.list"] .cs-pick { width: 100%; height: 85px; aspect-ratio: auto; }
-[data-bind="originselect.list"] .cs-pick-name { display: block; position: absolute; left: 2px; right: 2px; bottom: 2px; padding: 3px 0 4px; font-family: var(--f-ui); font-size: 13px; font-weight: 700; line-height: 1.2; color: #fff; background: rgba(2, 8, 30, .86); }
-[data-bind="originselect.list"] .cs-pick.on .cs-pick-name { left: 3px; right: 3px; bottom: 3px; color: #031238; background: var(--cy); }
+[data-bind="charselect.list"] .cs-pick { width: 100%; height: 60px; aspect-ratio: auto; }
+[data-bind="originselect.list"] .cs-pick { width: 100%; height: 72px; aspect-ratio: auto; }
 /* 難易度：矢印を指で押せる大きさにし、文を真ん中に2段で出す */
 [data-bind="charselect.ascension"] { display: grid; grid-template-columns: 56px 1fr 56px; grid-template-rows: 1fr 1fr; gap: 0 8px; padding: 6px; background: var(--plate); box-shadow: var(--plate-line); backdrop-filter: none; }
 [data-bind="charselect.ascension"] .asc-row { display: contents; }
-[data-bind="charselect.ascension"] .asc-arrow { grid-row: 1 / 3; width: 56px; height: 68px; border: 0; border-radius: 0; clip-path: var(--chamfer-sm); font-size: 18px; color: var(--cy2); background: linear-gradient(180deg, #1a4a9a, #0a2460); }
+[data-bind="charselect.ascension"] .asc-arrow { grid-row: 1 / 3; width: 56px; height: 60px; border: 0; border-radius: 0; clip-path: var(--chamfer-sm); font-size: 18px; color: var(--cy2); background: linear-gradient(180deg, #1a4a9a, #0a2460); }
 [data-bind="charselect.ascension"] .asc-arrow:first-child { grid-column: 1; }
 [data-bind="charselect.ascension"] .asc-arrow:last-child { grid-column: 3; }
 [data-bind="charselect.ascension"] .asc-arrow:disabled { opacity: .35; }
@@ -149,3 +154,6 @@
 [data-bind="reward.cardTitle"] { font-size: 15px; letter-spacing: .06em; color: #fff; background: linear-gradient(90deg, transparent, rgba(2, 8, 30, .8) 22% 78%, transparent); }
 [data-bind="shop.tab.cards"], [data-bind="shop.tab.other"] { font-size: 15px; }
 [data-bind="shop.say"] { padding: 6px 12px; }
+
+/* ===== イベントの絵：縦が縮んだ画面では下から切り、人物の頭を残す ===== */
+.event-art img { object-position: 50% 10%; }

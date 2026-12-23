@@ -487,6 +487,7 @@ function pileButton(pile: 'draw' | 'discard' | 'exhaust' | 'hand'): Widget {
 }
 
 /* ----- select screens ----- */
+const lines = (s?: string) => esc(s ?? '').replace(/\n/g, '<br>');
 /** relics as rows: icon, name and what they do */
 function relicRows(n: Node, app: App, ids: string[]) {
   paint(n.el, ids.join(','), () => {
@@ -504,7 +505,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   'title.name': { update(n, app) { const name = app.t('game.title'), logo = app.content.assets.has('ui.title_logo'); paint(n.el, (logo ? 'logo:' : '') + name, () => { n.el.innerHTML = ''; n.el.classList.toggle('title-logo', logo); if (logo) n.el.appendChild(img(app.content, 'ui.title_logo', name)); else n.el.textContent = name; }); } },
   'title.sub': text(app => app.t('game.subtitle')),
   'title.portrait': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(img(app.content, ch.portrait.normal, ch.name)); }); } },
-  'title.intro': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id + (app.flag('multiChar') ? 'm' : ''), () => { n.el.innerHTML = app.flag('multiChar') ? esc(app.t('title.multiIntro', { n: app.playableCharacters().length })) : `<b>${esc(ch.title ?? '')} ${esc(ch.name)}</b><br>${esc(ch.intro ?? '')}`; }); } },
+  'title.intro': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id + (app.flag('multiChar') ? 'm' : ''), () => { n.el.innerHTML = app.flag('multiChar') ? esc(app.t('title.multiIntro', { n: app.playableCharacters().length })) : `<b>${esc(ch.title ?? '')} ${esc(ch.name)}</b><br>${lines(ch.intro)}`; }); } },
   'title.start': text(app => app.t('title.start')),
   // 中断データが無い間は押せない（隠さずに出しておくと、下のボタンの位置がずれない）
   'title.continue': { update(n, app) { const b = n.el as HTMLButtonElement; b.textContent = app.t('title.continue'); b.disabled = !app.flag('hasSave'); } },
@@ -521,7 +522,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       paint(n.el, o.id, () => {
         const relics = o.relics.map(id => app.content.relics.get(id)).filter(r => !!r)
           .map(r => `<p class="cs-stats"><b>${esc(r!.name)}</b>：${esc(r!.desc)}</p>`).join('');
-        n.el.innerHTML = `<p>${esc(o.intro ?? '')}</p>${relics}`;
+        n.el.innerHTML = `<p>${lines(o.intro)}</p>${relics}`;
       });
     },
   },
@@ -552,11 +553,12 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       const ch = char(app); if (!ch) return;
       paint(n.el, ch.id, () => {
         const relics = ch.relics.map(r => app.content.relics.get(r)?.name ?? r).join('・');
-        n.el.innerHTML = `<p>${esc(ch.intro ?? '')}</p><p class="cs-stats">${esc(app.t('charselect.stats', { hp: ch.hp, gold: ch.gold, energy: ch.energy, deck: ch.deck.length }))}</p>${relics ? `<p class="cs-stats">${esc(app.t('charselect.relics', { relics }))}</p>` : ''}`;
+        n.el.innerHTML = `<p>${lines(ch.intro)}</p><p class="cs-stats">${esc(app.t('charselect.stats', { hp: ch.hp, gold: ch.gold, energy: ch.energy, deck: ch.deck.length }))}</p>${relics ? `<p class="cs-stats">${esc(app.t('charselect.relics', { relics }))}</p>` : ''}`;
       });
     },
   },
-  'charselect.intro': text(app => char(app)?.intro ?? ''),
+  // each line of the text is its own paragraph, so a pack can set a spoken line apart from the introduction
+  'charselect.intro': { update(n, app) { const s = char(app)?.intro ?? ''; paint(n.el, s, () => { n.el.innerHTML = s.split('\n').map(x => `<p>${esc(x)}</p>`).join(''); n.el.scrollTop = 0; }); } },
   'charselect.stats': {
     update(n, app) {
       const ch = char(app); if (!ch) return;
