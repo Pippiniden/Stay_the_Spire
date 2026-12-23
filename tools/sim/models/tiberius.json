@@ -4,699 +4,1740 @@
  "acts": [
   {
    "act": 1,
-   "b0": 32.86148512267699,
+   "b0": 101.06860492751669,
    "w": {
-    "tib_expense": 0.9012070786004763,
-    "tib_caesar": 5.403344433808134,
-    "tib_strike": 4.951938952076367,
-    "tib_paperwork": 5.468091620329,
-    "tib_deadline": 5.416300675331705,
-    "tib_defend": 0.19575250015971257,
-    "tib_frugal_edict": 3.3689464901971897,
-    "tib_bother": 0.6418498116358283,
-    "tib_tomorrow": 3.9722285707488383,
-    "tib_levy": 13.73575705585791,
-    "tib_hoard": 1.5996339515164197,
-    "tib_accuse": 22.271997911248004,
-    "tib_maiestas": 1.861078616721822,
-    "tib_capri_field": 18.46048913980192,
-    "tib_read": 4.797972988780865,
-    "tib_thrift": 2.9174665664606745,
-    "tib_senate": 12.095866237678788,
-    "tib_intimidate": 18.66104505709994,
-    "tib_postpone": 2.666760013702883,
-    "tib_pileup": 16.224729345210584,
-    "tib_finish": -0.7000276513444348,
-    "tib_np_silentium": 14.524461365040084,
-    "tib_despot": 4.562167959682425,
-    "tib_miser": 1.4198199853004518,
-    "tib_privilege": 12.620677984205406,
-    "tib_fear_rule": 0.4507132813172885,
-    "tib_approve": -3.4631647215929964,
-    "tib_duty": 2.845914152088204,
-    "tib_informer": 22.796579237773223,
-    "tib_all_advance": 4.959666284473791,
-    "tib_longinus": 16.471813112401968,
-    "tib_strike_now": 13.358294655145894,
-    "tib_treasury": 5.252957980723009,
-    "tib_sejanus": 29.438225719834353,
-    "tib_recluse": -14.360432020161905,
-    "tib_leave": -3.5688441608774495
+    "tib_tomorrow": -0.32440621544234843,
+    "tib_strike": -3.4882006824579035,
+    "tib_collect": 5.016215100897605,
+    "tib_accuse": 7.110679737697949,
+    "tib_sejanus": 6.95479434854474,
+    "tib_decimation": 1.4761156908137067,
+    "tib_letters": -1.4855536415702741,
+    "tib_defend": -2.5550175726154323,
+    "tib_expense": -2.101396476690537,
+    "tib_levy": 13.821650447942263,
+    "tib_read": 0.6722562535893886,
+    "tib_fear_rule": -2.75522525328874,
+    "tib_postpone": -0.6643032111839978,
+    "tib_informer": 6.398503540753054,
+    "tib_senate": 6.05558346610652,
+    "tib_hoard": -0.6969469292422164,
+    "tib_caesar": 2.8835647415597587,
+    "tib_paperwork": 0.9825458400376219,
+    "tib_maiestas": 1.8212645372768446,
+    "tib_leave": -1.7845615992952284,
+    "tib_reserve": 3.5544655852923817,
+    "tib_despot": -2.121439156914831,
+    "tib_legion": 0.4367108968033812,
+    "tib_audit": 6.565024615246843,
+    "tib_splurge": -0.18202128879388244,
+    "tib_pileup": 3.353671507691902,
+    "tib_coffers": -1.2910730923155573,
+    "tib_pilum": 1.108561934923566,
+    "tib_duty": -3.9975675179553423,
+    "tib_np_silentium": 3.274448944948972,
+    "tib_deadline": 0.018865416894575878,
+    "tib_miser": 1.5142809709575968,
+    "tib_thrift": 1.5839313906671708,
+    "tib_intimidate": 9.342193255750285,
+    "tib_praetorian": 2.6543934127791777,
+    "tib_finish": -1.551595099119336,
+    "tib_treason_trials": 0.30092052451661555,
+    "tib_capri_field": 1.7479155355576845,
+    "tib_census": 4.806466358098697,
+    "tib_treasury": -0.1647515131015592,
+    "tib_longinus": 1.7433640876367897,
+    "tib_all_advance": 2.7916524139071126,
+    "tib_recluse": 10.808672128672832,
+    "tib_bother": -0.9738117304193513,
+    "tib_ledger": -2.03062025030054,
+    "tib_augustus_heir": -2.5261056912069644,
+    "tib_shepherd": -2.67184451613495,
+    "tib_golden_reserve": 0.11640133615685573,
+    "tib_frugal_edict": 1.4518156156451312,
+    "tib_strike_now": 9.57650901211704,
+    "tib_delegate": 3.6831526630479994,
+    "tib_privilege": 3.887637332206875,
+    "tib_approve": -1.7712185056769105,
+    "tib_hold_line": 0.413436989600566
    },
    "q": {
-    "tib_caesar": 0.2707266825384169,
-    "tib_paperwork": -0.9441816916392439,
-    "tib_deadline": -1.4365042972032718,
-    "tib_frugal_edict": -1.3465915789608087,
-    "tib_bother": 1.2931318774030633,
-    "tib_levy": -0.166953025653496,
-    "tib_hoard": 0.3434871122202573,
-    "tib_accuse": -3.32953557164591,
-    "tib_maiestas": 1.7078846618256869,
-    "tib_capri_field": -3.4741741561785346,
-    "tib_read": -1.002753059799252,
-    "tib_thrift": -0.18635090522290143,
-    "tib_senate": -2.377496518813494,
-    "tib_intimidate": -1.312008727103057,
-    "tib_postpone": -0.5063113870014823,
-    "tib_pileup": -0.8104870281630097,
-    "tib_finish": -0.26145510570027664,
-    "tib_np_silentium": -2.3936502884267634,
-    "tib_despot": -1.535017635586501,
-    "tib_miser": -0.013772684555936493,
-    "tib_privilege": -1.4688802806335908,
-    "tib_fear_rule": 1.6375794355106925,
-    "tib_approve": 1.0006282975303935,
-    "tib_duty": -0.3326561810315074,
-    "tib_informer": -5.086197262232396,
-    "tib_all_advance": -1.3571228823070554,
-    "tib_longinus": -1.5178285051901488,
-    "tib_strike_now": -4.573824822441638,
-    "tib_treasury": -1.8460614359225127,
-    "tib_sejanus": -5.8471242250959365,
-    "tib_recluse": 3.2030325101721937,
-    "tib_leave": 1.283630254816173
+    "tib_collect": 0.009036023786053277,
+    "tib_accuse": -0.7961785692728608,
+    "tib_sejanus": 0.16817266900729716,
+    "tib_decimation": 0.6494947641039337,
+    "tib_letters": 1.1836042707201233,
+    "tib_levy": -2.155331617138325,
+    "tib_read": -0.7086262126019748,
+    "tib_fear_rule": -0.017902892796922084,
+    "tib_postpone": -0.3237456396603343,
+    "tib_informer": -1.005804741030517,
+    "tib_senate": -2.8815851646075386,
+    "tib_hoard": -0.04534695971435755,
+    "tib_caesar": -0.2243711432048703,
+    "tib_paperwork": -0.5497349622662461,
+    "tib_maiestas": -1.8471285215696676,
+    "tib_leave": -1.1432345921989444,
+    "tib_reserve": -0.6735313890894242,
+    "tib_despot": -0.6405161573044413,
+    "tib_legion": 1.064851325634957,
+    "tib_audit": -0.9953012850382119,
+    "tib_splurge": 0.19567295763196865,
+    "tib_pileup": 0.3127072697662963,
+    "tib_coffers": -0.04641086857924568,
+    "tib_pilum": 0.3147798156247395,
+    "tib_duty": -1.068016446601407,
+    "tib_np_silentium": -0.42728893848341065,
+    "tib_deadline": 0.20371354643207135,
+    "tib_miser": -0.34076334717117585,
+    "tib_thrift": -0.45587418494485554,
+    "tib_intimidate": -0.92530215578278,
+    "tib_praetorian": -0.8382083910533267,
+    "tib_finish": -2.090673522353237,
+    "tib_treason_trials": -1.3317461543727036,
+    "tib_capri_field": -0.8732547699119516,
+    "tib_census": 0.9381963644643774,
+    "tib_treasury": -0.3492662352376792,
+    "tib_longinus": -0.18778698969299626,
+    "tib_all_advance": -1.6322675715929997,
+    "tib_recluse": -3.713415764509429,
+    "tib_bother": -0.08427034800404147,
+    "tib_ledger": 0.5199976635168998,
+    "tib_augustus_heir": 0.18866805133880107,
+    "tib_shepherd": -0.5042626355194391,
+    "tib_golden_reserve": -0.34600180063288416,
+    "tib_frugal_edict": -1.7287712020837436,
+    "tib_strike_now": -1.048250536609751,
+    "tib_delegate": -3.567170586342067,
+    "tib_privilege": -0.6152367377576627,
+    "tib_approve": -0.8806651552227535,
+    "tib_hold_line": 1.053348284826655
    },
    "pairs": [
     [
      "tib_frugal_edict",
      "tib_thrift",
-     1.4971743484435103
+     -0.6455267449622024
     ],
     [
      "tib_frugal_edict",
      "tib_caesar",
-     1.0740507598054656
+     -0.5309952781901172
     ],
     [
      "tib_frugal_edict",
      "tib_strike_now",
-     4.058856761045397
+     2.8312730586261416
     ],
     [
      "tib_frugal_edict",
      "tib_all_advance",
-     3.3341114476028437
+     0.6504013476793398
     ],
     [
      "tib_frugal_edict",
      "tib_np_silentium",
-     2.7156808098041725
+     0.5141275338580228
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_pilum",
+     -0.291085768760843
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_splurge",
+     -0.0714718471174248
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_reserve",
+     -1.1375586130633868
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_praetorian",
+     1.4724805884591528
     ],
     [
      "tib_thrift",
      "tib_read",
-     -0.3826241587415413
+     0.19379342542059408
+    ],
+    [
+     "tib_thrift",
+     "tib_finish",
+     1.5122905218161875
+    ],
+    [
+     "tib_thrift",
+     "tib_legion",
+     -2.5816061047128462
+    ],
+    [
+     "tib_thrift",
+     "tib_ledger",
+     0.09697293585143582
+    ],
+    [
+     "tib_thrift",
+     "tib_coffers",
+     -0.9755761025665792
+    ],
+    [
+     "tib_thrift",
+     "tib_golden_reserve",
+     1.0212612739101066
     ],
     [
      "tib_read",
      "tib_caesar",
-     1.531782893721001
+     1.3257843256262698
     ],
     [
      "tib_read",
      "tib_strike_now",
-     0.8313209409182629
+     -1.6349350060556584
     ],
     [
      "tib_read",
      "tib_all_advance",
-     0.6749145675745153
+     -0.5890753720350457
     ],
     [
      "tib_read",
      "tib_np_silentium",
-     2.008466706834748
+     1.3317175338464835
+    ],
+    [
+     "tib_read",
+     "tib_pilum",
+     1.0984111698872816
+    ],
+    [
+     "tib_read",
+     "tib_splurge",
+     -1.0905653106578361
+    ],
+    [
+     "tib_read",
+     "tib_reserve",
+     0.4160465299203921
+    ],
+    [
+     "tib_read",
+     "tib_praetorian",
+     0.573829280361693
+    ],
+    [
+     "tib_caesar",
+     "tib_finish",
+     1.668756306738256
+    ],
+    [
+     "tib_caesar",
+     "tib_legion",
+     -1.2208010485960374
+    ],
+    [
+     "tib_caesar",
+     "tib_ledger",
+     -0.33448860374440564
+    ],
+    [
+     "tib_caesar",
+     "tib_coffers",
+     0.689312863612872
+    ],
+    [
+     "tib_caesar",
+     "tib_golden_reserve",
+     1.6816501358359062
+    ],
+    [
+     "tib_strike_now",
+     "tib_finish",
+     -0.12994331190212846
+    ],
+    [
+     "tib_strike_now",
+     "tib_legion",
+     1.5493528860780164
+    ],
+    [
+     "tib_strike_now",
+     "tib_ledger",
+     1.2547110297348794
+    ],
+    [
+     "tib_strike_now",
+     "tib_coffers",
+     -0.7367303000911392
+    ],
+    [
+     "tib_strike_now",
+     "tib_golden_reserve",
+     2.248983966482191
+    ],
+    [
+     "tib_all_advance",
+     "tib_finish",
+     0.37026953284578656
+    ],
+    [
+     "tib_all_advance",
+     "tib_legion",
+     -1.860341905996591
+    ],
+    [
+     "tib_all_advance",
+     "tib_ledger",
+     -0.5591102318481128
+    ],
+    [
+     "tib_all_advance",
+     "tib_coffers",
+     -0.3457969891753408
+    ],
+    [
+     "tib_all_advance",
+     "tib_golden_reserve",
+     0.6281973482913157
+    ],
+    [
+     "tib_levy",
+     "tib_collect",
+     -1.613530787879296
+    ],
+    [
+     "tib_informer",
+     "tib_collect",
+     -0.7522537628021235
+    ],
+    [
+     "tib_intimidate",
+     "tib_collect",
+     -2.4519783564333806
+    ],
+    [
+     "tib_accuse",
+     "tib_collect",
+     -1.0443479006938934
+    ],
+    [
+     "tib_sejanus",
+     "tib_collect",
+     -1.81822774931471
+    ],
+    [
+     "tib_np_silentium",
+     "tib_finish",
+     1.9667139067317891
+    ],
+    [
+     "tib_np_silentium",
+     "tib_legion",
+     0.631412820010993
+    ],
+    [
+     "tib_np_silentium",
+     "tib_ledger",
+     -0.42891444739888557
+    ],
+    [
+     "tib_np_silentium",
+     "tib_collect",
+     -1.9928310010436137
+    ],
+    [
+     "tib_np_silentium",
+     "tib_coffers",
+     0.39377310477531585
+    ],
+    [
+     "tib_np_silentium",
+     "tib_golden_reserve",
+     -0.008044658089021505
+    ],
+    [
+     "tib_finish",
+     "tib_pilum",
+     -1.0041743268336276
+    ],
+    [
+     "tib_finish",
+     "tib_splurge",
+     -1.9347693719619217
+    ],
+    [
+     "tib_finish",
+     "tib_reserve",
+     0.18335719975340667
+    ],
+    [
+     "tib_finish",
+     "tib_praetorian",
+     1.9653416359293199
+    ],
+    [
+     "tib_census",
+     "tib_collect",
+     -0.9511922721567481
+    ],
+    [
+     "tib_legion",
+     "tib_pilum",
+     2.0140364234794474
+    ],
+    [
+     "tib_legion",
+     "tib_splurge",
+     -0.2855543601891721
+    ],
+    [
+     "tib_legion",
+     "tib_reserve",
+     -0.2897606340610525
+    ],
+    [
+     "tib_legion",
+     "tib_praetorian",
+     0.08112556842504993
+    ],
+    [
+     "tib_pilum",
+     "tib_ledger",
+     -0.1570008941573221
+    ],
+    [
+     "tib_pilum",
+     "tib_coffers",
+     -1.6361448015342945
+    ],
+    [
+     "tib_pilum",
+     "tib_golden_reserve",
+     -0.2043759950850084
+    ],
+    [
+     "tib_ledger",
+     "tib_splurge",
+     -0.6121264246843023
+    ],
+    [
+     "tib_ledger",
+     "tib_reserve",
+     0.5700518527107403
+    ],
+    [
+     "tib_ledger",
+     "tib_praetorian",
+     0.5651682709880036
+    ],
+    [
+     "tib_collect",
+     "tib_decimation",
+     -2.4024326335524995
+    ],
+    [
+     "tib_collect",
+     "tib_audit",
+     -2.6775257164072204
+    ],
+    [
+     "tib_splurge",
+     "tib_coffers",
+     -0.024281694113981466
+    ],
+    [
+     "tib_splurge",
+     "tib_golden_reserve",
+     -1.7782762192667647
+    ],
+    [
+     "tib_coffers",
+     "tib_reserve",
+     -1.0867688091866068
+    ],
+    [
+     "tib_coffers",
+     "tib_praetorian",
+     -1.7697700678132415
+    ],
+    [
+     "tib_reserve",
+     "tib_golden_reserve",
+     2.412816891646451
+    ],
+    [
+     "tib_praetorian",
+     "tib_golden_reserve",
+     0.7118384337581999
     ]
    ],
-   "size2": -0.08433737946613916,
-   "r2": 0.8131954526963663,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.0338725558607354,
+   "r2": 0.6322909557077789,
+   "lambda": 3,
+   "n": 600,
+   "asc": 10
   },
   {
    "act": 2,
-   "b0": 31.18920818578483,
+   "b0": 83.01635463833132,
    "w": {
-    "tib_defend": -0.09925479616270928,
-    "tib_informer": 8.706352144096286,
-    "tib_tomorrow": 4.410103879015937,
-    "tib_leave": -0.13847786440326754,
-    "tib_sejanus": 16.554087742337046,
-    "tib_expense": 2.3779393336586883,
-    "tib_strike": -0.6483876774150643,
-    "tib_maiestas": 4.697585669862701,
-    "tib_privilege": 5.730904833941692,
-    "tib_approve": -0.20845622882839934,
-    "tib_finish": -1.9223058284283148,
-    "tib_paperwork": 1.8403458870523741,
-    "tib_frugal_edict": 1.8093370938905848,
-    "tib_caesar": 1.2145175568647752,
-    "tib_all_advance": 3.1474888926743207,
-    "tib_read": 0.11984249736900496,
-    "tib_thrift": 0.7872349183780915,
-    "tib_longinus": 6.281590449635536,
-    "tib_accuse": 11.191449632402378,
-    "tib_pileup": 9.073329612786344,
-    "tib_despot": 0.5882447323363943,
-    "tib_senate": 9.23654434677139,
-    "tib_strike_now": 3.23513970628371,
-    "tib_miser": -2.1653590793589705,
-    "tib_levy": 5.9972932709489895,
-    "tib_deadline": 2.289082353964798,
-    "tib_postpone": 5.063042282838252,
-    "tib_fear_rule": -0.43246619703829625,
-    "tib_recluse": -7.23692742381117,
-    "tib_capri_field": 7.105287604568929,
-    "tib_hoard": -0.05898816338116164,
-    "tib_np_silentium": 13.744572441765776,
-    "tib_bother": 2.3537553105541194,
-    "tib_duty": 0.33241129306974637,
-    "tib_intimidate": 17.029117341898846,
-    "tib_treasury": -0.37835657466787176
+    "tib_defend": -1.4888425842743198,
+    "tib_pileup": 2.5809821937071855,
+    "tib_tomorrow": 1.2066302675424665,
+    "tib_delegate": 1.0847439805815235,
+    "tib_np_silentium": 3.7048212278739476,
+    "tib_expense": 0.3854399355750156,
+    "tib_strike": -4.117262975068662,
+    "tib_bother": -1.5553199547426666,
+    "tib_levy": 2.007716937669254,
+    "tib_shepherd": -1.4959729803599564,
+    "tib_privilege": 1.22490358869437,
+    "tib_treason_trials": 0.17804064779693493,
+    "tib_ledger": -1.8584089122978529,
+    "tib_thrift": 1.4467826376736532,
+    "tib_informer": 1.3316258564026124,
+    "tib_collect": 2.928036308476277,
+    "tib_deadline": -0.6598023586684394,
+    "tib_augustus_heir": -3.5512470691549196,
+    "tib_caesar": -1.1524018936695435,
+    "tib_pilum": -0.8353801292496359,
+    "tib_census": 3.319704838085106,
+    "tib_golden_reserve": 1.2271221515198836,
+    "tib_splurge": -1.666107298013458,
+    "tib_legion": 0.6817902566994772,
+    "tib_decimation": -0.7256782278035202,
+    "tib_despot": -1.7948260921851644,
+    "tib_sejanus": 3.593668318920081,
+    "tib_intimidate": 5.960831093212125,
+    "tib_letters": -2.1955334171052225,
+    "tib_frugal_edict": -0.5462339908668012,
+    "tib_hoard": -0.27913105392419185,
+    "tib_treasury": -1.30294324439111,
+    "tib_maiestas": 0.3014203782473736,
+    "tib_read": 1.305800337272821,
+    "tib_senate": 4.284498138988766,
+    "tib_coffers": -1.1448648724576358,
+    "tib_accuse": 3.473684592558544,
+    "tib_paperwork": -0.4959652764422954,
+    "tib_finish": -2.2093281615173237,
+    "tib_strike_now": 2.8653037517642286,
+    "tib_reserve": 3.876216362641456,
+    "tib_capri_field": 0.49932877242123713,
+    "tib_recluse": 6.876672935091658,
+    "tib_praetorian": -2.9362847801218783,
+    "tib_all_advance": -1.1003688367600428,
+    "tib_approve": -1.0106564708610588,
+    "tib_fear_rule": -1.5948126389535766,
+    "tib_longinus": -0.9277755585265897,
+    "tib_leave": -3.258737226949043,
+    "tib_hold_line": 1.0614951764804181,
+    "tib_postpone": 0.35983494859147913,
+    "tib_audit": 3.3383674905235488,
+    "tib_duty": -1.4240972261626512,
+    "tib_miser": 0.5190607978481614
    },
    "q": {
-    "tib_informer": 0.02415994587858779,
-    "tib_leave": 0.012453603464241013,
-    "tib_sejanus": -2.489827183102542,
-    "tib_maiestas": -0.5578409455350103,
-    "tib_privilege": -0.11097535793846426,
-    "tib_approve": -0.09806401139652508,
-    "tib_finish": 0.3435746842621463,
-    "tib_paperwork": -0.6489420527074302,
-    "tib_frugal_edict": -0.3848768425137181,
-    "tib_caesar": -0.016706603267864852,
-    "tib_all_advance": -0.44453399029081164,
-    "tib_read": 0.10424589573224613,
-    "tib_thrift": -0.044503982813613244,
-    "tib_longinus": -0.9616506326698755,
-    "tib_accuse": -0.9276604148638999,
-    "tib_pileup": -0.7610603815347077,
-    "tib_despot": -0.3171378031439278,
-    "tib_senate": -1.7717466713819523,
-    "tib_strike_now": -0.5878119490811656,
-    "tib_miser": 0.1953459350717038,
-    "tib_levy": -0.39041862579287334,
-    "tib_deadline": -0.18273441082917666,
-    "tib_postpone": -0.790853937590576,
-    "tib_fear_rule": 0.628860166252731,
-    "tib_recluse": 1.5889820935406171,
-    "tib_capri_field": -1.504245493449368,
-    "tib_hoard": 0.25472298646989067,
-    "tib_np_silentium": -1.943643752253006,
-    "tib_bother": -0.8315563744638929,
-    "tib_duty": -0.16368688644898005,
-    "tib_intimidate": -1.2882067701936377,
-    "tib_treasury": 0.008315337005981626
+    "tib_pileup": -0.19980922586837305,
+    "tib_delegate": -1.0993221585274888,
+    "tib_np_silentium": -1.3928662972561625,
+    "tib_bother": -0.9619925635504479,
+    "tib_levy": -0.13092497027351768,
+    "tib_shepherd": -0.9713001874414143,
+    "tib_privilege": -0.12274929706593206,
+    "tib_treason_trials": -1.0333941387379713,
+    "tib_ledger": -0.0630880831775959,
+    "tib_thrift": -0.050984705096556976,
+    "tib_informer": 0.33891824175744606,
+    "tib_collect": -0.21192092529167234,
+    "tib_deadline": -0.07198287264143646,
+    "tib_augustus_heir": -0.10824227855515745,
+    "tib_caesar": -0.46217116019364024,
+    "tib_pilum": 0.0037430146774652833,
+    "tib_census": 0.04345353563155808,
+    "tib_golden_reserve": -1.100979128284597,
+    "tib_splurge": -0.3150759416174592,
+    "tib_legion": -0.09158941147299558,
+    "tib_decimation": -0.38225021130264125,
+    "tib_despot": -1.112511732129914,
+    "tib_sejanus": -0.6538896221656146,
+    "tib_intimidate": -0.40462256410909286,
+    "tib_letters": -0.8101939024960169,
+    "tib_frugal_edict": -0.5393506623903901,
+    "tib_hoard": -0.43856455882328893,
+    "tib_treasury": 0.06911738129015824,
+    "tib_maiestas": 1.7720207671544916,
+    "tib_read": -0.24784317523504398,
+    "tib_senate": -1.02612914795902,
+    "tib_coffers": -0.8577433957289279,
+    "tib_accuse": 0.34748763831889223,
+    "tib_paperwork": -0.12544395247905837,
+    "tib_finish": -0.4777997668900371,
+    "tib_strike_now": -0.47674537817364,
+    "tib_reserve": 0.36393626114337124,
+    "tib_capri_field": 0.7115287170457879,
+    "tib_recluse": -1.9511500831066906,
+    "tib_praetorian": -0.03325543620962934,
+    "tib_all_advance": -0.4585147722460904,
+    "tib_approve": -0.7100251641956556,
+    "tib_fear_rule": -1.1379209990212367,
+    "tib_longinus": -1.492938076873461,
+    "tib_leave": -0.18277349603320572,
+    "tib_hold_line": -1.234240778476164,
+    "tib_postpone": -0.9567275871555403,
+    "tib_audit": -0.4643049081809149,
+    "tib_duty": -0.9916159640111095,
+    "tib_miser": -0.04386583911487182
    },
    "pairs": [
     [
      "tib_frugal_edict",
      "tib_thrift",
-     0.5353367197003945
+     0.4450156335505786
     ],
     [
      "tib_frugal_edict",
      "tib_caesar",
-     0.7832929418803327
+     -0.31919675831212607
     ],
     [
      "tib_frugal_edict",
      "tib_strike_now",
-     1.247853087694829
+     0.8449342608763376
     ],
     [
      "tib_frugal_edict",
      "tib_all_advance",
-     0.15689879611349775
+     -0.9883165632066253
     ],
     [
      "tib_frugal_edict",
      "tib_np_silentium",
-     0.9332216375837635
+     1.2888979642040101
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_pilum",
+     0.4473322735754248
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_splurge",
+     0.2738862744704579
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_reserve",
+     -0.6533737836929061
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_praetorian",
+     -0.9158611087365921
     ],
     [
      "tib_thrift",
      "tib_read",
-     0.4941226548094731
+     0.06001237359372341
+    ],
+    [
+     "tib_thrift",
+     "tib_finish",
+     0.047717028060967316
+    ],
+    [
+     "tib_thrift",
+     "tib_legion",
+     -0.44127211306793684
+    ],
+    [
+     "tib_thrift",
+     "tib_ledger",
+     0.28522005511099363
+    ],
+    [
+     "tib_thrift",
+     "tib_coffers",
+     -0.8352991010745044
+    ],
+    [
+     "tib_thrift",
+     "tib_golden_reserve",
+     -0.5532343383498675
     ],
     [
      "tib_read",
      "tib_caesar",
-     0.6859898556859436
+     -0.7394574881199696
     ],
     [
      "tib_read",
      "tib_strike_now",
-     0.6393232448133443
+     0.41290629342747853
     ],
     [
      "tib_read",
      "tib_all_advance",
-     -0.3257110098439852
+     -0.7947253832573882
     ],
     [
      "tib_read",
      "tib_np_silentium",
-     0.3973042446192729
+     -0.3251339044613867
     ],
     [
-     "tib_senate",
-     "tib_fear_rule",
-     2.2926861704531185
+     "tib_read",
+     "tib_pilum",
+     0.49292772394415435
     ],
     [
-     "tib_capri_field",
-     "tib_deadline",
-     1.8902098001146717
+     "tib_read",
+     "tib_splurge",
+     0.7948891311810939
     ],
     [
-     "tib_pileup",
-     "tib_recluse",
-     -1.1844855928084301
+     "tib_read",
+     "tib_reserve",
+     -1.0244087914161288
     ],
     [
-     "tib_intimidate",
-     "tib_np_silentium",
-     -1.3470883900455313
-    ],
-    [
-     "tib_paperwork",
-     "tib_duty",
-     1.4980429653537175
-    ],
-    [
-     "tib_strike_now",
-     "tib_despot",
-     1.128656702585111
-    ],
-    [
-     "tib_maiestas",
-     "tib_paperwork",
-     1.272347012545418
-    ],
-    [
-     "tib_strike_now",
-     "tib_sejanus",
-     -1.5396878532715381
-    ],
-    [
-     "tib_pileup",
-     "tib_deadline",
-     1.3682372700415868
+     "tib_read",
+     "tib_praetorian",
+     -1.1598827892260726
     ],
     [
      "tib_caesar",
-     "tib_pileup",
-     -0.541924266799466
+     "tib_finish",
+     0.12154421639284424
     ],
     [
-     "tib_miser",
+     "tib_caesar",
+     "tib_legion",
+     -0.07806503103066131
+    ],
+    [
+     "tib_caesar",
+     "tib_ledger",
+     0.5679116942652358
+    ],
+    [
+     "tib_caesar",
+     "tib_coffers",
+     0.5928665343292638
+    ],
+    [
+     "tib_caesar",
+     "tib_golden_reserve",
+     -0.2127006717148386
+    ],
+    [
      "tib_strike_now",
-     1.1942999013185114
+     "tib_finish",
+     -1.0878908583601368
+    ],
+    [
+     "tib_strike_now",
+     "tib_legion",
+     0.34551878041286227
+    ],
+    [
+     "tib_strike_now",
+     "tib_ledger",
+     1.087632447955843
+    ],
+    [
+     "tib_strike_now",
+     "tib_coffers",
+     0.22390301203770788
+    ],
+    [
+     "tib_strike_now",
+     "tib_golden_reserve",
+     0.08366722245361298
+    ],
+    [
+     "tib_all_advance",
+     "tib_finish",
+     -0.5865359389100295
+    ],
+    [
+     "tib_all_advance",
+     "tib_legion",
+     -0.010116403487059377
+    ],
+    [
+     "tib_all_advance",
+     "tib_ledger",
+     -0.3110993744534357
+    ],
+    [
+     "tib_all_advance",
+     "tib_coffers",
+     -0.7956443047933288
+    ],
+    [
+     "tib_all_advance",
+     "tib_golden_reserve",
+     1.311711617822422
+    ],
+    [
+     "tib_levy",
+     "tib_collect",
+     -0.6095058611493359
+    ],
+    [
+     "tib_informer",
+     "tib_collect",
+     -0.5113481796535351
+    ],
+    [
+     "tib_intimidate",
+     "tib_collect",
+     -0.17454357723593672
     ],
     [
      "tib_accuse",
-     "tib_postpone",
-     -1.5459057567697674
+     "tib_collect",
+     -0.7663073519446632
     ],
     [
-     "tib_senate",
-     "tib_intimidate",
-     -1.030821823979806
-    ],
-    [
-     "tib_strike_now",
-     "tib_intimidate",
-     -1.2373953084452218
-    ],
-    [
-     "tib_senate",
-     "tib_deadline",
-     -1.0277519867482574
-    ],
-    [
-     "tib_intimidate",
-     "tib_deadline",
-     -0.6946503027735405
-    ],
-    [
-     "tib_strike_now",
-     "tib_recluse",
-     0.7873744661318991
-    ],
-    [
-     "tib_strike_now",
-     "tib_bother",
-     0.7262567841816459
-    ],
-    [
-     "tib_fear_rule",
-     "tib_np_silentium",
-     -0.3743762320897371
-    ],
-    [
-     "tib_read",
-     "tib_despot",
-     0.9374874609449897
-    ],
-    [
-     "tib_strike_now",
-     "tib_informer",
-     -1.119866201509404
-    ],
-    [
-     "tib_caesar",
-     "tib_miser",
-     1.523254964099385
-    ],
-    [
-     "tib_caesar",
      "tib_sejanus",
-     -1.6647329633859214
+     "tib_collect",
+     -0.14093407246370052
+    ],
+    [
+     "tib_np_silentium",
+     "tib_finish",
+     -0.9133449909918734
+    ],
+    [
+     "tib_np_silentium",
+     "tib_legion",
+     0.29196805567448986
+    ],
+    [
+     "tib_np_silentium",
+     "tib_ledger",
+     0.25351482464069264
+    ],
+    [
+     "tib_np_silentium",
+     "tib_collect",
+     0.029067866818661338
+    ],
+    [
+     "tib_np_silentium",
+     "tib_coffers",
+     0.48537474329949154
+    ],
+    [
+     "tib_np_silentium",
+     "tib_golden_reserve",
+     1.6719901917546187
+    ],
+    [
+     "tib_finish",
+     "tib_pilum",
+     -0.47929961109234065
+    ],
+    [
+     "tib_finish",
+     "tib_splurge",
+     0.749110202828721
+    ],
+    [
+     "tib_finish",
+     "tib_reserve",
+     0.23208452590186263
+    ],
+    [
+     "tib_finish",
+     "tib_praetorian",
+     0.9813946729466967
+    ],
+    [
+     "tib_census",
+     "tib_collect",
+     -0.5895937606058287
+    ],
+    [
+     "tib_legion",
+     "tib_pilum",
+     -1.0347193824539083
+    ],
+    [
+     "tib_legion",
+     "tib_splurge",
+     -0.46188546211843884
+    ],
+    [
+     "tib_legion",
+     "tib_reserve",
+     -0.6059452410676518
+    ],
+    [
+     "tib_legion",
+     "tib_praetorian",
+     0.6033168180376028
+    ],
+    [
+     "tib_pilum",
+     "tib_ledger",
+     -0.052150958268562475
+    ],
+    [
+     "tib_pilum",
+     "tib_coffers",
+     -0.006949801443609866
+    ],
+    [
+     "tib_pilum",
+     "tib_golden_reserve",
+     -0.25344776818028536
+    ],
+    [
+     "tib_ledger",
+     "tib_splurge",
+     -1.143069965466488
+    ],
+    [
+     "tib_ledger",
+     "tib_reserve",
+     0.06291554058624196
+    ],
+    [
+     "tib_ledger",
+     "tib_praetorian",
+     -0.17272676184301156
+    ],
+    [
+     "tib_collect",
+     "tib_decimation",
+     -0.617477193041507
+    ],
+    [
+     "tib_collect",
+     "tib_audit",
+     -0.15291778423109603
+    ],
+    [
+     "tib_splurge",
+     "tib_coffers",
+     0.004520781908188978
+    ],
+    [
+     "tib_splurge",
+     "tib_golden_reserve",
+     -0.1851116830253913
+    ],
+    [
+     "tib_coffers",
+     "tib_reserve",
+     -0.8165604921201547
+    ],
+    [
+     "tib_coffers",
+     "tib_praetorian",
+     0.7884987459242684
+    ],
+    [
+     "tib_reserve",
+     "tib_golden_reserve",
+     0.054915275332083326
+    ],
+    [
+     "tib_praetorian",
+     "tib_golden_reserve",
+     0.5173703417024083
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_legion",
+     -1.7752799991497366
+    ],
+    [
+     "tib_all_advance",
+     "tib_reserve",
+     -1.5714535631900022
+    ],
+    [
+     "tib_pilum",
+     "tib_collect",
+     -0.8983739817999618
+    ],
+    [
+     "tib_accuse",
+     "tib_audit",
+     -0.7235784275043317
+    ],
+    [
+     "tib_all_advance",
+     "tib_collect",
+     -0.728016423500176
+    ],
+    [
+     "tib_levy",
+     "tib_hold_line",
+     1.575159674320907
+    ],
+    [
+     "tib_levy",
+     "tib_accuse",
+     -1.1640983924671642
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_collect",
+     -1.1728096640231982
+    ],
+    [
+     "tib_caesar",
+     "tib_all_advance",
+     -0.5094532054689833
+    ],
+    [
+     "tib_np_silentium",
+     "tib_reserve",
+     0.7371576348118857
+    ],
+    [
+     "tib_finish",
+     "tib_collect",
+     -1.000743265485223
     ],
     [
      "tib_thrift",
-     "tib_fear_rule",
-     0.7092301478343451
+     "tib_census",
+     -0.9357584710229347
+    ],
+    [
+     "tib_levy",
+     "tib_delegate",
+     2.0609623630525804
     ],
     [
      "tib_read",
-     "tib_intimidate",
-     -1.0432522322633937
+     "tib_census",
+     -0.45650177486791627
+    ],
+    [
+     "tib_read",
+     "tib_golden_reserve",
+     -1.0818845010473472
+    ],
+    [
+     "tib_despot",
+     "tib_levy",
+     1.6240761304983908
+    ],
+    [
+     "tib_pilum",
+     "tib_praetorian",
+     0.6169489865404244
     ],
     [
      "tib_caesar",
-     "tib_fear_rule",
-     0.5427814968452249
+     "tib_collect",
+     -0.7567718859785216
     ],
     [
-     "tib_all_advance",
-     "tib_intimidate",
-     -1.0694168065433702
+     "tib_frugal_edict",
+     "tib_letters",
+     0.8305083843157519
     ],
     [
-     "tib_informer",
-     "tib_np_silentium",
-     -1.0624001444073823
+     "tib_collect",
+     "tib_golden_reserve",
+     -1.0328526979240493
     ],
     [
-     "tib_pileup",
+     "tib_levy",
+     "tib_capri_field",
+     -2.270195204002421
+    ],
+    [
+     "tib_legion",
+     "tib_collect",
+     0.7096261903505245
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_ledger",
+     -1.29939181138707
+    ],
+    [
+     "tib_miser",
+     "tib_collect",
+     -1.0458975871094758
+    ],
+    [
+     "tib_pilum",
+     "tib_splurge",
+     -1.18647858168606
+    ],
+    [
+     "tib_finish",
+     "tib_ledger",
+     0.7076060024778515
+    ],
+    [
+     "tib_levy",
+     "tib_longinus",
+     -0.07992332960961099
+    ],
+    [
+     "tib_levy",
+     "tib_recluse",
+     1.8870431111032133
+    ],
+    [
+     "tib_thrift",
+     "tib_praetorian",
+     0.48516035395124507
+    ],
+    [
+     "tib_levy",
      "tib_postpone",
-     -1.1468483513333705
-    ],
-    [
-     "tib_all_advance",
-     "tib_fear_rule",
-     1.245686898875165
+     -1.3246723791834094
     ]
    ],
-   "size2": -0.04409710600784775,
-   "r2": 0.8030985549595716,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.03577478394333592,
+   "r2": 0.6547100231820902,
+   "lambda": 10,
+   "n": 600,
+   "asc": 10
   },
   {
    "act": 3,
-   "b0": 28.262881205312418,
+   "b0": 52.714006128518015,
    "w": {
-    "tib_defend": -1.6671137915284675,
-    "tib_expense": -0.5620733286320366,
-    "tib_despot": 2.079815674721252,
-    "tib_bother": -0.5237737152421051,
-    "tib_read": -1.1734497673296298,
-    "tib_informer": 5.695764448980189,
-    "tib_strike": -0.9347707330208178,
-    "tib_all_advance": -1.4592602021709609,
-    "tib_deadline": -0.943325454211301,
-    "tib_caesar": -0.5264348474285157,
-    "tib_duty": 0.06855288722867933,
-    "tib_thrift": -0.5941966639780002,
-    "tib_postpone": 0.7719063527106499,
-    "tib_longinus": 1.3820503020831099,
-    "tib_np_silentium": 6.064800987625884,
-    "tib_strike_now": 2.8307584428593304,
-    "tib_maiestas": 2.7102565687398057,
-    "tib_fear_rule": -1.290103970460194,
-    "tib_recluse": -2.75871675514249,
-    "tib_intimidate": 4.07240505793998,
-    "tib_pileup": 6.122547364295552,
-    "tib_tomorrow": 1.2108296587535776,
-    "tib_frugal_edict": 0.09816211891626556,
-    "tib_sejanus": 4.810737985423103,
-    "tib_finish": -2.9893218328763074,
-    "tib_levy": 1.155070468174687,
-    "tib_accuse": 5.836084977935473,
-    "tib_miser": -0.8942344315076436,
-    "tib_treasury": -0.6677675800566292,
-    "tib_senate": 3.238184170756586,
-    "tib_privilege": 1.238050109125389,
-    "tib_capri_field": 3.660422121254087,
-    "tib_paperwork": 0.3171481100480423,
-    "tib_leave": -1.9519239866008455,
-    "tib_approve": -3.786757065587656,
-    "tib_hoard": -2.1795619340838623
+    "tib_defend": -2.1429770491550517,
+    "tib_expense": 0.874643525408532,
+    "tib_strike": -2.6826468755359643,
+    "tib_caesar": 0.22254257146782272,
+    "tib_reserve": -0.6427065507276848,
+    "tib_golden_reserve": -0.8945971567561973,
+    "tib_praetorian": 0.2923896715805643,
+    "tib_np_silentium": 2.17674482744472,
+    "tib_paperwork": -0.6540580573509215,
+    "tib_senate": 2.059495045443853,
+    "tib_strike_now": 5.4268241330820075,
+    "tib_levy": 4.097113411972016,
+    "tib_read": -1.377384168038373,
+    "tib_despot": 2.680441256150455,
+    "tib_census": 2.541845515352007,
+    "tib_legion": -0.9784844936282339,
+    "tib_tomorrow": 0.6665498174873621,
+    "tib_informer": 3.779301562811435,
+    "tib_leave": -2.1594146670630168,
+    "tib_collect": 3.1265214124435463,
+    "tib_miser": 1.8611839152181133,
+    "tib_approve": -2.274295768691569,
+    "tib_augustus_heir": -2.333273911039305,
+    "tib_pileup": 2.9195604447294103,
+    "tib_hold_line": 1.0753462524451285,
+    "tib_treasury": 1.0177988318613687,
+    "tib_sejanus": 3.6202166449660735,
+    "tib_splurge": -1.3799302485316454,
+    "tib_coffers": -2.4917680928014003,
+    "tib_thrift": -1.3608278873044872,
+    "tib_shepherd": -0.46225590473564176,
+    "tib_duty": -1.211646211703316,
+    "tib_accuse": 3.10527185239361,
+    "tib_frugal_edict": -1.8933193921348541,
+    "tib_delegate": 3.5032822131842347,
+    "tib_fear_rule": -1.4332860748285057,
+    "tib_recluse": 2.8334524209501373,
+    "tib_privilege": 0.23673981495441918,
+    "tib_capri_field": 1.0216888214849544,
+    "tib_finish": -2.215599337302659,
+    "tib_ledger": -1.0819497878906312,
+    "tib_maiestas": 0.4790011637107735,
+    "tib_deadline": 0.10160787181921899,
+    "tib_hoard": -2.3654277212825043,
+    "tib_pilum": -0.48945639902012583,
+    "tib_letters": -0.6599857693315359,
+    "tib_bother": -1.9801815585488298,
+    "tib_postpone": -1.0782253941377153,
+    "tib_intimidate": 5.543107385160878,
+    "tib_longinus": -1.5321155521454108,
+    "tib_all_advance": -1.4230420051231527,
+    "tib_audit": 5.219716852992135,
+    "tib_decimation": -1.0554032722202682,
+    "tib_treason_trials": 0.5717386866026006
    },
    "q": {
-    "tib_despot": -1.328643614905769,
-    "tib_bother": -0.05826963839764956,
-    "tib_read": -0.0990431688005225,
-    "tib_informer": -0.6682935394085733,
-    "tib_all_advance": -0.13637831303944212,
-    "tib_deadline": 0.09051848433918931,
-    "tib_caesar": -0.06586258795716804,
-    "tib_duty": -0.5820912705504667,
-    "tib_thrift": -0.08605455577583891,
-    "tib_postpone": -0.1372600862711114,
-    "tib_longinus": -0.38367895701282645,
-    "tib_np_silentium": -0.8007422076989337,
-    "tib_strike_now": -0.7167815866031726,
-    "tib_maiestas": -0.26891756826753316,
-    "tib_fear_rule": 0.04565835234047496,
-    "tib_recluse": 0.3939988498390754,
-    "tib_intimidate": 0.11830140809835442,
-    "tib_pileup": -0.7259266918408417,
-    "tib_frugal_edict": -0.2708736450725676,
-    "tib_sejanus": -0.4220188602442791,
-    "tib_finish": 0.3231539804224434,
-    "tib_levy": 0.018891534806182792,
-    "tib_accuse": -0.5827070008960888,
-    "tib_miser": -0.2950628058098136,
-    "tib_treasury": -0.3002002529096926,
-    "tib_senate": -0.6005367087665318,
-    "tib_privilege": -0.06643869080101085,
-    "tib_capri_field": -0.5123526661704983,
-    "tib_paperwork": -0.5020771655534534,
-    "tib_leave": 0.06353556188661078,
-    "tib_approve": 1.1229859607879307,
-    "tib_hoard": 0.22665825574276566
+    "tib_caesar": 0.12658007792381484,
+    "tib_reserve": 0.35095188341834715,
+    "tib_golden_reserve": -0.2577289739610412,
+    "tib_praetorian": -0.2739844686083779,
+    "tib_np_silentium": -0.5103129892041541,
+    "tib_paperwork": -0.22762303569478254,
+    "tib_senate": -0.1154175454744526,
+    "tib_strike_now": -1.4180447817881927,
+    "tib_levy": -0.630746782223104,
+    "tib_read": -0.14997348556085716,
+    "tib_despot": -0.6025855817803114,
+    "tib_census": -0.2609848345190544,
+    "tib_legion": -0.2845839759683627,
+    "tib_informer": -0.24342419671174287,
+    "tib_leave": -0.327726121269193,
+    "tib_collect": -0.38504602312949426,
+    "tib_miser": -0.8147703865516612,
+    "tib_approve": 0.12773417270477833,
+    "tib_augustus_heir": 0.1373135400936183,
+    "tib_pileup": 0.6218039980324599,
+    "tib_hold_line": -0.20994497766838982,
+    "tib_treasury": -0.39262353820493273,
+    "tib_sejanus": -0.286878829063647,
+    "tib_splurge": -0.0036290210332021572,
+    "tib_coffers": 0.021656817344349072,
+    "tib_thrift": -0.030339148363258198,
+    "tib_shepherd": -1.2551308716595229,
+    "tib_duty": -0.6741943700131219,
+    "tib_accuse": -0.03965957118735891,
+    "tib_frugal_edict": -0.24208489776975786,
+    "tib_delegate": -1.289507701014429,
+    "tib_fear_rule": -0.17108579671357943,
+    "tib_recluse": -0.5275341779461077,
+    "tib_privilege": 0.04497872954541475,
+    "tib_capri_field": -0.46400519391357065,
+    "tib_finish": -0.33850899530840806,
+    "tib_ledger": 0.19767166674619432,
+    "tib_maiestas": 1.6125781189064414,
+    "tib_deadline": -0.44696649492293294,
+    "tib_hoard": 0.35062500137011077,
+    "tib_pilum": -0.5325443246087413,
+    "tib_letters": -0.46852527006079164,
+    "tib_bother": -0.3095442515077715,
+    "tib_postpone": -0.29159737050798773,
+    "tib_intimidate": -0.26804983936138266,
+    "tib_longinus": -0.006856260058937838,
+    "tib_all_advance": -0.4926550075856878,
+    "tib_audit": -0.3832938820687114,
+    "tib_decimation": -0.24102184691378672,
+    "tib_treason_trials": -0.682040909457954
    },
    "pairs": [
     [
      "tib_frugal_edict",
      "tib_thrift",
-     0.1525699211678414
+     0.1514272251555441
     ],
     [
      "tib_frugal_edict",
      "tib_caesar",
-     0.13820230800410527
+     0.12170283094242948
     ],
     [
      "tib_frugal_edict",
      "tib_strike_now",
-     0.29922247641250155
+     0.7468567211421925
     ],
     [
      "tib_frugal_edict",
      "tib_all_advance",
-     0.40477657167231096
+     0.18524965828634388
     ],
     [
      "tib_frugal_edict",
      "tib_np_silentium",
-     0.3359965725540235
+     0.8750737175456086
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_pilum",
+     0.5750446375352752
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_splurge",
+     0.23496757854167488
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_reserve",
+     0.22065840521726704
+    ],
+    [
+     "tib_frugal_edict",
+     "tib_praetorian",
+     -0.31694677833779217
     ],
     [
      "tib_thrift",
      "tib_read",
-     -0.16133837021501457
+     0.18768073987173056
+    ],
+    [
+     "tib_thrift",
+     "tib_finish",
+     0.4967488789561726
+    ],
+    [
+     "tib_thrift",
+     "tib_legion",
+     0.17232393398726759
+    ],
+    [
+     "tib_thrift",
+     "tib_ledger",
+     -0.6527023961229509
+    ],
+    [
+     "tib_thrift",
+     "tib_coffers",
+     0.1311322663214085
+    ],
+    [
+     "tib_thrift",
+     "tib_golden_reserve",
+     -0.9946739472456667
     ],
     [
      "tib_read",
      "tib_caesar",
-     0.2924939953168913
+     -0.9116729348739167
     ],
     [
      "tib_read",
      "tib_strike_now",
-     0.17783634193919112
+     0.8998172111423636
     ],
     [
      "tib_read",
      "tib_all_advance",
-     0.2876464645654448
+     0.061493125015304226
     ],
     [
      "tib_read",
      "tib_np_silentium",
-     0.09265261003717766
+     -0.543724259272171
     ],
     [
-     "tib_informer",
-     "tib_np_silentium",
-     -1.1691153280460866
+     "tib_read",
+     "tib_pilum",
+     0.3502323685926431
     ],
     [
-     "tib_senate",
-     "tib_fear_rule",
-     1.1822867176006207
+     "tib_read",
+     "tib_splurge",
+     -0.058549899722155095
     ],
     [
-     "tib_informer",
-     "tib_sejanus",
-     -1.1882432656470452
+     "tib_read",
+     "tib_reserve",
+     0.41492780471469043
     ],
     [
-     "tib_strike_now",
-     "tib_informer",
-     -0.21271915244624662
+     "tib_read",
+     "tib_praetorian",
+     -0.15011890911539427
     ],
     [
-     "tib_sejanus",
-     "tib_np_silentium",
-     -0.8785021255495601
-    ],
-    [
-     "tib_recluse",
-     "tib_duty",
-     1.0965949941624291
-    ],
-    [
-     "tib_accuse",
-     "tib_recluse",
-     -1.362009629574201
-    ],
-    [
-     "tib_paperwork",
-     "tib_bother",
-     0.34193485740290264
-    ],
-    [
-     "tib_fear_rule",
-     "tib_np_silentium",
-     0.7729189511119589
-    ],
-    [
-     "tib_strike_now",
-     "tib_hoard",
-     0.6750833035822891
-    ],
-    [
-     "tib_sejanus",
-     "tib_paperwork",
-     0.4232357158730978
-    ],
-    [
-     "tib_informer",
-     "tib_duty",
-     0.9643329403265485
-    ],
-    [
-     "tib_pileup",
-     "tib_paperwork",
-     -0.7775342439519645
-    ],
-    [
-     "tib_senate",
+     "tib_caesar",
      "tib_finish",
-     0.7699502932301995
+     0.16340439049918085
+    ],
+    [
+     "tib_caesar",
+     "tib_legion",
+     0.38979638361499563
+    ],
+    [
+     "tib_caesar",
+     "tib_ledger",
+     0.06163776703618086
+    ],
+    [
+     "tib_caesar",
+     "tib_coffers",
+     -0.20817781759778953
+    ],
+    [
+     "tib_caesar",
+     "tib_golden_reserve",
+     0.6107861676588175
+    ],
+    [
+     "tib_strike_now",
+     "tib_finish",
+     0.3215597176425948
+    ],
+    [
+     "tib_strike_now",
+     "tib_legion",
+     0.6589124335151044
+    ],
+    [
+     "tib_strike_now",
+     "tib_ledger",
+     0.9474927665650037
+    ],
+    [
+     "tib_strike_now",
+     "tib_coffers",
+     1.4525856010349225
+    ],
+    [
+     "tib_strike_now",
+     "tib_golden_reserve",
+     0.692976524955299
+    ],
+    [
+     "tib_all_advance",
+     "tib_finish",
+     0.22307260044939697
+    ],
+    [
+     "tib_all_advance",
+     "tib_legion",
+     -0.031534548170024594
+    ],
+    [
+     "tib_all_advance",
+     "tib_ledger",
+     0.3488773397926916
+    ],
+    [
+     "tib_all_advance",
+     "tib_coffers",
+     0.766491119413232
+    ],
+    [
+     "tib_all_advance",
+     "tib_golden_reserve",
+     0.37568166555094024
     ],
     [
      "tib_levy",
-     "tib_sejanus",
-     -0.6116798206548351
+     "tib_collect",
+     -0.6337153378539913
     ],
     [
-     "tib_recluse",
-     "tib_bother",
-     0.28570786552323585
+     "tib_informer",
+     "tib_collect",
+     -0.08589370493518322
     ],
     [
-     "tib_maiestas",
-     "tib_leave",
-     -0.9500887738190283
-    ],
-    [
-     "tib_deadline",
-     "tib_approve",
-     -0.8689117929602747
-    ],
-    [
-     "tib_pileup",
-     "tib_recluse",
-     -1.0504547208163404
-    ],
-    [
-     "tib_all_advance",
      "tib_intimidate",
-     -0.5633403665202295
+     "tib_collect",
+     -0.646676820499089
+    ],
+    [
+     "tib_accuse",
+     "tib_collect",
+     -0.49395737699556663
+    ],
+    [
+     "tib_sejanus",
+     "tib_collect",
+     0.5158939767401909
+    ],
+    [
+     "tib_np_silentium",
+     "tib_finish",
+     0.24802302184348674
+    ],
+    [
+     "tib_np_silentium",
+     "tib_legion",
+     0.5301317168676813
+    ],
+    [
+     "tib_np_silentium",
+     "tib_ledger",
+     0.5999812610838497
+    ],
+    [
+     "tib_np_silentium",
+     "tib_collect",
+     -0.01787513923381726
+    ],
+    [
+     "tib_np_silentium",
+     "tib_coffers",
+     -0.12242201071220521
+    ],
+    [
+     "tib_np_silentium",
+     "tib_golden_reserve",
+     -0.6325381956039134
+    ],
+    [
+     "tib_finish",
+     "tib_pilum",
+     0.6338912730150615
+    ],
+    [
+     "tib_finish",
+     "tib_splurge",
+     -0.0438887148510483
+    ],
+    [
+     "tib_finish",
+     "tib_reserve",
+     -0.7766064756152061
+    ],
+    [
+     "tib_finish",
+     "tib_praetorian",
+     -0.38109732443892896
+    ],
+    [
+     "tib_census",
+     "tib_collect",
+     0.7120146340000583
+    ],
+    [
+     "tib_legion",
+     "tib_pilum",
+     0.6087356327885126
+    ],
+    [
+     "tib_legion",
+     "tib_splurge",
+     0.13045358444237332
+    ],
+    [
+     "tib_legion",
+     "tib_reserve",
+     0.07366033150537953
+    ],
+    [
+     "tib_legion",
+     "tib_praetorian",
+     0.27146636107839967
+    ],
+    [
+     "tib_pilum",
+     "tib_ledger",
+     -0.02854561273639574
+    ],
+    [
+     "tib_pilum",
+     "tib_coffers",
+     0.2737367068233337
+    ],
+    [
+     "tib_pilum",
+     "tib_golden_reserve",
+     0.17014406370274987
+    ],
+    [
+     "tib_ledger",
+     "tib_splurge",
+     -0.5893664826238446
+    ],
+    [
+     "tib_ledger",
+     "tib_reserve",
+     -0.30562563765712975
+    ],
+    [
+     "tib_ledger",
+     "tib_praetorian",
+     0.06704613792868465
+    ],
+    [
+     "tib_collect",
+     "tib_decimation",
+     -0.027276486487923364
+    ],
+    [
+     "tib_collect",
+     "tib_audit",
+     -0.44683179184014565
+    ],
+    [
+     "tib_splurge",
+     "tib_coffers",
+     -0.49870208297953594
+    ],
+    [
+     "tib_splurge",
+     "tib_golden_reserve",
+     -0.0629425027020958
+    ],
+    [
+     "tib_coffers",
+     "tib_reserve",
+     -0.5200235139472502
+    ],
+    [
+     "tib_coffers",
+     "tib_praetorian",
+     -0.7360566685121207
+    ],
+    [
+     "tib_reserve",
+     "tib_golden_reserve",
+     0.4482165848311922
+    ],
+    [
+     "tib_praetorian",
+     "tib_golden_reserve",
+     0.18237516034363216
+    ],
+    [
+     "tib_np_silentium",
+     "tib_recluse",
+     1.61805702112977
+    ],
+    [
+     "tib_caesar",
+     "tib_collect",
+     -1.038496679681667
     ],
     [
      "tib_read",
-     "tib_despot",
-     0.8720365123207701
-    ],
-    [
-     "tib_strike_now",
-     "tib_np_silentium",
-     -0.5250378203623994
-    ],
-    [
      "tib_bother",
-     "tib_leave",
-     -0.8472963985280312
+     -1.3582506733400916
+    ],
+    [
+     "tib_np_silentium",
+     "tib_bother",
+     1.346183686761846
+    ],
+    [
+     "tib_intimidate",
+     "tib_accuse",
+     -0.9586704706954047
+    ],
+    [
+     "tib_informer",
+     "tib_np_silentium",
+     -1.5125420578751911
+    ],
+    [
+     "tib_caesar",
+     "tib_sejanus",
+     -0.5245878592426831
+    ],
+    [
+     "tib_coffers",
+     "tib_augustus_heir",
+     -1.438342725515113
+    ],
+    [
+     "tib_thrift",
+     "tib_accuse",
+     1.1577943517798568
+    ],
+    [
+     "tib_read",
+     "tib_coffers",
+     1.3654284648683601
+    ],
+    [
+     "tib_thrift",
+     "tib_hoard",
+     -0.8412983446741865
+    ],
+    [
+     "tib_thrift",
+     "tib_intimidate",
+     0.527448838765248
+    ],
+    [
+     "tib_finish",
+     "tib_shepherd",
+     -1.8010181863907122
+    ],
+    [
+     "tib_recluse",
+     "tib_ledger",
+     -1.1400157707150196
+    ],
+    [
+     "tib_hoard",
+     "tib_coffers",
+     -1.4603624928738912
+    ],
+    [
+     "tib_np_silentium",
+     "tib_census",
+     -0.9337320494881172
+    ],
+    [
+     "tib_all_advance",
+     "tib_approve",
+     -1.2055684224945686
+    ],
+    [
+     "tib_maiestas",
+     "tib_np_silentium",
+     -1.5939010136845593
+    ],
+    [
+     "tib_capri_field",
+     "tib_reserve",
+     1.3989301420673672
+    ],
+    [
+     "tib_all_advance",
+     "tib_senate",
+     1.041321252840041
+    ],
+    [
+     "tib_intimidate",
+     "tib_sejanus",
+     -0.7266508332056208
+    ],
+    [
+     "tib_despot",
+     "tib_collect",
+     -1.2116203183023455
+    ],
+    [
+     "tib_thrift",
+     "tib_paperwork",
+     0.6347532372031635
     ],
     [
      "tib_frugal_edict",
-     "tib_maiestas",
-     -0.5971652927194591
+     "tib_ledger",
+     -0.7245240439088059
     ],
     [
+     "tib_bother",
+     "tib_collect",
+     -0.8863611129559288
+    ],
+    [
+     "tib_miser",
+     "tib_np_silentium",
+     -1.4927253922135677
+    ],
+    [
+     "tib_bother",
+     "tib_golden_reserve",
+     1.1150022466265477
+    ],
+    [
+     "tib_thrift",
      "tib_despot",
-     "tib_all_advance",
-     0.4976703708420323
+     0.5261646533283322
     ],
     [
-     "tib_np_silentium",
-     "tib_bother",
-     0.5897924930975387
+     "tib_collect",
+     "tib_coffers",
+     -1.172161419952516
     ],
     [
-     "tib_levy",
-     "tib_np_silentium",
-     -0.43422596596194846
-    ],
-    [
-     "tib_informer",
-     "tib_bother",
-     -0.7135494280630378
-    ],
-    [
-     "tib_accuse",
-     "tib_np_silentium",
-     -0.6812528555492776
-    ],
-    [
-     "tib_postpone",
-     "tib_recluse",
-     -1.0569566707821365
+     "tib_hoard",
+     "tib_ledger",
+     -0.9278192369053184
     ]
    ],
-   "size2": 0.008855028312496974,
-   "r2": 0.8132000011040296,
-   "lambda": 3,
-   "n": 600
+   "size2": 0.02439618660782357,
+   "r2": 0.750685783558866,
+   "lambda": 10,
+   "n": 600,
+   "asc": 10
   }
  ]
 }
