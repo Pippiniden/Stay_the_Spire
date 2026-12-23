@@ -139,7 +139,7 @@ public/packs/
 - 数値は `rules.json → potions`（枠・確率・レアリティ比・値段）、主人公ごとの枠は `characters.json → potionSlots`
 - レリックは `potionUsed`（ポーションを使った時）で反応でき、`addPotionSlots` で枠を増やせます
 
-**何度か使えて消えない道具**は、レリックに `use` を書きます（Fate の令呪）。戦闘画面の顔の下（部品 `player.relicUses`）に残りの回数が印で並び、タップすると確認が出て「使う」で効果が働きます。
+**何度か使えて消えない道具**は、レリックに `use` を書きます（Fate の令呪）。戦闘画面の部品 `player.relicUses`（Fate では HP の右の赤いボタン）に残りの回数が印で並び、タップすると確認が出て「使う」で効果が働きます。画面配置でこの部品の高さを 40 以上にすると、名前と残りの印の付いたボタンになります。
 
 ```json
 "use": { "effects": [{ "op": "gainEnergy", "amount": 3 }], "charges": 3 }
@@ -254,6 +254,17 @@ git push -u origin main
 - **ゲーム → ツール**: エディターの「画面配置」→ テキストをツールの「読み込み」へ
 - `bind`（部品）・`on="tap: アクション(引数) → 遷移先"`・`show`（表示条件）・`skin`（UIスキン）が使えます。一覧は [docs/reference.md](docs/reference.md#画面部品アクション)
 
+### スマホの画面いっぱいに出す仕組み（`shrink`）
+
+画面配置は 390×844 で描きますが、スマホのブラウザはアドレスバーの分だけ縦が短く（iPhone 15 の Safari で約 660）、そのまま縮めると左右に余白ができます。そこで `src/game/fit.ts` が、横幅いっぱいになるまで画面の縦を詰めます。
+
+- 上下の安全域（画面配置の `safe`）は、その端末で必要な分だけにする
+- 要素の無いすき間（8px は残す）、`scroll="y"` の欄（半分まで）、`shrink="数"` を付けた要素（その px まで）を、縮められる量に応じて少しずつ縮める
+- `shrink="0"` を付けた欄は縮めない。何も縮められない画面は、今までどおり全体を小さくして収める
+- 絵や敵の場所のように、縮んでも困らない所に `shrink` を付ける。目安は、画面全体で合計 115px 縮められること（iPhone の Safari で横幅いっぱいになる量）
+
+iPhone では Safari の共有ボタンから「ホーム画面に追加」すると、アドレスバーの無い全画面で遊べます（設定とアイコンは `public/app/`）。ただし、Safari で遊んだ時とは中断データや記録が別になります。
+
 ## 構成
 
 ```
@@ -265,7 +276,7 @@ src/engine/   ルールだけの純粋な TypeScript（DOM なし。Node でも�
   css-guide.ts    パックCSSのルール・部品の説明・チェック
   expr.ts       安全な式の計算               plugins.ts   プラグインの読み込み
   validate.ts   データの検査（CLI とエディター共通）
-src/game/     スマホ画面（QLAYOUT の画面に bind 名で部品を差し込む。ショップ・イベントは run-screens.ts）
+src/game/     スマホ画面（QLAYOUT の画面に bind 名で部品を差し込む。ショップ・イベントは run-screens.ts、画面の大きさ合わせは fit.ts）
 src/editor/   エディター
 tools/        test / check / sim / docs / 仮画像とスキン見本の生成
 docs/         asset-spec.md（素材規格）・plugins.md・reference.md と css-guide.md（自動生成）

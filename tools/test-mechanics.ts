@@ -15,6 +15,8 @@ import { evalNum } from '../src/engine/expr.ts';
 import { rulesOf, ascMods } from '../src/engine/ascension.ts';
 import type { CardInst, CardDef, EnemyDef } from '../src/engine/types.ts';
 import { PlayLogger, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
+import { parseLayoutText, type QEl } from '../src/game/layout.ts';
+import { computeFit, squeezedBoxes } from '../src/game/fit.ts';
 
 const { content: c } = await loadNodeContent();
 c.enemies.set('dummy', { id: 'dummy', name: '木人', hp: [100, 100], size: 'medium', art: 'enemy.golem', moves: { wait: { name: '待機', intent: 'unknown', effects: [] }, hit: { name: '殴る', intent: 'attack', effects: [{ op: 'damage', amount: 10 }] } }, ai: { type: 'sequence', order: ['hit'] } } as EnemyDef);
@@ -1564,6 +1566,27 @@ if (c.characters.has('tiberius')) {
   expect('プレイ記録: 続きから遊ぶと前の記録につながる', [next.log!.entries.length, next.log!.entries.at(-1)], [3, { t: 'resume' }]);
   const other = new PlayLogger(c); other.resume(newRun(c, char, 8), JSON.parse(JSON.stringify(rec.log)));
   expect('プレイ記録: 別のランの記録にはつながない', [other.log!.seed, other.log!.entries], [8, [{ t: 'resume', partial: true }]]);
+}
+
+// ----- 画面の大きさ合わせ（src/game/fit.ts）: スマホのブラウザでも横幅いっぱいに出て、縮めても部品どうしが重ならない -----
+{
+  const L = parseLayoutText(c.layout).layout;
+  const inside = (e: QEl, d: QEl) => e.x >= d.x && e.y >= d.y && e.x + e.w <= d.x + d.w && e.y + e.h <= d.y + d.h;
+  for (const [W, H, t, b, name] of [[393, 659, 0, 0, 'iPhone 15 の Safari'], [393, 793, 0, 34, 'iPhone 15 のホーム画面から'], [375, 553, 0, 0, '小さい iPhone']] as const) {
+    for (const s of L.screens.values()) {
+      const f = computeFit(s, L, W, H, { t, b }), boxes = squeezedBoxes(s, L.safe, f.squeeze);
+      if (W === 393) expect(`画面合わせ: ${name} で ${s.id} が横幅いっぱい`, f.s * s.w > W * 0.99, true);
+      const dialogs = s.els.filter(e => e.attrs.layer === 'overlay');
+      const main = s.els.filter(e => !dialogs.some(d => inside(e, d)));
+      const bad: string[] = [];
+      main.forEach((p, i) => main.slice(i + 1).forEach(q => {
+        if (p.x >= q.x + q.w || q.x >= p.x + p.w || (p.y < q.y + q.h && q.y < p.y + p.h)) return;
+        const P = boxes.get(p.uid)!, Q = boxes.get(q.uid)!;
+        if (P.y < Q.y + Q.h && Q.y < P.y + P.h) bad.push(`${p.id}と${q.id}`);
+      }));
+      expect(`画面合わせ: ${name} で ${s.id} の部品が重ならない`, bad, []);
+    }
+  }
 }
 
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);

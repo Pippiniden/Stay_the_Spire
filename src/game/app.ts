@@ -2,6 +2,7 @@ import { storageKey, type Content } from '../engine/content.ts';
 import type { RunState, CardInst } from '../engine/types.ts';
 import type { Combat, CombatView } from '../engine/combat.ts';
 import { buildScreen, parseOn, type BuiltScreen, type Layout, type Node } from './layout.ts';
+import { computeFit, applySqueeze, deviceInsets } from './fit.ts';
 import { Vfx } from './vfx.ts';
 import { WIDGETS } from './widgets.ts';
 import { ACTIONS } from './actions.ts';
@@ -91,6 +92,8 @@ export class App {
   /** everything done in the current run (written out from the result screen: playlog-export.ts) */
   playlog: PlayLogger;
   ui: UiState;
+  /** height taken out of the current screen to fit the window */
+  private squeeze = 0;
   private faceTimer = 0;
   private bannerTimer = 0;
 
@@ -142,6 +145,8 @@ export class App {
     const built = buildScreen(spec);
     this.screen?.root.remove();
     this.screen = built;
+    this.squeeze = 0;
+    this.fit();
     const encBg = id === 'BATTLE' && this.run?.encounter ? this.content.encounters.get(this.run.encounter)?.bg : undefined;
     const act = actDef(this.content, this.run?.act ?? 0);
     const region = this.run ? actRegion(this.content, this.run) : undefined;
@@ -168,6 +173,21 @@ export class App {
     this.sys.discover();
     this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : this.charMusic(id) ?? region?.bgm?.[id] ?? act.bgm?.[id] ?? id);
     if (id === 'MAP' && this.ui.actBanner) { this.ui.actBanner = false; this.banner(this.t('act.start', { name: this.run ? actName(this.content, this.run) : act.name }), 1800); }
+  }
+  /** fit the current screen to the window (fit.ts). Called when a screen opens and when the window changes */
+  fit() {
+    const b = this.screen; if (!b) return;
+    const f = computeFit(b.source, this.layout, innerWidth, innerHeight, deviceInsets());
+    const st = this.stage.style;
+    st.height = `${f.view}px`;
+    st.setProperty('--view', `${f.view}px`);
+    st.setProperty('--s', String(f.s));
+    st.setProperty('--oy', `${f.oy}px`);
+    st.setProperty('--safe-t', `${f.safeT}px`);
+    st.setProperty('--safe-b', `${f.safeB}px`);
+    if (f.squeeze === this.squeeze) return;
+    this.squeeze = f.squeeze;
+    applySqueeze(b, this.layout.safe, f.squeeze);
   }
   private battleMusic() {
     const enc = this.run?.encounter ? this.content.encounters.get(this.run.encounter) : undefined;
