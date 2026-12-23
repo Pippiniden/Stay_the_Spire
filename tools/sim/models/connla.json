@@ -4,1053 +4,1884 @@
  "acts": [
   {
    "act": 1,
-   "b0": 62.56043181591134,
+   "b0": 74.42967732516648,
    "w": {
-    "cn_false_eye": 4.21169079223734,
-    "cn_brave_charge": 6.541936192208472,
-    "cn_strike": 2.2314259131357144,
-    "cn_sling": 8.49092299654829,
-    "cn_footprint": 3.0438694868457152,
-    "cn_shadow_sword": 7.065490856966695,
-    "cn_defend": 0.3544975421041374,
-    "cn_pick_stones": 10.02309645238749,
-    "cn_predator": 9.21559964804667,
-    "cn_salmon_leap": 2.4524245393938884,
-    "cn_burst": 8.182337986246964,
-    "cn_rune_bullet": 1.6164946513894627,
-    "cn_air_dash": 3.7849077495141854,
-    "cn_hail": 7.438451033184874,
-    "cn_boat": 6.6608934307105425,
-    "cn_knucklebones": 14.928311925924662,
-    "cn_tathlum": 7.877798961851532,
-    "cn_geis_challenge": -6.8233486458800785,
-    "cn_geis_path": 1.9935493861828832,
-    "cn_tumbling": -1.7851723508889297,
-    "cn_mind_eye": 12.463828179954294,
-    "cn_ring_fist": 9.090091781756364,
-    "cn_sling_rush": 8.491635975570443,
-    "cn_geis_name": 15.204677153069717,
-    "cn_three_geis": 6.346758728408527,
-    "cn_valor": 2.5809203379643377,
-    "cn_boulder": 9.974583921982559,
-    "cn_red_branch_hunt": 12.647343652684585,
-    "cn_bronze_boat": 5.212168754404399,
-    "cn_acrobatics": 0.6797063839195843,
-    "cn_shadow_lessons": 7.30248976313626,
-    "cn_volley": 15.378010544623814,
-    "cn_duel": 11.23333029740831,
-    "cn_training": 6.964537156342876,
-    "cn_dodge": 2.24447686159917
+    "cn_defend": -4.796777335682825,
+    "cn_light_feet": -2.550701687382553,
+    "cn_strike": -0.876784423833953,
+    "cn_sling": 4.23010620086289,
+    "cn_footprint": -1.082267991275666,
+    "cn_feint": -0.024667519869601053,
+    "cn_salmon_leap": -2.1128295517007127,
+    "cn_geis_bind": 4.277384695208571,
+    "cn_training": 0.7761221409107536,
+    "cn_ring_fist": 3.6090770830157672,
+    "cn_pick_stones": 1.0668435271673453,
+    "cn_rune_bullet": -1.1539856641349773,
+    "cn_volley": 4.631370225715437,
+    "cn_spin_kick": 0.5252815396783418,
+    "cn_dodge": -1.348052392850182,
+    "cn_skipping_stone": 4.4959455451178725,
+    "cn_shadow_lessons": 2.180509640493873,
+    "cn_tackle": 5.431035827956272,
+    "cn_juggle": 6.089474420033798,
+    "cn_tumbling": -2.2486079534416863,
+    "cn_aim": -0.087209458160931,
+    "cn_shadow_sword": 2.4324845086625984,
+    "cn_duel": 6.306976964122616,
+    "cn_sling_rush": 4.7573224625891735,
+    "cn_acrobatics": -5.23315632722752,
+    "cn_three_geis": 2.628495168014004,
+    "cn_geis_path": 4.275451085555733,
+    "cn_air_dash": -1.0446725369098908,
+    "cn_tathlum": 0.4022645833600732,
+    "cn_weak_point": 2.8775187993719222,
+    "cn_brave_charge": 0.7334696272480602,
+    "cn_backstep": -1.754287003336881,
+    "cn_burst": -0.5192914286417252,
+    "cn_war_cry": 3.4908676484506205,
+    "cn_hail": 5.965270862797731,
+    "cn_red_branch_hunt": 2.1382874760769477,
+    "cn_boulder": 2.5871366662049438,
+    "cn_boat": 4.227086482576012,
+    "cn_false_eye": -3.5104179114657503,
+    "cn_knucklebones": 7.00456265553094,
+    "cn_stone_storm": -0.47418744621050846,
+    "cn_stone_pouch": 3.505606833371391,
+    "cn_geis_name": 15.86145142640711,
+    "cn_geis_challenge": -3.3016724996315383,
+    "cn_youthful_fury": -2.604642117400333,
+    "cn_shadow_secret": 14.967343703829302,
+    "cn_hundred_stones": 9.359716363842383,
+    "cn_predator": 4.056191486726622,
+    "cn_calm_mind": 2.6255695879907472,
+    "cn_spear_art": 3.9686305462932863,
+    "cn_valor": 0.8790389163053162,
+    "cn_mind_eye": 0.033094585500134,
+    "cn_bronze_boat": -2.0937967984488246
    },
    "q": {
-    "cn_false_eye": -0.4037199333406238,
-    "cn_brave_charge": 0.021759725077590865,
-    "cn_footprint": -0.4967351097939849,
-    "cn_shadow_sword": -0.6073031134140044,
-    "cn_pick_stones": -0.6091885342808883,
-    "cn_predator": -0.7477052685364315,
-    "cn_burst": -0.47955736012656797,
-    "cn_rune_bullet": 0.10408190249673076,
-    "cn_air_dash": -0.2304712196184752,
-    "cn_hail": 1.154094979390052,
-    "cn_boat": -0.43096754692124223,
-    "cn_knucklebones": -1.0121299861068693,
-    "cn_tathlum": -1.3810199330281148,
-    "cn_geis_challenge": 0.559528479839231,
-    "cn_geis_path": 1.0350123691548208,
-    "cn_tumbling": 0.859770527278682,
-    "cn_mind_eye": -1.3506796161359387,
-    "cn_ring_fist": 0.017829877707247716,
-    "cn_sling_rush": 0.09788813651285934,
-    "cn_geis_name": -2.451552646926681,
-    "cn_three_geis": -1.7973024973625358,
-    "cn_valor": -0.4603808769640946,
-    "cn_boulder": -0.6615606929464127,
-    "cn_red_branch_hunt": -0.03512078069743037,
-    "cn_bronze_boat": 0.06642947702449312,
-    "cn_acrobatics": -0.19688692339715488,
-    "cn_shadow_lessons": 1.5308527881459086,
-    "cn_volley": -1.3852286078128666,
-    "cn_duel": -0.03980435607624285,
-    "cn_training": -0.31208915078350863,
-    "cn_dodge": 0.7951139798585507
+    "cn_light_feet": 0.28700359199526654,
+    "cn_footprint": -0.41628213364734895,
+    "cn_feint": -1.1389561477329162,
+    "cn_geis_bind": -0.14081713460182604,
+    "cn_training": 0.3601063245273301,
+    "cn_ring_fist": -0.4482229728235828,
+    "cn_pick_stones": 1.0047726367843122,
+    "cn_rune_bullet": -1.6211014403853246,
+    "cn_volley": 1.3101859555465123,
+    "cn_spin_kick": -0.3751109373236806,
+    "cn_dodge": -0.9328014850602675,
+    "cn_skipping_stone": -0.1874484205005102,
+    "cn_shadow_lessons": -1.353389040589159,
+    "cn_tackle": -2.2457360770778685,
+    "cn_juggle": -0.4138687969676998,
+    "cn_tumbling": -0.5793170445753176,
+    "cn_aim": -0.9310651435689697,
+    "cn_shadow_sword": -0.03561715312326438,
+    "cn_duel": -1.0010453940089015,
+    "cn_sling_rush": -1.7335103385263482,
+    "cn_acrobatics": -2.2146540517936724,
+    "cn_three_geis": -1.3681123312747554,
+    "cn_geis_path": -1.1312240761167556,
+    "cn_air_dash": -1.2347539606362723,
+    "cn_tathlum": -1.2606560130613407,
+    "cn_weak_point": -1.3473773406586036,
+    "cn_brave_charge": 1.3212830561944846,
+    "cn_backstep": -1.5535126691252445,
+    "cn_burst": -0.12650954632051056,
+    "cn_war_cry": -1.3677924642036414,
+    "cn_hail": -0.8652370763590546,
+    "cn_red_branch_hunt": 3.1311820169509383,
+    "cn_boulder": 1.3621904071770112,
+    "cn_boat": -1.4528813239717813,
+    "cn_false_eye": -0.06169229337449849,
+    "cn_knucklebones": -0.8884341618333153,
+    "cn_stone_storm": -0.40308182068460396,
+    "cn_stone_pouch": -0.8553054551099415,
+    "cn_geis_name": -2.2656719830853937,
+    "cn_geis_challenge": -1.4388113540440974,
+    "cn_youthful_fury": 1.3757874852199778,
+    "cn_shadow_secret": -2.6012792261305253,
+    "cn_hundred_stones": 0.5907582258446301,
+    "cn_predator": -0.9318414345446797,
+    "cn_calm_mind": -0.6067523054650727,
+    "cn_spear_art": -0.39771952648034753,
+    "cn_valor": -1.428671830540883,
+    "cn_mind_eye": -0.025712764600786454,
+    "cn_bronze_boat": -0.39367986704697944
    },
    "pairs": [
     [
      "cn_pick_stones",
      "cn_footprint",
-     -1.2720486709763612
+     -0.5771870454120437
     ],
     [
      "cn_pick_stones",
      "cn_rune_bullet",
-     1.3302214438526616
+     -0.7271235726957145
     ],
     [
      "cn_pick_stones",
      "cn_geis_name",
-     -2.248371329660776
+     -1.700802349044124
     ],
     [
      "cn_pick_stones",
      "cn_tathlum",
-     -1.5324219263299355
+     1.0842877820654677
+    ],
+    [
+     "cn_pick_stones",
+     "cn_stone_storm",
+     -0.7175057230574312
+    ],
+    [
+     "cn_pick_stones",
+     "cn_shadow_secret",
+     1.9135168227331651
     ],
     [
      "cn_volley",
      "cn_footprint",
-     -2.226062240036344
+     0.331606095601713
     ],
     [
      "cn_volley",
      "cn_rune_bullet",
-     2.2219546563773322
+     2.251716639924129
     ],
     [
      "cn_volley",
      "cn_geis_name",
-     -0.534403965870904
+     -3.6203525860855437
     ],
     [
      "cn_volley",
      "cn_tathlum",
-     0.22212603786414287
+     2.695753446935936
+    ],
+    [
+     "cn_volley",
+     "cn_stone_storm",
+     4.049556046950379
+    ],
+    [
+     "cn_volley",
+     "cn_shadow_secret",
+     -2.682548610365951
     ],
     [
      "cn_hail",
      "cn_footprint",
-     0.1651916598254585
+     -1.6884843606809097
     ],
     [
      "cn_hail",
      "cn_geis_name",
-     -1.0862870492242422
+     1.8018032686245675
+    ],
+    [
+     "cn_hail",
+     "cn_shadow_secret",
+     -0.19851768608035786
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_tumbling",
+     1.6070982368730236
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_geis_path",
+     -1.4337088390891572
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_weak_point",
+     1.135148062547351
     ],
     [
      "cn_acrobatics",
      "cn_tumbling",
-     2.0810256847283033
+     2.411873220162868
     ],
     [
      "cn_acrobatics",
      "cn_geis_path",
-     -1.9712656266321313
+     -0.8284816240787299
+    ],
+    [
+     "cn_acrobatics",
+     "cn_weak_point",
+     3.559219326851843
     ],
     [
      "cn_knucklebones",
      "cn_footprint",
-     1.5547650603253673
+     -1.75367010797649
     ],
     [
      "cn_knucklebones",
      "cn_rune_bullet",
-     0.88863832080879
+     3.202016815193727
     ],
     [
      "cn_knucklebones",
      "cn_tumbling",
-     2.884390341412347
+     -0.29244844226344374
     ],
     [
      "cn_knucklebones",
      "cn_geis_name",
-     -1.3305059634957497
+     -1.9982200659244864
     ],
     [
      "cn_knucklebones",
      "cn_geis_path",
-     -1.6319795519403462
+     0.3755847255204096
     ],
     [
      "cn_knucklebones",
      "cn_tathlum",
-     1.0291027088433036
+     0.5714792869696836
+    ],
+    [
+     "cn_knucklebones",
+     "cn_weak_point",
+     -2.4476939920076495
+    ],
+    [
+     "cn_knucklebones",
+     "cn_stone_storm",
+     1.4178305544698062
+    ],
+    [
+     "cn_knucklebones",
+     "cn_shadow_secret",
+     -1.5041568337192266
     ],
     [
      "cn_footprint",
      "cn_training",
-     2.254907401721209
+     1.2719249009013172
     ],
     [
      "cn_footprint",
      "cn_sling_rush",
-     -0.12895484918252229
+     -0.34698450944611964
     ],
     [
      "cn_footprint",
      "cn_red_branch_hunt",
-     1.034418681973298
+     -0.9977441155218387
     ],
     [
      "cn_footprint",
      "cn_three_geis",
-     0.12071757726960862
-    ],
-    [
-     "cn_footprint",
-     "cn_bronze_boat",
-     0.15116043115789582
+     -0.8053170256915043
     ],
     [
      "cn_footprint",
      "cn_duel",
-     -1.0902575622362651
+     -0.05370514017449635
+    ],
+    [
+     "cn_footprint",
+     "cn_skipping_stone",
+     -1.0318331300746593
+    ],
+    [
+     "cn_footprint",
+     "cn_stone_pouch",
+     -0.1500236486093076
+    ],
+    [
+     "cn_footprint",
+     "cn_juggle",
+     -1.8965099824687421
+    ],
+    [
+     "cn_footprint",
+     "cn_light_feet",
+     -0.5731548629728107
+    ],
+    [
+     "cn_footprint",
+     "cn_spear_art",
+     -1.6076366554080521
+    ],
+    [
+     "cn_footprint",
+     "cn_hundred_stones",
+     0.23824228470459902
+    ],
+    [
+     "cn_footprint",
+     "cn_shadow_secret",
+     4.54951036662334
     ],
     [
      "cn_rune_bullet",
      "cn_red_branch_hunt",
-     1.1031904237843124
+     0.6364836473553178
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_stone_pouch",
+     -1.5614467987750127
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_juggle",
+     2.504139191992381
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_hundred_stones",
+     2.4434407845286987
+    ],
+    [
+     "cn_tumbling",
+     "cn_spin_kick",
+     2.3220135440727274
+    ],
+    [
+     "cn_tumbling",
+     "cn_juggle",
+     2.0153821190275014
     ],
     [
      "cn_geis_name",
      "cn_sling_rush",
-     0.86402726868758
+     3.6302829267670726
     ],
     [
      "cn_geis_name",
      "cn_red_branch_hunt",
-     -2.2346582976851015
+     -3.6306157186039156
     ],
     [
      "cn_geis_name",
      "cn_three_geis",
-     3.6940681357409875
-    ],
-    [
-     "cn_geis_name",
-     "cn_bronze_boat",
-     0.8513549978564512
+     1.5185323383672045
     ],
     [
      "cn_geis_name",
      "cn_duel",
-     -2.21779246913949
+     -1.6894422849406898
+    ],
+    [
+     "cn_geis_name",
+     "cn_skipping_stone",
+     1.7811008634590517
+    ],
+    [
+     "cn_geis_name",
+     "cn_stone_pouch",
+     -2.1307242404173197
+    ],
+    [
+     "cn_geis_name",
+     "cn_juggle",
+     -2.686722013861042
+    ],
+    [
+     "cn_geis_name",
+     "cn_spear_art",
+     -1.5976703594143227
+    ],
+    [
+     "cn_geis_name",
+     "cn_hundred_stones",
+     0.8684898372472574
     ],
     [
      "cn_geis_path",
      "cn_three_geis",
-     6.040665643073055
+     2.1666781674941142
+    ],
+    [
+     "cn_geis_path",
+     "cn_duel",
+     1.0872097739055875
+    ],
+    [
+     "cn_geis_path",
+     "cn_spin_kick",
+     -2.1784981782138866
+    ],
+    [
+     "cn_geis_path",
+     "cn_juggle",
+     -1.3623770086489047
     ],
     [
      "cn_geis_challenge",
      "cn_three_geis",
-     3.651765403708482
+     4.504140704801837
+    ],
+    [
+     "cn_geis_challenge",
+     "cn_duel",
+     3.268979920297923
+    ],
+    [
+     "cn_sling_rush",
+     "cn_shadow_secret",
+     1.281205829455771
     ],
     [
      "cn_red_branch_hunt",
      "cn_tathlum",
-     1.5344898968863079
+     -0.38908040813402667
     ],
     [
-     "cn_volley",
-     "cn_knucklebones",
-     -2.570896125453986
+     "cn_red_branch_hunt",
+     "cn_stone_storm",
+     2.0077884559378254
     ],
     [
-     "cn_knucklebones",
-     "cn_boulder",
-     -2.756841595061748
+     "cn_red_branch_hunt",
+     "cn_shadow_secret",
+     -4.262057429909623
     ],
     [
-     "cn_pick_stones",
-     "cn_knucklebones",
-     0.6156421310872869
+     "cn_tathlum",
+     "cn_stone_pouch",
+     -0.41887368838202543
+    ],
+    [
+     "cn_tathlum",
+     "cn_juggle",
+     4.399091092562279
+    ],
+    [
+     "cn_tathlum",
+     "cn_hundred_stones",
+     1.4539081593017626
+    ],
+    [
+     "cn_three_geis",
+     "cn_shadow_secret",
+     -4.82677822084801
+    ],
+    [
+     "cn_duel",
+     "cn_shadow_secret",
+     0.13912557881321672
+    ],
+    [
+     "cn_spin_kick",
+     "cn_weak_point",
+     2.2109020575515084
+    ],
+    [
+     "cn_skipping_stone",
+     "cn_shadow_secret",
+     -2.1242025081708427
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_stone_storm",
+     0.8992892391875728
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_shadow_secret",
+     -0.7505499086140315
+    ],
+    [
+     "cn_weak_point",
+     "cn_juggle",
+     0.09832866227560559
+    ],
+    [
+     "cn_juggle",
+     "cn_stone_storm",
+     -0.20165471759623707
+    ],
+    [
+     "cn_juggle",
+     "cn_shadow_secret",
+     0.6451911344496433
+    ],
+    [
+     "cn_spear_art",
+     "cn_shadow_secret",
+     -4.351690835672328
+    ],
+    [
+     "cn_stone_storm",
+     "cn_hundred_stones",
+     3.251808982048216
+    ],
+    [
+     "cn_hundred_stones",
+     "cn_shadow_secret",
+     -1.9564494447327787
     ]
    ],
-   "size2": -0.08253545106192184,
-   "r2": 0.8747272150634144,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.08584404571969644,
+   "r2": 0.7904259905938023,
+   "lambda": 3,
+   "n": 600,
+   "asc": 10
   },
   {
    "act": 2,
-   "b0": 43.720030900523184,
+   "b0": 45.56320610856926,
    "w": {
-    "cn_defend": -1.1262635489992603,
-    "cn_geis_path": 1.5710899309194548,
-    "cn_geis_challenge": -4.850619277579337,
-    "cn_salmon_leap": 1.9462546655458204,
-    "cn_strike": -0.6724004015348128,
-    "cn_three_geis": 1.7719177143374292,
-    "cn_sling": 4.612526994098316,
-    "cn_air_dash": -0.23574834371548667,
-    "cn_sling_rush": 3.141345612908335,
-    "cn_mind_eye": 1.683095280016288,
-    "cn_pick_stones": 4.115221620402606,
-    "cn_tumbling": 0.18758056293292477,
-    "cn_ring_fist": 6.9809783971693244,
-    "cn_acrobatics": -2.2312231182272098,
-    "cn_knucklebones": 9.683668003814438,
-    "cn_footprint": 0.07494382646171685,
-    "cn_dodge": 1.6694554287936993,
-    "cn_false_eye": -0.04100065161780165,
-    "cn_rune_bullet": 0.411485130343679,
-    "cn_volley": 11.563080913379713,
-    "cn_shadow_lessons": 9.154499620938662,
-    "cn_burst": 2.379141745655217,
-    "cn_brave_charge": 3.7776080228071818,
-    "cn_predator": 4.862881687703449,
-    "cn_bronze_boat": 1.3055630285487867,
-    "cn_red_branch_hunt": 12.233898626779173,
-    "cn_duel": 6.886727817863183,
-    "cn_training": 3.298133794359274,
-    "cn_hail": 4.109219701723492,
-    "cn_boulder": 3.6232445172114955,
-    "cn_valor": 2.0292381886666857,
-    "cn_boat": 6.423860005931124,
-    "cn_tathlum": 1.8410781311622848,
-    "cn_geis_name": 10.432406232015744,
-    "cn_shadow_sword": 3.699637149552412
+    "cn_defend": -1.3211479349492756,
+    "cn_stone_pouch": 2.6202714120995276,
+    "cn_shadow_secret": 10.13036180360136,
+    "cn_salmon_leap": -0.42254889298188814,
+    "cn_strike": -0.9526012512218412,
+    "cn_sling": 3.5712535418263536,
+    "cn_war_cry": 0.4641197280717106,
+    "cn_boat": 1.4759063393855094,
+    "cn_calm_mind": 1.9446346239883652,
+    "cn_predator": -0.0699450495635323,
+    "cn_spear_art": 2.2021506894799883,
+    "cn_ring_fist": 4.84743217041915,
+    "cn_acrobatics": -4.888412343088763,
+    "cn_backstep": -0.20977697734343495,
+    "cn_volley": 4.892277244278549,
+    "cn_knucklebones": 6.450554977717042,
+    "cn_brave_charge": 0.36799988722487786,
+    "cn_mind_eye": 0.7490198870434944,
+    "cn_youthful_fury": 0.137121620685462,
+    "cn_stone_storm": -0.03930964135042624,
+    "cn_juggle": 4.623874352338848,
+    "cn_spin_kick": -0.2441849905860833,
+    "cn_shadow_sword": -0.8277484270700212,
+    "cn_feint": 2.394677265423981,
+    "cn_tumbling": -0.8033109619699159,
+    "cn_geis_path": 3.365282503927376,
+    "cn_footprint": -1.75685152465154,
+    "cn_duel": 3.7986503199291968,
+    "cn_hundred_stones": 7.999236118403437,
+    "cn_geis_bind": 1.024417990192026,
+    "cn_tathlum": 1.0210990437598984,
+    "cn_light_feet": -1.0033624623015533,
+    "cn_rune_bullet": 0.47108637416621085,
+    "cn_red_branch_hunt": 8.508939956011696,
+    "cn_geis_name": 12.106637141585189,
+    "cn_training": 2.0013929201851117,
+    "cn_three_geis": -1.5786391926747756,
+    "cn_skipping_stone": 3.7206591511965956,
+    "cn_hail": 1.94309272723835,
+    "cn_pick_stones": 1.303857656099036,
+    "cn_tackle": 1.9314583486282695,
+    "cn_false_eye": -0.18058503155628336,
+    "cn_bronze_boat": -0.7138393291227005,
+    "cn_dodge": -0.4668681482118343,
+    "cn_burst": 1.9093418225330312,
+    "cn_aim": 0.624176666492921,
+    "cn_boulder": 1.046646601956313,
+    "cn_weak_point": 2.1757230494722957,
+    "cn_valor": 0.0067648797251650015,
+    "cn_geis_challenge": 0.11903157875063596,
+    "cn_sling_rush": 1.4528501250385149,
+    "cn_air_dash": -1.6232804525178928,
+    "cn_shadow_lessons": 2.9408705696468447
    },
    "q": {
-    "cn_geis_path": -0.02516682078909927,
-    "cn_geis_challenge": 0.7863236440343577,
-    "cn_three_geis": -0.2692321292699229,
-    "cn_air_dash": 0.41137623403087614,
-    "cn_sling_rush": -0.12452811791883714,
-    "cn_mind_eye": -0.4312106846374585,
-    "cn_pick_stones": -0.2972295599103566,
-    "cn_tumbling": -0.20137533923538717,
-    "cn_ring_fist": -0.3961001564321692,
-    "cn_acrobatics": 0.030847600590397935,
-    "cn_knucklebones": -0.6717459748379992,
-    "cn_footprint": 0.01749402008785225,
-    "cn_dodge": -0.5798528544741572,
-    "cn_false_eye": 0.07128706177333144,
-    "cn_rune_bullet": 0.12865349894657702,
-    "cn_volley": -1.198189897256869,
-    "cn_shadow_lessons": -1.0051002685397497,
-    "cn_burst": 0.4221216312721264,
-    "cn_brave_charge": -0.5019452744519699,
-    "cn_predator": -1.2084304916901798,
-    "cn_bronze_boat": 0.4046893883539533,
-    "cn_red_branch_hunt": -0.4331009363221281,
-    "cn_duel": -0.24995746588264392,
-    "cn_training": -0.08869725209111709,
-    "cn_hail": -0.27997955012756565,
-    "cn_boulder": -0.2722717428384672,
-    "cn_valor": -0.1573304946705023,
-    "cn_boat": -0.5124673113421013,
-    "cn_tathlum": -0.523795850545094,
-    "cn_geis_name": -1.1683569382471748,
-    "cn_shadow_sword": -0.11839829692428934
+    "cn_stone_pouch": -0.6485418453147815,
+    "cn_shadow_secret": -0.9537800711173157,
+    "cn_war_cry": -0.03760045481289093,
+    "cn_boat": -0.06750733059587573,
+    "cn_calm_mind": -0.05162159424297275,
+    "cn_predator": 0.39664437201873953,
+    "cn_spear_art": -0.7734663972381294,
+    "cn_ring_fist": -1.1089856664053135,
+    "cn_acrobatics": -0.26769913034720094,
+    "cn_backstep": -1.154584042638362,
+    "cn_volley": -0.18780544264291016,
+    "cn_knucklebones": -0.8414217027949249,
+    "cn_brave_charge": -0.1325083212627183,
+    "cn_mind_eye": -0.024734127817200167,
+    "cn_youthful_fury": -0.11874228039945846,
+    "cn_stone_storm": -0.23935340651504877,
+    "cn_juggle": 0.06824866830456701,
+    "cn_spin_kick": -0.15640084391144754,
+    "cn_shadow_sword": 0.6387416985889727,
+    "cn_feint": -0.7804942931795619,
+    "cn_tumbling": -0.3148514411074454,
+    "cn_geis_path": -0.9435285435358944,
+    "cn_footprint": 0.12619290792683582,
+    "cn_duel": 0.6965526182574854,
+    "cn_hundred_stones": -0.48100830010631657,
+    "cn_geis_bind": 0.5653577446907307,
+    "cn_tathlum": -0.2934054602868482,
+    "cn_light_feet": 1.0849532964193163,
+    "cn_rune_bullet": 0.12674407337924737,
+    "cn_red_branch_hunt": -0.4784345697659402,
+    "cn_geis_name": -2.1241668890157377,
+    "cn_training": -0.34420226796157777,
+    "cn_three_geis": 0.12607427993107648,
+    "cn_skipping_stone": -0.34230923374225264,
+    "cn_hail": -0.46881622966017134,
+    "cn_pick_stones": -0.03349649765195259,
+    "cn_tackle": -1.2048579049268011,
+    "cn_false_eye": -0.28951388778511167,
+    "cn_bronze_boat": -0.22675396490577396,
+    "cn_dodge": 0.7056941736825257,
+    "cn_burst": -0.23753157834514713,
+    "cn_aim": -0.12787515190431603,
+    "cn_boulder": 0.1550121240192634,
+    "cn_weak_point": -0.8001479485527221,
+    "cn_valor": -0.47742361829111535,
+    "cn_geis_challenge": -1.1439677800038321,
+    "cn_sling_rush": -0.4933248167293219,
+    "cn_air_dash": -0.13468507220288936,
+    "cn_shadow_lessons": 0.9946693266481502
    },
    "pairs": [
     [
      "cn_pick_stones",
      "cn_footprint",
-     -0.29182276264544593
+     -0.06453582267737117
     ],
     [
      "cn_pick_stones",
      "cn_rune_bullet",
-     0.6088419764817742
+     -1.4825778646037655
     ],
     [
      "cn_pick_stones",
      "cn_geis_name",
-     -0.21811159248130055
+     -0.39156744156948203
     ],
     [
      "cn_pick_stones",
      "cn_tathlum",
-     0.840133649141738
+     -1.5376458388666605
+    ],
+    [
+     "cn_pick_stones",
+     "cn_stone_storm",
+     0.44283923981014395
+    ],
+    [
+     "cn_pick_stones",
+     "cn_shadow_secret",
+     -0.30813077190108645
     ],
     [
      "cn_volley",
      "cn_footprint",
-     0.4063945831990105
+     0.26981632720649285
     ],
     [
      "cn_volley",
      "cn_rune_bullet",
-     1.2117045189363094
+     1.3003062682537003
     ],
     [
      "cn_volley",
      "cn_geis_name",
-     0.15640373641901256
+     -0.9675032381442539
     ],
     [
      "cn_volley",
      "cn_tathlum",
-     0.8845311382739092
+     0.23405090675437384
+    ],
+    [
+     "cn_volley",
+     "cn_stone_storm",
+     -0.5038061484306013
+    ],
+    [
+     "cn_volley",
+     "cn_shadow_secret",
+     -0.7614347048482651
     ],
     [
      "cn_hail",
      "cn_footprint",
-     -0.029628957162550543
+     -0.3827532614292608
     ],
     [
      "cn_hail",
      "cn_geis_name",
-     -0.00710134866469632
+     0.2985205124447567
+    ],
+    [
+     "cn_hail",
+     "cn_shadow_secret",
+     0.4402070635815644
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_tumbling",
+     0.7158554136254709
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_geis_path",
+     -0.12720108847708522
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_weak_point",
+     0.12437793729938623
     ],
     [
      "cn_acrobatics",
      "cn_tumbling",
-     1.4126621050471517
+     1.2132822414471829
     ],
     [
      "cn_acrobatics",
      "cn_geis_path",
-     -0.7070562690461982
+     -1.2371566707001838
+    ],
+    [
+     "cn_acrobatics",
+     "cn_weak_point",
+     1.5595175129371723
     ],
     [
      "cn_knucklebones",
      "cn_footprint",
-     -0.5499133678041177
+     -0.1519183351403026
     ],
     [
      "cn_knucklebones",
      "cn_rune_bullet",
-     0.9710636478408287
+     1.3078448087413506
     ],
     [
      "cn_knucklebones",
      "cn_tumbling",
-     0.8016417079838546
+     0.2011141327503708
     ],
     [
      "cn_knucklebones",
      "cn_geis_name",
-     0.033543125396935235
+     -0.05005024090323513
     ],
     [
      "cn_knucklebones",
      "cn_geis_path",
-     0.06714981717019207
+     -0.3287581601948747
     ],
     [
      "cn_knucklebones",
      "cn_tathlum",
-     0.49788242692609436
+     1.0607983445554594
+    ],
+    [
+     "cn_knucklebones",
+     "cn_weak_point",
+     -0.17781110280685253
+    ],
+    [
+     "cn_knucklebones",
+     "cn_stone_storm",
+     0.5470246542172298
+    ],
+    [
+     "cn_knucklebones",
+     "cn_shadow_secret",
+     -1.4827574453499188
     ],
     [
      "cn_footprint",
      "cn_training",
-     1.1265595484952684
+     0.4793168880164884
     ],
     [
      "cn_footprint",
      "cn_sling_rush",
-     0.2847019171065056
+     0.227753624629025
     ],
     [
      "cn_footprint",
      "cn_red_branch_hunt",
-     -0.13358565928925012
+     0.35593004132436323
     ],
     [
      "cn_footprint",
      "cn_three_geis",
-     -0.09908612350072557
-    ],
-    [
-     "cn_footprint",
-     "cn_bronze_boat",
-     0.6541924493659049
+     0.6160900031861636
     ],
     [
      "cn_footprint",
      "cn_duel",
-     0.10024860753029294
+     -0.07731077468500859
+    ],
+    [
+     "cn_footprint",
+     "cn_skipping_stone",
+     0.14237571045041925
+    ],
+    [
+     "cn_footprint",
+     "cn_stone_pouch",
+     -0.21104549962757338
+    ],
+    [
+     "cn_footprint",
+     "cn_juggle",
+     -0.6674617173186974
+    ],
+    [
+     "cn_footprint",
+     "cn_light_feet",
+     -0.32837566035465904
+    ],
+    [
+     "cn_footprint",
+     "cn_spear_art",
+     -0.05496940705129016
+    ],
+    [
+     "cn_footprint",
+     "cn_hundred_stones",
+     -0.6980025494447585
+    ],
+    [
+     "cn_footprint",
+     "cn_shadow_secret",
+     1.2053291701301971
     ],
     [
      "cn_rune_bullet",
      "cn_red_branch_hunt",
-     0.8804222890411956
+     -0.5881344189616162
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_stone_pouch",
+     0.6375049268843315
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_juggle",
+     0.5201215245826185
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_hundred_stones",
+     0.07327634443881835
+    ],
+    [
+     "cn_tumbling",
+     "cn_spin_kick",
+     1.1580388711159562
+    ],
+    [
+     "cn_tumbling",
+     "cn_juggle",
+     1.5929500376096393
     ],
     [
      "cn_geis_name",
      "cn_sling_rush",
-     0.3769907738916906
+     1.1408375881550068
     ],
     [
      "cn_geis_name",
      "cn_red_branch_hunt",
-     -0.5948917682037698
+     -1.3048198418363761
     ],
     [
      "cn_geis_name",
      "cn_three_geis",
-     2.057863547537253
-    ],
-    [
-     "cn_geis_name",
-     "cn_bronze_boat",
-     -0.6749069820452565
+     1.81863247245821
     ],
     [
      "cn_geis_name",
      "cn_duel",
-     -0.9483077675842128
+     0.23650413013787625
+    ],
+    [
+     "cn_geis_name",
+     "cn_skipping_stone",
+     -1.4103094418609288
+    ],
+    [
+     "cn_geis_name",
+     "cn_stone_pouch",
+     -0.6900599685705658
+    ],
+    [
+     "cn_geis_name",
+     "cn_juggle",
+     -1.067755282067919
+    ],
+    [
+     "cn_geis_name",
+     "cn_spear_art",
+     -0.2810745349854561
+    ],
+    [
+     "cn_geis_name",
+     "cn_hundred_stones",
+     -0.5569379241644128
     ],
     [
      "cn_geis_path",
      "cn_three_geis",
-     1.6460455620155918
+     1.716814185984235
+    ],
+    [
+     "cn_geis_path",
+     "cn_duel",
+     0.7213049088679345
+    ],
+    [
+     "cn_geis_path",
+     "cn_spin_kick",
+     -0.13542117003249485
+    ],
+    [
+     "cn_geis_path",
+     "cn_juggle",
+     -1.1740054419717423
     ],
     [
      "cn_geis_challenge",
      "cn_three_geis",
-     1.7857208016583492
+     0.6862836438132599
+    ],
+    [
+     "cn_geis_challenge",
+     "cn_duel",
+     1.1424782828051865
+    ],
+    [
+     "cn_sling_rush",
+     "cn_shadow_secret",
+     -0.17330082401993385
     ],
     [
      "cn_red_branch_hunt",
      "cn_tathlum",
-     1.65091614452308
+     0.143961670809908
     ],
     [
-     "cn_volley",
-     "cn_knucklebones",
-     -1.7008363386836245
-    ],
-    [
-     "cn_volley",
-     "cn_boat",
-     -0.8877180376089403
-    ],
-    [
-     "cn_volley",
-     "cn_duel",
-     -1.4491139209576713
-    ],
-    [
-     "cn_volley",
-     "cn_tumbling",
-     -0.8168354952398311
-    ],
-    [
-     "cn_geis_name",
-     "cn_predator",
-     -1.3095742319426453
-    ],
-    [
-     "cn_ring_fist",
      "cn_red_branch_hunt",
-     -1.210448049559634
+     "cn_stone_storm",
+     -0.26787573417880334
     ],
     [
-     "cn_knucklebones",
+     "cn_red_branch_hunt",
+     "cn_shadow_secret",
+     -2.5300689240377072
+    ],
+    [
+     "cn_tathlum",
+     "cn_stone_pouch",
+     1.4625603023361562
+    ],
+    [
+     "cn_tathlum",
+     "cn_juggle",
+     0.25184314394364193
+    ],
+    [
+     "cn_tathlum",
+     "cn_hundred_stones",
+     2.278289365696384
+    ],
+    [
      "cn_three_geis",
-     -1.1270955400753808
+     "cn_shadow_secret",
+     0.1957831359617014
+    ],
+    [
+     "cn_duel",
+     "cn_shadow_secret",
+     -1.6786622345568567
+    ],
+    [
+     "cn_spin_kick",
+     "cn_weak_point",
+     0.9264562662002266
+    ],
+    [
+     "cn_skipping_stone",
+     "cn_shadow_secret",
+     -0.9793776483454165
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_stone_storm",
+     0.14135236847092136
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_shadow_secret",
+     0.15143245271638525
+    ],
+    [
+     "cn_weak_point",
+     "cn_juggle",
+     2.0965371017397567
+    ],
+    [
+     "cn_juggle",
+     "cn_stone_storm",
+     -0.5829764541809893
+    ],
+    [
+     "cn_juggle",
+     "cn_shadow_secret",
+     -0.4973799043047487
+    ],
+    [
+     "cn_spear_art",
+     "cn_shadow_secret",
+     -0.7526347893483475
+    ],
+    [
+     "cn_stone_storm",
+     "cn_hundred_stones",
+     0.796333961060216
+    ],
+    [
+     "cn_hundred_stones",
+     "cn_shadow_secret",
+     0.3391129828973372
+    ],
+    [
+     "cn_volley",
+     "cn_weak_point",
+     -1.341782962941768
     ],
     [
      "cn_acrobatics",
-     "cn_sling_rush",
-     0.4979430076261701
-    ],
-    [
-     "cn_rune_bullet",
      "cn_geis_name",
-     -0.6228584956264995
+     1.3741857615930095
     ],
     [
-     "cn_volley",
-     "cn_ring_fist",
-     -1.328560614928633
-    ],
-    [
-     "cn_ring_fist",
-     "cn_valor",
-     -1.5890459281257654
-    ],
-    [
-     "cn_volley",
-     "cn_red_branch_hunt",
-     -1.3473803066410548
-    ],
-    [
-     "cn_boat",
-     "cn_duel",
-     -1.789296788080583
-    ],
-    [
-     "cn_ring_fist",
-     "cn_boat",
-     -0.8026073433970649
-    ],
-    [
-     "cn_knucklebones",
-     "cn_sling_rush",
-     -0.6260460491701281
-    ],
-    [
-     "cn_shadow_sword",
      "cn_geis_name",
-     -0.8454261492435861
+     "cn_weak_point",
+     -1.876077242668235
     ],
     [
-     "cn_dodge",
-     "cn_tathlum",
-     0.19072965719649507
+     "cn_acrobatics",
+     "cn_juggle",
+     1.0486674887427527
     ],
     [
-     "cn_boulder",
-     "cn_tathlum",
-     -1.3032750551092083
-    ],
-    [
-     "cn_pick_stones",
-     "cn_red_branch_hunt",
-     0.984545719036754
-    ],
-    [
-     "cn_dodge",
      "cn_brave_charge",
-     0.3537658886046927
+     "cn_footprint",
+     0.7233628669389813
     ],
     [
-     "cn_ring_fist",
-     "cn_rune_bullet",
-     -0.2569409405980783
+     "cn_volley",
+     "cn_knucklebones",
+     -1.676122039114694
     ],
     [
      "cn_geis_name",
-     "cn_burst",
-     0.9342306534266733
+     "cn_tathlum",
+     -1.8530911227676263
     ],
     [
-     "cn_brave_charge",
+     "cn_stone_pouch",
+     "cn_weak_point",
+     -1.3722182387920474
+    ],
+    [
+     "cn_juggle",
+     "cn_hundred_stones",
+     -1.9187680706196482
+    ],
+    [
      "cn_red_branch_hunt",
-     -0.5683385881717697
-    ],
-    [
-     "cn_acrobatics",
-     "cn_ring_fist",
-     -0.3291973461734324
-    ],
-    [
-     "cn_boulder",
-     "cn_rune_bullet",
-     -1.2860242090607041
-    ],
-    [
-     "cn_predator",
-     "cn_red_branch_hunt",
-     -1.2060070193361678
-    ],
-    [
-     "cn_shadow_sword",
-     "cn_tathlum",
-     -1.3543124848761625
-    ],
-    [
-     "cn_ring_fist",
-     "cn_boulder",
-     -1.1456433962057457
-    ],
-    [
-     "cn_ring_fist",
-     "cn_geis_path",
-     0.9516539407317258
-    ],
-    [
-     "cn_pick_stones",
-     "cn_geis_challenge",
-     -1.2057149105549245
-    ]
-   ],
-   "size2": -0.025549056974220483,
-   "r2": 0.8937190926106735,
-   "lambda": 1,
-   "n": 600
-  },
-  {
-   "act": 3,
-   "b0": 23.19131764110907,
-   "w": {
-    "cn_sling_rush": 1.7290424257936574,
-    "cn_red_branch_hunt": 9.611718944094115,
-    "cn_defend": -0.5460183752983291,
-    "cn_strike": -0.2235790626958575,
-    "cn_brave_charge": 1.5648647374203593,
-    "cn_air_dash": -0.19374663351448354,
-    "cn_sling": 2.84794645488306,
-    "cn_tathlum": 1.9335175105929077,
-    "cn_footprint": -0.19650512008802415,
-    "cn_shadow_sword": 2.160941768587837,
-    "cn_predator": 1.4978586871148254,
-    "cn_burst": 3.9511636021532297,
-    "cn_volley": 5.7060536893714175,
-    "cn_dodge": 1.055290697255265,
-    "cn_training": 1.2843348644190662,
-    "cn_rune_bullet": 0.13244887724697663,
-    "cn_salmon_leap": 0.3409339330032944,
-    "cn_bronze_boat": 2.2886110668334076,
-    "cn_hail": 2.02153391087469,
-    "cn_geis_name": 7.476728449173413,
-    "cn_knucklebones": 5.027394924397734,
-    "cn_duel": 4.4941726469027365,
-    "cn_false_eye": -0.6617664775393935,
-    "cn_acrobatics": -2.3846389431698585,
-    "cn_three_geis": 0.36662924286892346,
-    "cn_ring_fist": 3.1609862310488523,
-    "cn_boulder": 1.8535583931064772,
-    "cn_tumbling": -1.0832078930981244,
-    "cn_geis_path": 0.774919552820801,
-    "cn_geis_challenge": -2.8221087715654622,
-    "cn_mind_eye": 0.32056398565387606,
-    "cn_pick_stones": 1.9230022154754742,
-    "cn_boat": 2.841326449985173,
-    "cn_valor": 2.9037525694800457,
-    "cn_shadow_lessons": 1.4318950501169978
-   },
-   "q": {
-    "cn_sling_rush": -0.16919180808935882,
-    "cn_red_branch_hunt": -0.17966740142798368,
-    "cn_brave_charge": -0.16948547503793004,
-    "cn_air_dash": 0.0348240804136558,
-    "cn_tathlum": -0.45424136329502457,
-    "cn_footprint": -0.12440095363616561,
-    "cn_shadow_sword": -0.3065533244504682,
-    "cn_predator": -0.19520304056541185,
-    "cn_burst": -0.23763883284573273,
-    "cn_volley": -0.396494867427982,
-    "cn_dodge": -0.09730009983071519,
-    "cn_training": -0.5777445343987502,
-    "cn_rune_bullet": 0.0065935756162006365,
-    "cn_bronze_boat": -0.3556949949787057,
-    "cn_hail": -0.036570347449760884,
-    "cn_geis_name": -0.4562096001227757,
-    "cn_knucklebones": -0.1706129407137151,
-    "cn_duel": -0.17192724068164153,
-    "cn_false_eye": -0.1179587566549785,
-    "cn_acrobatics": 0.10593219106884734,
-    "cn_three_geis": -0.16437614002188172,
-    "cn_ring_fist": -0.16462192646356977,
-    "cn_boulder": -0.06069049139490708,
-    "cn_tumbling": -0.005556929244685572,
-    "cn_geis_path": -0.05043538508061898,
-    "cn_geis_challenge": 0.704665613654238,
-    "cn_mind_eye": -0.42883516086796913,
-    "cn_pick_stones": -0.006336443926002613,
-    "cn_boat": -0.37565863368017316,
-    "cn_valor": -0.8776423829949733,
-    "cn_shadow_lessons": 0.04460850695982045
-   },
-   "pairs": [
-    [
-     "cn_pick_stones",
-     "cn_footprint",
-     -0.048630374077297873
-    ],
-    [
-     "cn_pick_stones",
-     "cn_rune_bullet",
-     0.062377342154421825
-    ],
-    [
-     "cn_pick_stones",
-     "cn_geis_name",
-     -0.04650683007557503
-    ],
-    [
-     "cn_pick_stones",
-     "cn_tathlum",
-     0.08603116295826502
-    ],
-    [
-     "cn_volley",
-     "cn_footprint",
-     0.13514439965117034
-    ],
-    [
-     "cn_volley",
-     "cn_rune_bullet",
-     0.8372082664376069
-    ],
-    [
-     "cn_volley",
-     "cn_geis_name",
-     -0.23597949090967973
-    ],
-    [
-     "cn_volley",
-     "cn_tathlum",
-     0.39132636507557694
-    ],
-    [
-     "cn_hail",
-     "cn_footprint",
-     -0.14185790551330335
-    ],
-    [
-     "cn_hail",
-     "cn_geis_name",
-     0.02895353935325301
-    ],
-    [
-     "cn_acrobatics",
-     "cn_tumbling",
-     0.5992116900875287
-    ],
-    [
-     "cn_acrobatics",
-     "cn_geis_path",
-     0.01882570991173678
-    ],
-    [
-     "cn_knucklebones",
-     "cn_footprint",
-     0.09798150734645672
-    ],
-    [
-     "cn_knucklebones",
-     "cn_rune_bullet",
-     0.785473176611577
-    ],
-    [
-     "cn_knucklebones",
-     "cn_tumbling",
-     0.2282810009664446
-    ],
-    [
-     "cn_knucklebones",
-     "cn_geis_name",
-     -0.3282380665637862
-    ],
-    [
-     "cn_knucklebones",
-     "cn_geis_path",
-     0.0402732220987572
-    ],
-    [
-     "cn_knucklebones",
-     "cn_tathlum",
-     0.25896101409538713
-    ],
-    [
-     "cn_footprint",
-     "cn_training",
-     1.0659906932594359
-    ],
-    [
-     "cn_footprint",
-     "cn_sling_rush",
-     0.038202845803701674
-    ],
-    [
-     "cn_footprint",
-     "cn_red_branch_hunt",
-     -0.04179178127076042
-    ],
-    [
-     "cn_footprint",
-     "cn_three_geis",
-     0.3005545567345467
-    ],
-    [
-     "cn_footprint",
-     "cn_bronze_boat",
-     0.1248481441939632
-    ],
-    [
-     "cn_footprint",
      "cn_duel",
-     -0.3017794124123001
+     -1.8486266150140365
     ],
     [
-     "cn_rune_bullet",
-     "cn_red_branch_hunt",
-     -0.020602927460324827
+     "cn_footprint",
+     "cn_stone_storm",
+     0.8098090203966608
     ],
     [
+     "cn_ring_fist",
      "cn_geis_name",
-     "cn_sling_rush",
-     0.23300016542672564
+     -0.9579679613890815
     ],
     [
-     "cn_geis_name",
-     "cn_red_branch_hunt",
-     -0.7884023948932121
+     "cn_knucklebones",
+     "cn_juggle",
+     -1.450560267632327
     ],
     [
-     "cn_geis_name",
-     "cn_three_geis",
-     2.1241420685283985
+     "cn_stone_pouch",
+     "cn_juggle",
+     -1.789598136277811
     ],
     [
-     "cn_geis_name",
-     "cn_bronze_boat",
-     -0.4444206514043321
-    ],
-    [
-     "cn_geis_name",
-     "cn_duel",
-     -0.5278399477295379
-    ],
-    [
-     "cn_geis_path",
-     "cn_three_geis",
-     1.0104533737640202
+     "cn_acrobatics",
+     "cn_shadow_secret",
+     -1.8875441858832376
     ],
     [
      "cn_geis_challenge",
-     "cn_three_geis",
-     0.12079992146119702
+     "cn_juggle",
+     -1.2001976867899606
     ],
     [
-     "cn_red_branch_hunt",
-     "cn_tathlum",
-     0.5485540694999727
+     "cn_spin_kick",
+     "cn_juggle",
+     -1.6114707086931233
     ],
     [
      "cn_volley",
-     "cn_duel",
-     -0.8096602136021481
+     "cn_juggle",
+     -0.5127633200025218
     ],
     [
-     "cn_knucklebones",
-     "cn_bronze_boat",
-     -0.8377060649162269
+     "cn_boulder",
+     "cn_geis_name",
+     -1.3240729680997405
+    ],
+    [
+     "cn_geis_name",
+     "cn_geis_path",
+     0.7857970072285873
+    ],
+    [
+     "cn_acrobatics",
+     "cn_spin_kick",
+     0.5235406238872224
+    ],
+    [
+     "cn_footprint",
+     "cn_weak_point",
+     1.0687714975827431
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_geis_name",
+     -1.2844547236807875
+    ],
+    [
+     "cn_tathlum",
+     "cn_stone_storm",
+     -0.6439323639233901
     ],
     [
      "cn_air_dash",
-     "cn_predator",
-     0.6768919408193634
-    ],
-    [
-     "cn_knucklebones",
-     "cn_shadow_lessons",
-     1.095755339058664
-    ],
-    [
-     "cn_rune_bullet",
-     "cn_geis_name",
-     -0.3296926666987211
-    ],
-    [
-     "cn_geis_path",
-     "cn_red_branch_hunt",
-     -0.6031416033840045
-    ],
-    [
-     "cn_hail",
-     "cn_three_geis",
-     -0.5604658373607531
-    ],
-    [
-     "cn_acrobatics",
-     "cn_burst",
-     -0.5427156849596021
+     "cn_shadow_secret",
+     1.3457945295617133
     ],
     [
      "cn_pick_stones",
-     "cn_burst",
-     0.986917256268393
-    ],
-    [
-     "cn_geis_name",
-     "cn_burst",
-     0.20156898551798577
-    ],
-    [
-     "cn_mind_eye",
-     "cn_tathlum",
-     0.931008737368435
-    ],
-    [
-     "cn_predator",
-     "cn_sling_rush",
-     0.33688565827506534
-    ],
-    [
-     "cn_acrobatics",
-     "cn_boulder",
-     0.5149579326997507
-    ],
-    [
-     "cn_brave_charge",
-     "cn_geis_path",
-     -0.49233619066184253
+     "cn_spin_kick",
+     -0.5245986620869945
     ],
     [
      "cn_volley",
-     "cn_three_geis",
-     -0.4770437863355806
-    ],
-    [
-     "cn_false_eye",
-     "cn_training",
-     0.717493707829494
-    ],
-    [
-     "cn_knucklebones",
-     "cn_mind_eye",
-     0.5617224885371527
+     "cn_sling_rush",
+     -1.115544101514467
     ],
     [
      "cn_red_branch_hunt",
-     "cn_duel",
-     -0.6142719042188818
+     "cn_skipping_stone",
+     -1.0161130294678953
+    ],
+    [
+     "cn_boulder",
+     "cn_stone_storm",
+     -0.3832592846331259
+    ],
+    [
+     "cn_pick_stones",
+     "cn_red_branch_hunt",
+     1.1171433927037828
+    ]
+   ],
+   "size2": 0.013310375588688228,
+   "r2": 0.7581904833785773,
+   "lambda": 3,
+   "n": 600,
+   "asc": 10
+  },
+  {
+   "act": 3,
+   "b0": 37.59173905369924,
+   "w": {
+    "cn_geis_name": 7.555782205878234,
+    "cn_defend": -1.770917839256346,
+    "cn_geis_path": 1.0362614057137904,
+    "cn_sling": 1.7710683539602987,
+    "cn_hail": 0.8131617120000053,
+    "cn_strike": -1.8534912716221674,
+    "cn_light_feet": -0.46249107205790213,
+    "cn_shadow_secret": 3.52936108380044,
+    "cn_duel": 2.098394411372426,
+    "cn_spin_kick": -1.603423144473149,
+    "cn_spear_art": -0.5228055366126074,
+    "cn_knucklebones": 2.4910162455498326,
+    "cn_acrobatics": -3.0303535473513405,
+    "cn_red_branch_hunt": 4.647126320895248,
+    "cn_false_eye": -1.2278173286858263,
+    "cn_air_dash": -1.0620729687868495,
+    "cn_stone_pouch": 1.5029276133802358,
+    "cn_salmon_leap": -0.8983404364159917,
+    "cn_tathlum": 0.18124646226586516,
+    "cn_juggle": 2.88089356209083,
+    "cn_stone_storm": -0.8032370014624193,
+    "cn_boulder": 0.18169851536435835,
+    "cn_volley": 3.7004358623498645,
+    "cn_rune_bullet": -0.6192901574791886,
+    "cn_valor": -1.5917982895032783,
+    "cn_pick_stones": 0.3111564943722885,
+    "cn_youthful_fury": 1.2310322471472273,
+    "cn_feint": -0.35892533624225836,
+    "cn_tumbling": -2.0005379164408748,
+    "cn_bronze_boat": -1.5528359474597566,
+    "cn_shadow_lessons": 1.4917966288679092,
+    "cn_shadow_sword": -1.1870087505131053,
+    "cn_burst": -0.5590211394049451,
+    "cn_geis_challenge": 0.7776027798213928,
+    "cn_skipping_stone": 0.5042730445986467,
+    "cn_footprint": -1.3006225950242116,
+    "cn_three_geis": -0.3776292011595048,
+    "cn_calm_mind": 2.1870163480300793,
+    "cn_mind_eye": -1.5987898388699082,
+    "cn_predator": -1.1240531089869217,
+    "cn_backstep": -1.1576304443865524,
+    "cn_geis_bind": 3.5651766176036785,
+    "cn_boat": 0.39112937398936926,
+    "cn_ring_fist": 0.9662397396507991,
+    "cn_sling_rush": -0.5362550980056462,
+    "cn_brave_charge": 0.38906877314984334,
+    "cn_war_cry": -0.4233399892899985,
+    "cn_dodge": -0.5622612387924243,
+    "cn_weak_point": -1.177872906648351,
+    "cn_aim": 1.2282619397060164,
+    "cn_tackle": -0.1149336305636615,
+    "cn_hundred_stones": 5.042866786958438,
+    "cn_training": -0.5175426801389085
+   },
+   "q": {
+    "cn_geis_name": -1.8335144899592128,
+    "cn_geis_path": -0.6688039685931532,
+    "cn_hail": -0.5012482439894578,
+    "cn_light_feet": -0.14636394862798985,
+    "cn_shadow_secret": -0.4975540535051565,
+    "cn_duel": 0.07510198100839412,
+    "cn_spin_kick": -0.09236832096156185,
+    "cn_spear_art": 0.05396508272811804,
+    "cn_knucklebones": 0.1288363206728267,
+    "cn_acrobatics": -0.040139895935083963,
+    "cn_red_branch_hunt": -0.004404843112836899,
+    "cn_false_eye": 0.061065437007333745,
+    "cn_air_dash": -0.18478176198935006,
+    "cn_stone_pouch": -0.3539315381593854,
+    "cn_tathlum": -0.33201563106638865,
+    "cn_juggle": -0.3404417037913419,
+    "cn_stone_storm": -0.011309609268064125,
+    "cn_boulder": 0.15594810450988256,
+    "cn_volley": -0.3695224537321266,
+    "cn_rune_bullet": -0.04248090948304816,
+    "cn_valor": -0.1310063169416746,
+    "cn_pick_stones": 0.046572278277244375,
+    "cn_youthful_fury": -0.5382827428518073,
+    "cn_feint": -0.28466138628858556,
+    "cn_tumbling": 0.0013030453174679095,
+    "cn_bronze_boat": -0.0655184238610384,
+    "cn_shadow_lessons": -0.2353287013941219,
+    "cn_shadow_sword": -0.2670138830651162,
+    "cn_burst": 0.6915127352512762,
+    "cn_geis_challenge": -0.6149466137031812,
+    "cn_skipping_stone": -0.13391623736822839,
+    "cn_footprint": -0.24008205811846042,
+    "cn_three_geis": -0.4996880916796712,
+    "cn_calm_mind": -0.5470928301526412,
+    "cn_mind_eye": -0.1655233228968047,
+    "cn_predator": -0.07721335103229038,
+    "cn_backstep": -0.11988339074019677,
+    "cn_geis_bind": -0.1468312925283537,
+    "cn_boat": 0.4945186095727136,
+    "cn_ring_fist": 0.02274336204964861,
+    "cn_sling_rush": 0.2587130070088061,
+    "cn_brave_charge": -0.1488969726229516,
+    "cn_war_cry": 0.0080224047916277,
+    "cn_dodge": -0.5201438796404071,
+    "cn_weak_point": -0.10054155851003319,
+    "cn_aim": -0.01115741917441539,
+    "cn_tackle": -0.6573077495878943,
+    "cn_hundred_stones": -0.13741443106833473,
+    "cn_training": -0.2841541066229592
+   },
+   "pairs": [
+    [
+     "cn_pick_stones",
+     "cn_footprint",
+     -0.9681779568575334
+    ],
+    [
+     "cn_pick_stones",
+     "cn_rune_bullet",
+     0.27111051452917506
+    ],
+    [
+     "cn_pick_stones",
+     "cn_geis_name",
+     0.46208713073081087
+    ],
+    [
+     "cn_pick_stones",
+     "cn_tathlum",
+     0.35547696038813126
+    ],
+    [
+     "cn_pick_stones",
+     "cn_stone_storm",
+     -0.037068071998632636
+    ],
+    [
+     "cn_pick_stones",
+     "cn_shadow_secret",
+     -0.12107982253427245
+    ],
+    [
+     "cn_volley",
+     "cn_footprint",
+     -0.3620541095777797
+    ],
+    [
+     "cn_volley",
+     "cn_rune_bullet",
+     0.4785820885759481
+    ],
+    [
+     "cn_volley",
+     "cn_geis_name",
+     0.6986142978634883
+    ],
+    [
+     "cn_volley",
+     "cn_tathlum",
+     0.2857802733161843
+    ],
+    [
+     "cn_volley",
+     "cn_stone_storm",
+     0.5603687597047528
+    ],
+    [
+     "cn_volley",
+     "cn_shadow_secret",
+     0.1121043590782281
+    ],
+    [
+     "cn_hail",
+     "cn_footprint",
+     0.39729987321394195
+    ],
+    [
+     "cn_hail",
+     "cn_geis_name",
+     0.5309844655280461
+    ],
+    [
+     "cn_hail",
+     "cn_shadow_secret",
+     0.052641297152835734
     ],
     [
      "cn_shadow_sword",
-     "cn_red_branch_hunt",
-     -0.6949418822825522
+     "cn_tumbling",
+     0.5460384951156037
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_geis_path",
+     0.104949510922005
+    ],
+    [
+     "cn_shadow_sword",
+     "cn_weak_point",
+     1.1420263108127653
     ],
     [
      "cn_acrobatics",
-     "cn_mind_eye",
-     0.19388389215843585
+     "cn_tumbling",
+     0.2595622173388651
     ],
     [
-     "cn_geis_challenge",
-     "cn_mind_eye",
-     -0.43471137168456786
-    ],
-    [
-     "cn_pick_stones",
-     "cn_shadow_lessons",
-     0.4335639191173513
-    ],
-    [
-     "cn_false_eye",
-     "cn_tathlum",
-     0.7723594117199486
-    ],
-    [
+     "cn_acrobatics",
      "cn_geis_path",
-     "cn_burst",
-     0.5341783275721809
+     -0.47705222264344
     ],
     [
-     "cn_volley",
-     "cn_predator",
-     -0.4021148478452239
+     "cn_acrobatics",
+     "cn_weak_point",
+     0.7173340042115635
     ],
     [
-     "cn_ring_fist",
-     "cn_geis_challenge",
-     -0.4763423818357776
+     "cn_knucklebones",
+     "cn_footprint",
+     0.3667802333427131
+    ],
+    [
+     "cn_knucklebones",
+     "cn_rune_bullet",
+     0.6085778185339326
+    ],
+    [
+     "cn_knucklebones",
+     "cn_tumbling",
+     0.32704668922881097
+    ],
+    [
+     "cn_knucklebones",
+     "cn_geis_name",
+     0.21299789016260595
+    ],
+    [
+     "cn_knucklebones",
+     "cn_geis_path",
+     -0.6757523337914206
+    ],
+    [
+     "cn_knucklebones",
+     "cn_tathlum",
+     0.2535591870012634
+    ],
+    [
+     "cn_knucklebones",
+     "cn_weak_point",
+     0.21581354750229462
+    ],
+    [
+     "cn_knucklebones",
+     "cn_stone_storm",
+     -0.01526393539273479
+    ],
+    [
+     "cn_knucklebones",
+     "cn_shadow_secret",
+     0.5900637017550068
+    ],
+    [
+     "cn_footprint",
+     "cn_training",
+     1.2288675896983852
+    ],
+    [
+     "cn_footprint",
+     "cn_sling_rush",
+     -0.08039386751090209
+    ],
+    [
+     "cn_footprint",
+     "cn_red_branch_hunt",
+     0.18104939481386012
+    ],
+    [
+     "cn_footprint",
+     "cn_three_geis",
+     0.09039192658047868
+    ],
+    [
+     "cn_footprint",
+     "cn_duel",
+     -0.5775351351390878
+    ],
+    [
+     "cn_footprint",
+     "cn_skipping_stone",
+     0.47891354886048615
+    ],
+    [
+     "cn_footprint",
+     "cn_stone_pouch",
+     -0.07989993799753185
+    ],
+    [
+     "cn_footprint",
+     "cn_juggle",
+     0.26025537794167286
+    ],
+    [
+     "cn_footprint",
+     "cn_light_feet",
+     -0.10947332768671646
+    ],
+    [
+     "cn_footprint",
+     "cn_spear_art",
+     -0.5488917116335268
+    ],
+    [
+     "cn_footprint",
+     "cn_hundred_stones",
+     0.370429832507209
+    ],
+    [
+     "cn_footprint",
+     "cn_shadow_secret",
+     2.1389825789514343
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_red_branch_hunt",
+     0.21379524471565126
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_stone_pouch",
+     0.32904081990198264
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_juggle",
+     0.3147472370828437
+    ],
+    [
+     "cn_rune_bullet",
+     "cn_hundred_stones",
+     0.6130027953195335
+    ],
+    [
+     "cn_tumbling",
+     "cn_spin_kick",
+     0.5317979373800988
+    ],
+    [
+     "cn_tumbling",
+     "cn_juggle",
+     0.42456569081177564
     ],
     [
      "cn_geis_name",
+     "cn_sling_rush",
+     0.6041672145642815
+    ],
+    [
+     "cn_geis_name",
+     "cn_red_branch_hunt",
+     -0.6231326572650704
+    ],
+    [
+     "cn_geis_name",
+     "cn_three_geis",
+     1.4530416768457635
+    ],
+    [
+     "cn_geis_name",
+     "cn_duel",
+     1.912465869099846
+    ],
+    [
+     "cn_geis_name",
+     "cn_skipping_stone",
+     0.435986819113925
+    ],
+    [
+     "cn_geis_name",
+     "cn_stone_pouch",
+     0.19930759334605988
+    ],
+    [
+     "cn_geis_name",
+     "cn_juggle",
+     0.7057688906169656
+    ],
+    [
+     "cn_geis_name",
+     "cn_spear_art",
+     0.40460184559091744
+    ],
+    [
+     "cn_geis_name",
+     "cn_hundred_stones",
+     1.0130391688248397
+    ],
+    [
+     "cn_geis_path",
+     "cn_three_geis",
+     0.9645463820269758
+    ],
+    [
+     "cn_geis_path",
+     "cn_duel",
+     0.9391183297124757
+    ],
+    [
+     "cn_geis_path",
+     "cn_spin_kick",
+     0.10367268258537582
+    ],
+    [
+     "cn_geis_path",
+     "cn_juggle",
+     -0.6417546542930797
+    ],
+    [
+     "cn_geis_challenge",
+     "cn_three_geis",
+     0.693451781154619
+    ],
+    [
+     "cn_geis_challenge",
+     "cn_duel",
+     1.6680020208286457
+    ],
+    [
+     "cn_sling_rush",
+     "cn_shadow_secret",
+     0.14735226122100156
+    ],
+    [
+     "cn_red_branch_hunt",
      "cn_tathlum",
-     -0.4251161730886989
+     0.6617308277108659
+    ],
+    [
+     "cn_red_branch_hunt",
+     "cn_stone_storm",
+     -0.9208876139570764
+    ],
+    [
+     "cn_red_branch_hunt",
+     "cn_shadow_secret",
+     0.18149730294762506
+    ],
+    [
+     "cn_tathlum",
+     "cn_stone_pouch",
+     0.015258499372566393
+    ],
+    [
+     "cn_tathlum",
+     "cn_juggle",
+     0.05697168369785021
+    ],
+    [
+     "cn_tathlum",
+     "cn_hundred_stones",
+     1.361150325337382
+    ],
+    [
+     "cn_three_geis",
+     "cn_shadow_secret",
+     -0.12141471488343047
+    ],
+    [
+     "cn_duel",
+     "cn_shadow_secret",
+     -0.6591896194176785
+    ],
+    [
+     "cn_spin_kick",
+     "cn_weak_point",
+     0.9730429866863297
+    ],
+    [
+     "cn_skipping_stone",
+     "cn_shadow_secret",
+     0.6401875102287072
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_stone_storm",
+     0.5059233818448341
+    ],
+    [
+     "cn_stone_pouch",
+     "cn_shadow_secret",
+     -0.5068502732303005
+    ],
+    [
+     "cn_weak_point",
+     "cn_juggle",
+     1.5451236442591985
+    ],
+    [
+     "cn_juggle",
+     "cn_stone_storm",
+     0.3595167911248692
+    ],
+    [
+     "cn_juggle",
+     "cn_shadow_secret",
+     -0.14369440161123087
+    ],
+    [
+     "cn_spear_art",
+     "cn_shadow_secret",
+     -0.4861910058945183
+    ],
+    [
+     "cn_stone_storm",
+     "cn_hundred_stones",
+     1.174073618837026
+    ],
+    [
+     "cn_hundred_stones",
+     "cn_shadow_secret",
+     0.8794631544313556
+    ],
+    [
+     "cn_volley",
+     "cn_geis_bind",
+     -1.2127000191192332
+    ],
+    [
+     "cn_hail",
+     "cn_weak_point",
+     -0.6887115372218945
+    ],
+    [
+     "cn_volley",
+     "cn_knucklebones",
+     -0.9034301489311347
+    ],
+    [
+     "cn_tumbling",
+     "cn_weak_point",
+     1.4651159711374557
+    ],
+    [
+     "cn_duel",
+     "cn_geis_bind",
+     1.187485337843805
+    ],
+    [
+     "cn_geis_name",
+     "cn_geis_path",
+     1.1413094065659808
+    ],
+    [
+     "cn_dodge",
+     "cn_shadow_secret",
+     1.3345047612789143
+    ],
+    [
+     "cn_volley",
+     "cn_weak_point",
+     -0.9327963295756886
+    ],
+    [
+     "cn_aim",
+     "cn_shadow_secret",
+     -1.3948498428159355
+    ],
+    [
+     "cn_spear_art",
+     "cn_hundred_stones",
+     1.4950682356872034
+    ],
+    [
+     "cn_volley",
+     "cn_juggle",
+     -0.6412199611228959
+    ],
+    [
+     "cn_acrobatics",
+     "cn_geis_challenge",
+     -0.8658111213330462
+    ],
+    [
+     "cn_knucklebones",
+     "cn_boat",
+     -1.2618608927137305
+    ],
+    [
+     "cn_boulder",
+     "cn_stone_storm",
+     -1.0256980072233302
+    ],
+    [
+     "cn_false_eye",
+     "cn_rune_bullet",
+     -1.2106330650317239
+    ],
+    [
+     "cn_hail",
+     "cn_geis_bind",
+     0.9919635663608593
+    ],
+    [
+     "cn_volley",
+     "cn_aim",
+     -0.16227155082822484
+    ],
+    [
+     "cn_volley",
+     "cn_acrobatics",
+     0.13230212630878224
+    ],
+    [
+     "cn_geis_name",
+     "cn_weak_point",
+     -0.7729739653693706
     ],
     [
      "cn_hail",
      "cn_rune_bullet",
-     -0.3391905013552086
+     -0.7187777204228184
     ],
     [
-     "cn_footprint",
-     "cn_valor",
-     0.6393296891779285
+     "cn_acrobatics",
+     "cn_sling_rush",
+     0.6810409964185252
     ],
     [
-     "cn_ring_fist",
-     "cn_three_geis",
-     -0.7302753005720081
+     "cn_geis_name",
+     "cn_geis_bind",
+     -0.5764352758257355
+    ],
+    [
+     "cn_spin_kick",
+     "cn_aim",
+     -1.309764278918878
+    ],
+    [
+     "cn_geis_path",
+     "cn_sling_rush",
+     1.459355350640078
+    ],
+    [
+     "cn_sling_rush",
+     "cn_weak_point",
+     -0.39005163537574034
+    ],
+    [
+     "cn_hail",
+     "cn_geis_path",
+     0.8701161536732211
+    ],
+    [
+     "cn_tumbling",
+     "cn_sling_rush",
+     -1.278695626278792
+    ],
+    [
+     "cn_hail",
+     "cn_shadow_sword",
+     -0.7991647777961666
+    ],
+    [
+     "cn_knucklebones",
+     "cn_juggle",
+     -0.8607727429732935
+    ],
+    [
+     "cn_mind_eye",
+     "cn_hundred_stones",
+     1.1144828131549471
     ]
    ],
-   "size2": -0.017618149106441224,
-   "r2": 0.9011133793453534,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.013722731686601364,
+   "r2": 0.8303388848758764,
+   "lambda": 10,
+   "n": 600,
+   "asc": 10
   }
  ]
 }
