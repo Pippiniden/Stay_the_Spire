@@ -4,7 +4,7 @@ import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
 import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, actPrologue, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
 import { runVars } from '../src/engine/run-effects.ts';
 import { usePotionOutside, undoChoice, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
@@ -14,7 +14,7 @@ import { Rng } from '../src/engine/rng.ts';
 import { evalNum } from '../src/engine/expr.ts';
 import { rulesOf, ascMods } from '../src/engine/ascension.ts';
 import type { CardInst, CardDef, EnemyDef } from '../src/engine/types.ts';
-import { PlayLogger, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
+import { PlayLogger, battleTotals, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
 import { parseLayoutText, type QEl } from '../src/game/layout.ts';
 import { computeFit, squeezedBoxes } from '../src/game/fit.ts';
 
@@ -362,10 +362,34 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   expect('複製にも回数が写る', copy.relicCharges('t_seal')?.left, 0);
   c.relics.delete('t_seal'); c.relics.delete('t_once');
 }
+{
+  c.relics.set('t_pick', { id: 't_pick', name: '選ぶ令呪', rarity: 'special', desc: '', use: { effects: [], options: [{ label: 'エネルギー', effects: [{ op: 'gainEnergy', amount: 3 }] }, { label: 'ブロック', effects: [{ op: 'block', amount: 8, raw: true }] }], charges: 3 } });
+  const run = newRun(c, char, 23); run.relics.push('t_pick');
+  run.at = { floor: 0, col: run.map.floors[0][0].col }; run.encounter = [...c.encounters.keys()][0];
+  const cb = startCombat(c, run); cb.start();
+  const e0 = cb.energy, b0 = cb.player.block, got = () => [cb.energy - e0, cb.player.block - b0, cb.relicCharges('t_pick')?.left];
+  cb.useRelic('t_pick', 1);
+  expect('選択式: 選んだ効果だけが働く', got(), [0, 8, 2]);
+  cb.useRelic('t_pick', 5);
+  expect('選択式: 無い選択肢では回数が減らない', got(), [0, 8, 2]);
+  cb.useRelic('t_pick');
+  expect('選択式: 指定が無ければ最初の効果', got(), [3, 8, 1]);
+  c.relics.delete('t_pick');
+}
 /* ----- acts ----- */
 {
   const run = newRun(c, char, 6);
   expect('第1幕から', run.act, 0);
+  {
+    const acts = c.rules.acts!, saved = acts[0].prologues, rng = JSON.stringify(run.rng);
+    acts[0].prologues = [['a1', 'a2'], ['b1'], ['c1']];
+    const first = actPrologue(c, run);
+    expect('幕の語り: 同じ冒険ならいつも同じ候補で、冒険の乱数は動かない', [actPrologue(c, run), JSON.stringify(run.rng)], [first, rng]);
+    expect('幕の語り: シードが違えばどの候補も出る', new Set(Array.from({ length: 60 }, (_, i) => actPrologue(c, { ...run, seed: i + 1 })[0])).size, 3);
+    delete acts[0].prologues;
+    expect('幕の語り: 無ければ空', actPrologue(c, run), []);
+    if (saved) acts[0].prologues = saved;
+  }
   run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = 'b_dragon'; run.hp = 40;
   const cb = startCombat(c, run); cb.start(); cb.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb as unknown as { phase: string }).phase = 'won';
   finishCombat(c, run, cb);
@@ -1221,6 +1245,20 @@ if (c.characters.has('tiberius')) {
   }
 }
 
+/* ----- result screen totals ----- */
+{
+  const at = (me: number, foe: number, block = 0) => ({ me: { hp: me, block }, enemies: [{ uid: 9, hp: foe }] });
+  const play = (card: string, ...s: Parameters<typeof at>) => ({ k: 'play', uid: 1, card, ...at(...s) });
+  const log = (entries: unknown[]) => ({ entries } as never);
+  const setup = { hp: 50 };
+  const won = { t: 'battle', result: 'won', turns: 3, setup, log: [{ k: 'turn', ...at(50, 30) }, play('a', 50, 24), play('a+', 50, 24, 12), { k: 'endTurn', ...at(43, 26) }, play('b*x', 43, 0)] };
+  const clean = { t: 'battle', result: 'won', turns: 1, setup, log: [{ k: 'turn', ...at(50, 5) }, { k: 'potion', ...at(50, 5) }, play('a', 50, 0)] };
+  expect('結果の集計: 強化や刻印の違いは同じカードに数え、途中でやめた戦闘は数えない',
+    battleTotals(log([won, { t: 'step', goldChange: 20 }, { t: 'step', goldChange: -15 }, { t: 'battle', setup, log: [play('b', 10, 0)] }, { t: 'resume' }, clean])),
+    { fights: 2, turns: 4, cards: 4, potions: 1, dealt: 37, taken: 7, unhurt: 1, block: 12, gold: 20, hit: { id: 'b', n: 26 }, top: { id: 'a', n: 3 } });
+  expect('結果の集計: 途中からの記録では出さない', battleTotals(log([{ t: 'resume', partial: true }, won])), null);
+}
+
 /* ----- Ieyasu (fate): 天下・装備・木臼・戦闘続行 ----- */
 {
   const ie = (hand: string[], o: { hp?: number; enemyStr?: number } = {}) => {
@@ -1273,12 +1311,8 @@ if (c.characters.has('tiberius')) {
     expect('家康: 1ターンに20失うと天下が0（次のターンの+1込みで1）', [cb.player.hp, cb.player.statuses.ie_tenka], [62, 1]);
   }
   {
-    const cb = ie(['ie_strike'], { enemyStr: 9 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
-    expect('家康: 1ターンに15失うと天下が0', [cb.player.hp, cb.player.statuses.ie_tenka], [67, 1]);
-  }
-  {
-    const cb = ie(['ie_strike'], { enemyStr: 8 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
-    expect('家康: 14までなら天下はそのまま', [cb.player.hp, cb.player.statuses.ie_tenka], [68, 9]);
+    const cb = ie(['ie_strike'], { enemyStr: 13 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
+    expect('家康: 19までなら天下はそのまま', [cb.player.hp, cb.player.statuses.ie_tenka], [63, 9]);
   }
   {
     const cb = ie(['ie_strike'], { hp: 5 }); cb.player.statuses.ie_ikun = 1; cb.endTurn();
@@ -1464,7 +1498,7 @@ if (c.characters.has('tiberius')) {
   { const cb = setup(); use(cb, 'ie_shikami'); cb.endTurn(); expect('家康札: しかみ像 HPを失うと天下+1（木臼と合わせて3）', [cb.player.hp, st(cb, 'ie_tenka')], [63, 3]); }
   { const cb = setup(); use(cb, 'ie_azumaterasu'); expect('家康札: アズマテラス 結界3', st(cb, 'artifact'), 3); }
   {
-    const cb = setup({ tenka: 8, enemyStr: 11 }); use(cb, 'ie_azumaterasu'); cb.endTurn();
+    const cb = setup({ tenka: 8, enemyStr: 20 }); use(cb, 'ie_azumaterasu'); cb.endTurn();
     expect('家康札: 結界があっても木臼で天下は0になり、結界は減らない', [st(cb, 'ie_tenka'), st(cb, 'artifact')], [1, 3]);
   }
   { expect('家康札: 変形 天下5では使えない', ok(setup({ tenka: 5 }), 'ie_henkei'), false); }

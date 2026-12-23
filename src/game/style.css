@@ -79,6 +79,24 @@ img { display: block; max-width: 100%; }
 #splash { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000; cursor: pointer; }
 #splash .splash-bg { position: absolute; inset: 0; }
 #splash img { position: relative; max-width: min(92vw, 640px); max-height: 70vh; object-fit: contain; opacity: 0; user-select: none; -webkit-user-drag: none; }
+/* narration at the start of an act (rules.json → acts[].prologues, src/game/prologue.ts) */
+.prologue {
+  position: absolute; inset: 0; z-index: 95; display: flex; flex-direction: column; justify-content: center; cursor: pointer; outline: none; user-select: none;
+  padding: calc(var(--safe-t, 0px) + 24px) 22px calc(var(--safe-b, 0px) + 72px);
+  background: linear-gradient(rgba(5,6,9,.78), rgba(5,6,9,.78)), var(--prologue-bg, linear-gradient(#0c0d12, #0c0d12)) center / cover, #0c0d12;
+}
+/* before the title: only a little darker than the title itself */
+.prologue.opening { background: linear-gradient(rgba(5,6,9,.6), rgba(5,6,9,.6)), var(--prologue-bg, linear-gradient(#0c0d12, #0c0d12)) center / cover, #0c0d12; }
+.prologue-body { display: flex; flex-direction: column; gap: 18px; }
+.prologue p { margin: 0; }
+.prologue-line { font-size: 16px; line-height: 1.7; color: var(--c-ink); word-break: auto-phrase; }
+.prologue p.prologue-name { margin-top: 26px; font-family: var(--f-display); font-size: 22px; color: var(--c-parchment); }
+.prologue-line, .prologue-name { opacity: 0; transform: translateY(6px); transition: opacity .8s, transform .8s; }
+.prologue .on { opacity: 1; transform: none; }
+.prologue.fast p { transition-duration: .15s; }
+.prologue-hint { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b, 0px) + 28px); text-align: center; font-size: 13px; color: var(--c-muted); }
+.prologue.out { opacity: 0; transition: opacity .45s; }
+@media (prefers-reduced-motion: reduce) { .prologue, .prologue p { transition: none !important; } }
 #stage {
   /* the stage is the whole visible height (App.fit sets height, --view, --s and --oy) */
   position: absolute; left: 50%; top: 0;
@@ -285,6 +303,26 @@ img { display: block; max-width: 100%; }
 [data-bind="rest.heal"] small, [data-bind="rest.upgrade"] small { font-family: var(--f-body); font-size: 12px; color: var(--c-muted); font-weight: 500; }
 .campfire img { width: 100%; height: 100%; animation: flicker 1.8s ease-in-out infinite; transform-origin: 50% 80%; }
 @keyframes flicker { 50% { scale: 1.03 .97; filter: brightness(1.1); } }
+.result-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 12px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.result-row span { flex: none; color: var(--c-muted); }
+.result-row b { text-align: right; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.result-row.wide { grid-column: 1 / -1; }
+.result-who { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; }
+.result-who .portrait { flex: none; height: 100%; aspect-ratio: 1; }
+.result-who > div { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; min-width: 0; }
+.result-who small { grid-column: 1 / -1; font-size: 12px; color: var(--c-muted); }
+.result-who b { font-size: 20px; color: var(--c-ink); white-space: nowrap; }
+.result-who em { justify-self: start; padding: 1px 8px; font-size: 12px; font-style: normal; color: var(--c-ink); border: 1px solid currentColor; white-space: nowrap; }
+[data-bind="result.tap"] { justify-content: center; text-align: center; font-size: 14px; letter-spacing: .22em; color: rgba(255,255,255,.72); text-shadow: 0 0 3px #000, 0 1px 8px #000, 0 0 16px rgba(0,0,0,.8); }
+.relic-option { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 4px 6px; font: inherit; font-size: 14px; color: var(--c-ink); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.28); cursor: pointer; }
+.relic-option img { width: 48px; height: 48px; object-fit: contain; }
+.relic-option.on { background: rgba(255,255,255,.2); border-color: var(--c-ember); box-shadow: inset 0 0 0 1px var(--c-ember); }
+/* result screen with an ending picture (characters.json → endingArt): a thin grey veil fades in over it, then the numbers */
+.ending-veil { position: absolute; inset: 0; background: rgba(40,43,50,.62); transition: opacity .8s; }
+.ending-only .ending-veil { opacity: 0; }
+.ending-veil ~ .q-body > .q { animation: ending-in .8s both; }
+@keyframes ending-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ending-veil { transition: none; } .ending-veil ~ .q-body > .q { animation: none; } }
 [data-bind="result.stats"] { text-align: center; color: var(--c-ink); }
 [data-bind="result.score"] { justify-content: center; text-align: center; font-size: 13px; color: var(--c-muted); letter-spacing: .04em; }
 

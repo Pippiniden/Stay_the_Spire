@@ -14,6 +14,7 @@ import { evalNum } from '../engine/expr.ts';
 import { rulesOf, ascensionLevels } from '../engine/ascension.ts';
 import { ascUnlocked, ascCleared } from './progress.ts';
 import { installLogTap } from './playlog-export.ts';
+import { battleTotals } from './playlog.ts';
 
 /* ===== Widgets: what fills an element with a given bind.
    update() runs on every refresh, so each one only touches the DOM when its data changed.
@@ -133,6 +134,21 @@ export const sortCards = (app: App, list: CardInst[]) => [...list].sort((a, b) =
 });
 
 const char = (app: App) => app.content.characters.get(app.run?.char ?? app.ui.charId) ?? [...app.content.characters.values()][0];
+/** the main character's face on the result screen */
+function resultFace(app: App): HTMLElement {
+  const ch = char(app)!, p = ch.portrait;
+  return img(app.content, (app.run?.phase === 'won' ? p.happy : p.hurt) ?? p.normal, ch.name);
+}
+/** one person on the result screen: face, small heading, name and class */
+function resultWho(el: HTMLElement, face: HTMLElement, head: string, name: string, role?: string) {
+  el.innerHTML = `<div class="result-who"><i class="portrait"></i><div><small>${esc(head)}</small><b>${esc(name)}</b>${role ? `<em>${esc(role)}</em>` : ''}</div></div>`;
+  el.querySelector('.portrait')!.appendChild(face);
+}
+/** starting relics that tell the chosen origin apart: what every origin gives is no reason to pick one, so it is left out */
+function originRelics(app: App): string[] {
+  const all = app.playableOrigins();
+  return (origin(app)?.relics ?? []).filter(id => all.length < 2 || !all.every(o => o.relics.includes(id)));
+}
 const origin = (app: App) => app.content.origins.get(app.run?.origin ?? app.ui.originId) ?? app.playableOrigins()[0];
 const hpOf = (app: App) => app.view ? { hp: app.view.player.hp, max: app.view.player.maxHp } : { hp: app.run?.hp ?? 0, max: app.run?.maxHp ?? 1 };
 
@@ -431,7 +447,7 @@ function relicRow(n: Node, app: App) {
       b.addEventListener('click', ev => {
         ev.stopPropagation();
         // in battle a usable relic opens its use panel (the same as tapping it in player.relicUses)
-        if (!collapsed && app.combat && r?.use && app.screen?.nodes.some(x => x.spec.attrs.show === 'relicUse')) { app.sound.se('click'); app.ui.relicUse = id; app.refresh(); return; }
+        if (!collapsed && app.combat && r?.use && app.screen?.nodes.some(x => x.spec.attrs.show === 'relicUse')) { app.sound.se('click'); app.ui.relicUse = id; app.ui.relicOption = null; app.refresh(); return; }
         app.showInfo(collapsed ? { kind: 'items' } : { kind: 'relic', id });
       });
       n.el.appendChild(b);
@@ -469,7 +485,7 @@ function relicUseRow(n: Node, app: App) {
       else b.appendChild(img(c, r.icon, r.name));
       if (big) b.insertAdjacentHTML('beforeend', `<span class="relic-use-label"><b>${esc(r.name)}</b>${pipsHtml(s.left, s.max)}</span>`);
       else if (!stages?.length) b.insertAdjacentHTML('beforeend', pipsHtml(s.left, s.max));
-      b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicUse = s.id; app.refresh(); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicUse = s.id; app.ui.relicOption = null; app.refresh(); });
       n.el.appendChild(b);
     }
   });
@@ -520,7 +536,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     update(n, app) {
       const o = origin(app); if (!o) return;
       paint(n.el, o.id, () => {
-        const relics = o.relics.map(id => app.content.relics.get(id)).filter(r => !!r)
+        const relics = originRelics(app).map(id => app.content.relics.get(id)).filter(r => !!r)
           .map(r => `<p class="cs-stats"><b>${esc(r!.name)}</b>：${esc(r!.desc)}</p>`).join('');
         n.el.innerHTML = `<p>${lines(o.intro)}</p>${relics}`;
       });
@@ -544,7 +560,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       });
     },
   },
-  'originselect.relics': { update(n, app) { relicRows(n, app, origin(app)?.relics ?? []); } },
+  'originselect.relics': { update(n, app) { relicRows(n, app, originRelics(app)); } },
   'charselect.title': text(app => app.t('charselect.title')),
   'charselect.art': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.style.setProperty('--accent', ch.color ?? 'var(--c-ember)'); n.el.appendChild(img(app.content, ch.selectArt ?? ch.portrait.normal, ch.name)); }); } },
   'charselect.name': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = `<span class="cs-title">${esc(ch.title ?? '')}</span><b>${esc(ch.name)}</b>`; }); } },
@@ -642,8 +658,25 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
         n.el.innerHTML = '';
         if (!r || !ch) return;
         const stages = r.use?.stages;
-        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${relicUsesHtml(app, r.id)}<p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
+        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${relicUsesHtml(app, r.id)}<p>${r.use?.options?.length ? esc(app.t('relicUse.pick')) : esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
         if (stages?.length) n.el.querySelector('.info-relic > img')!.replaceWith(stageStack(app, stages, ch.max - ch.left));
+      });
+    },
+  },
+  'relicUse.options': {
+    update(n, app) {
+      const id = app.ui.relicUse, options = id ? app.content.relics.get(id)?.use?.options ?? [] : [];
+      paint(n.el, JSON.stringify([id, app.ui.relicOption]), () => {
+        n.el.innerHTML = '';
+        options.forEach((o, i) => {
+          const on = app.ui.relicOption === i, b = document.createElement('button');
+          b.type = 'button'; b.className = `relic-option${on ? ' on' : ''}`;
+          if (o.icon) b.appendChild(img(app.content, o.icon, ''));
+          b.appendChild(document.createElement('span')).textContent = o.label;
+          b.setAttribute('aria-pressed', String(on));
+          b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicOption = i; app.refresh(); });
+          n.el.appendChild(b);
+        });
       });
     },
   },
@@ -651,7 +684,8 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     update(n, app) {
       const id = app.ui.relicUse, cb = app.combat;
       const ok = !!id && !!cb && !app.ui.busy && cb.canUseRelic(id);
-      (n.el as HTMLButtonElement).disabled = !ok;
+      const pick = ok && app.ui.relicOption === null && !!app.content.relics.get(id)?.use?.options?.length;
+      (n.el as HTMLButtonElement).disabled = !ok || pick;
       const t = ok ? app.t('relicUse.use') : app.t('relicUse.notNow');
       if (n.el.textContent !== t) n.el.textContent = t;
     },
@@ -808,7 +842,10 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     },
   },
 
-  'result.portrait': { mount(n, app) { installLogTap(n.el, app); }, update(n, app) { const ch = char(app); if (!ch) return; const won = app.run?.phase === 'won'; paint(n.el, String(won), () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(img(app.content, won ? ch.portrait.happy ?? ch.portrait.normal : ch.portrait.hurt ?? ch.portrait.normal, ch.name)); }); } },
+  'result.portrait': { mount(n, app) { installLogTap(n.el, app); }, update(n, app) { if (!char(app)) return; paint(n.el, String(app.run?.phase), () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.appendChild(resultFace(app)); }); } },
+  'result.tap': text(app => app.t('result.tap')),
+  'result.servant': { mount(n, app) { installLogTap(n.el, app); }, update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, `${ch.id}/${app.run?.phase}`, () => resultWho(n.el, resultFace(app), app.t('result.servant'), ch.name, ch.role)); } },
+  'result.origin': { update(n, app) { const id = app.run?.origin, o = id ? app.content.origins.get(id) : undefined; paint(n.el, o?.id ?? '', () => { if (o) resultWho(n.el, img(app.content, o.art ?? '', o.name), app.t('result.d.origin'), o.name); else n.el.innerHTML = ''; }); } },
   'result.title': text(app => app.run?.phase === 'won' ? app.t('result.won') : app.t('result.lost')),
   'result.stats': text(app => {
     const run = app.run, s = run?.stats; if (!s) return '';
@@ -817,6 +854,44 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
     return asc + app.t('result.stats', { floors: s.floors, kills: s.kills, elites: s.elites });
   }),
   'result.score': text(app => { const run = app.run; if (!run) return ''; return app.t('result.score', { score: runScore(app.content, run), seed: seedText(run.seed) }); }),
+  'result.details': { update(n, app) {
+    const run = app.run; if (!run) return;
+    paint(n.el, `${run.seed}/${run.phase}`, () => {
+      const c = app.content, won = run.phase === 'won', b = battleTotals(app.playlog.log);
+      const foes = !won && run.encounter ? [...new Set(c.encounters.get(run.encounter)?.enemies.map(e => c.enemies.get(e)?.name ?? e) ?? [])].join('・') : '';
+      const card = (x?: { id: string; n: number }) => x && { name: c.cards.get(x.id)?.name ?? x.id, n: x.n };
+      const top = card(b?.top), hit = card(b?.hit);
+      // [text key, value, takes the whole width]; an empty value leaves the row out
+      const rows: [string, string | false | null | undefined, boolean?][] = [
+        ['killedBy', foes, true],
+        ['reach', app.t('history.where', { act: (run.act ?? 0) + 1, floor: (run.floorBase ?? 0) + run.stats.floors })],
+        ['asc', app.t('hud.asc', { n: run.asc ?? 0 })],
+        ['kills', app.t('result.d.killsValue', { n: run.stats.kills, elites: run.stats.elites, bosses: (run.act ?? 0) + (won ? 1 : 0) }), true],
+        ['fights', b && app.t('result.d.fightsValue', { n: b.fights })],
+        ['turns', b && app.t('result.d.turnsValue', { n: b.turns })],
+        ['dealt', b && String(b.dealt)],
+        ['taken', b && String(b.taken)],
+        ['hit', hit && app.t('result.d.hitValue', hit), true],
+        ['topCard', top && app.t('result.d.topCardValue', top), true],
+        ['cards', b && app.t('result.d.cardsValue', { n: b.cards })],
+        ['block', b && String(b.block)],
+        ['unhurt', b && app.t('result.d.unhurtValue', { n: b.unhurt })],
+        ['potions', b && app.t('result.d.potionsValue', { n: b.potions })],
+        ['hp', `${run.hp} / ${run.maxHp}`],
+        ['deck', app.t('result.d.deckValue', { n: run.deck.length, up: run.deck.filter(x => x.up).length })],
+        ['gold', String(run.gold)],
+        ['goldGot', b && String(b.gold)],
+        ['relics', app.t('result.d.relicsValue', { n: run.relics.length })],
+      ];
+      const list = rows.filter(r => r[1]).map(([k, v, wide]) => [app.t(`result.d.${k}`), v as string, wide] as const);
+      // relics with a limited number of uses for the whole run
+      for (const id of run.relics) {
+        const r = c.relics.get(id);
+        if (r?.use && r.use.per !== 'battle') list.push([r.name, app.t('result.d.usedValue', { n: run.relicUses?.[id] ?? 0, max: r.use.charges }), false]);
+      }
+      n.el.innerHTML = list.map(([k, v, wide]) => `<div class="result-row${wide ? ' wide' : ''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    });
+  } },
   'charselect.seed': text(app => app.ui.seed === null ? app.t('seed.random') : app.t('seed.fixed', { seed: seedText(app.ui.seed) })),
   'history.list': {
     update(n, app) {
@@ -833,7 +908,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           const ch = app.content.characters.get(r.char);
           const row = document.createElement('div'); row.className = `history-row ${r.won ? 'won' : 'lost'}`;
           const killer = r.killedBy ? [...new Set(app.content.encounters.get(r.killedBy)?.enemies.map(e => app.content.enemies.get(e)?.name ?? e) ?? [])].join('・') : '';
-          row.innerHTML = `<b>${esc(r.won ? app.t('result.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)}${r.asc ? ' · ' + esc(app.t('hud.asc', { n: r.asc })) : ''} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
+          row.innerHTML = `<b>${esc(r.won ? app.t('history.won') : app.t('history.lost'))}</b><span>${esc(ch?.name ?? r.char)}${r.asc ? ' · ' + esc(app.t('hud.asc', { n: r.asc })) : ''} · ${esc(app.t('history.where', { act: r.act, floor: r.floor }))}${killer ? ' · ' + esc(killer) : ''}</span><small>${esc(app.t('history.detail', { score: r.score, kills: r.kills, elites: r.elites, deck: r.deck, relics: r.relics, seed: seedText(r.seed), date: r.date.slice(0, 10) }))}</small>`;
           n.el.appendChild(row);
         }
       });

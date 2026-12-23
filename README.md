@@ -139,7 +139,7 @@ public/packs/
 - 数値は `rules.json → potions`（枠・確率・レアリティ比・値段）、主人公ごとの枠は `characters.json → potionSlots`
 - レリックは `potionUsed`（ポーションを使った時）で反応でき、`addPotionSlots` で枠を増やせます
 
-**何度か使えて消えない道具**は、レリックに `use` を書きます（Fate の令呪）。戦闘画面の部品 `player.relicUses`（Fate では HP の右の赤いボタン）に残りの回数が印で並び、タップすると確認が出て「使う」で効果が働きます。画面配置でこの部品の高さを 40 以上にすると、名前と残りの印の付いたボタンになります。
+**何度か使えて消えない道具**は、レリックに `use` を書きます（Fate の令呪）。戦闘画面の部品 `player.relicUses`（Fate では HP の右の赤いボタン）に残りの回数が印で並び、タップすると確認が出て「使う」で効果が働きます。`use.options` に `{ label, icon, effects }` を並べると、使うたびに1つ選ばせます（部品 `relicUse.options`）。画面配置でこの部品の高さを 40 以上にすると、名前と残りの印の付いたボタンになります。
 
 ```json
 "use": { "effects": [{ "op": "gainEnergy", "amount": 3 }], "charges": 3 }
@@ -214,7 +214,10 @@ public/packs/
 - **UI（窓枠・ボタン・カード枠など）は、画像が無ければ CSS、あれば画像（9スライス）**で描かれます
 - 作る画像のサイズ・形式・余白の決まりは **[docs/asset-spec.md](docs/asset-spec.md)**
 - スキンの見本はゲームの URL に `?packs=base,skin-demo` を付けると試せます
-- 起動したときに作者ロゴや注意書きを順に出すには `rules.json → ui.splash`（`screens` に画像のキー・出す時間・背景、`loadingMs` に読み込み画面を出しておく時間）。タップで次へ飛ばせます。URL に `?nosplash` を付けると出しません
+- 起動したときに作者ロゴや注意書きを順に出すには `rules.json → ui.splash`（`screens` に画像のキー・出す時間・背景、`loadingMs` に読み込み画面を出しておく時間、`prologue` にタイトルの前に1行ずつ出す語り）。タップで次へ飛ばせます。URL に `?nosplash` を付けると出しません
+- 負けた時の結果画面だけ背景を変えるには `theme.json → backgrounds → DEFEAT`
+- クリアした時に一枚絵を見せるには、主人公の `endingArt`（780×1688）。先に絵だけが出て、タップか数秒で薄いグレーと結果が重なる。画面配置では `show="endingArt"`（絵だけの間）・`show="result"`（結果が出ている間）で出し分ける
+- 幕に入る前に語りを1行ずつ出すには `rules.json → acts[].prologues`（1つの候補が文の配列。候補をいくつか書くと、冒険ごとにシードで1つ選ばれる）。背景の絵は幕の `backgrounds.PROLOGUE`。1回目のタップで全部出し、2回目で閉じる
 - タップした所に光る図形を飛び散らせるには `rules.json → ui.tapFx`（`true` か、数・大きさ・色・向きなどの値）
 
 ### このエンジンで自分のゲームを公開する

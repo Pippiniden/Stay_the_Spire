@@ -22,6 +22,12 @@ export const isLastAct = (c: Content, run: RunState) => {
 export const actRegion = (c: Content, run: RunState): ActRegion | undefined => run.region ? actDef(c, run.act ?? 0).regions?.find(r => r.id === run.region) : undefined;
 /** the act's name, with its region's name when it has one */
 export const actName = (c: Content, run: RunState): string => actRegion(c, run)?.name ?? actDef(c, run.act ?? 0).name;
+/** the narration for the act the run is in (ActDef.prologues): one version per run, picked from the seed without touching the run's random streams */
+export function actPrologue(c: Content, run: RunState): string[] {
+  const act = run.act ?? 0;
+  const list = (actDef(c, act).prologues ?? []).filter(p => p.length);
+  return list.length ? list[new Rng(deriveSeed(run.seed, `prologue${act}`)).int(0, list.length - 1)] : [];
+}
 function pickRegion(c: Content, rng: Rng, act: number): string | undefined {
   const list = actDef(c, act).regions ?? [];
   return list.length ? (rng.weighted(list, r => r.weight ?? 1) ?? list[0]).id : undefined;

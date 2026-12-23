@@ -29,7 +29,7 @@ export interface SearchOptions {
 }
 
 /** one step of a plan; cards and targets by uid, so a plan survives hand reordering */
-interface Act { k: 'card' | 'potion' | 'relic'; uid: number; target?: number; answers: number[][] }
+interface Act { k: 'card' | 'potion' | 'relic'; uid: number; target?: number; option?: number; answers: number[][] }
 
 /* ---------- per-fight memory (what a player would remember) ---------- */
 interface Memory {
@@ -205,7 +205,7 @@ function apply(cb: Combat, a: Act): boolean {
   } else if (a.k === 'relic') {
     const id = cb.relics[a.uid];
     if (!id || !cb.canUseRelic(id)) return false;
-    cb.useRelic(id);
+    cb.useRelic(id, a.option);
   } else {
     if (!cb.canUsePotion(a.uid)) return false;
     cb.usePotion(a.uid, a.target);
@@ -243,7 +243,7 @@ function moves(cb: Combat, info: FightInfo): Omit<Act, 'answers'>[] {
   cb.relics.forEach((id, i) => {
     const u = cb.content.relics.get(id)?.use;
     if (!u || !cb.canUseRelic(id)) return;
-    if (u.per === 'battle' || info.hard || cb.player.hp < cb.player.maxHp * 0.5) out.push({ k: 'relic', uid: i, target: foes[0] });
+    if (u.per === 'battle' || info.hard || cb.player.hp < cb.player.maxHp * 0.5) (u.options?.length ? u.options : [null]).forEach((_, option) => out.push({ k: 'relic', uid: i, target: foes[0], option }));
   });
   return out;
 }
@@ -254,7 +254,7 @@ function expand(from: Combat, m: Omit<Act, 'answers'>, limit: number): { cb: Com
   const walk = (prefix: number[][]) => {
     if (out.length >= limit) return;
     const cb = from.clone();
-    if (m.k === 'card') cb.play(cb.hand.findIndex(x => x.uid === m.uid), m.target); else if (m.k === 'relic') cb.useRelic(cb.relics[m.uid]); else cb.usePotion(m.uid, m.target);
+    if (m.k === 'card') cb.play(cb.hand.findIndex(x => x.uid === m.uid), m.target); else if (m.k === 'relic') cb.useRelic(cb.relics[m.uid], m.option); else cb.usePotion(m.uid, m.target);
     for (const ans of prefix) { if (!cb.choice) break; cb.choose(ans); }
     // the next choice: branch on its answers (up to 3 choices deep), replaying from `from` for each
     if (cb.choice && prefix.length < 3) {

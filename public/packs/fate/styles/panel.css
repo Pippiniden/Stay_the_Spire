@@ -157,3 +157,51 @@
 
 /* ===== イベントの絵：縦が縮んだ画面では下から切り、人物の頭を残す ===== */
 .event-art img { object-position: 50% 10%; }
+
+/* ===== 層に入る前の語り：戦場の絵を暗く沈め、電子の海の升目を敷く。文字の下は暗い帯にして、升目がかからないようにする ===== */
+.prologue {
+  background:
+    linear-gradient(transparent 6%, rgba(1, 5, 22, .8) 30% 70%, transparent 94%),
+    linear-gradient(rgba(1, 6, 26, .72), rgba(1, 6, 26, .5) 50%, rgba(1, 6, 26, .86)),
+    repeating-linear-gradient(0deg, rgba(111, 240, 255, .16) 0 1px, transparent 1px 39px),
+    repeating-linear-gradient(90deg, rgba(111, 240, 255, .16) 0 1px, transparent 1px 39px),
+    var(--prologue-bg, none) center / cover,
+    #020818;
+}
+.prologue-line { font-family: var(--f-ui); font-size: 15px; font-weight: 500; color: #dcebff; }
+.prologue-name { padding-top: 18px; color: #fff; letter-spacing: .12em; background: linear-gradient(90deg, var(--cy), transparent) left top / 100% 1px no-repeat; text-shadow: 0 0 14px rgba(95, 230, 255, .8); }
+
+/* ===== 結果：項目ごとに暗い板を敷き、一枚絵の上でも読めるようにする ===== */
+.result-row { padding: 3px 9px; background: rgba(3, 12, 42, .66); border-bottom-color: rgba(111, 240, 255, .2); font-family: var(--f-ui); font-size: 14px; gap: 6px; }
+.result-row span { font-size: 12px; }
+.result-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.result-who { padding: 6px 10px; background: rgba(3, 12, 42, .66); box-shadow: inset 2px 0 0 var(--cy); }
+.result-who small { color: var(--cy2); }
+.result-who b { color: #fff; }
+.result-who em { color: var(--cy2); }
+[data-bind="result.title"], [data-bind="result.score"] { background-color: rgba(3, 12, 42, .66); }
+[data-bind="result.score"] { color: var(--c-ink); }
+.result-row.wide b { font-size: 13px; }
+/* 一枚絵の上の案内：板は敷かず、白に近い字と細い影だけで、明るい絵でも暗い絵でも読めるようにする */
+#stage [data-bind="result.tap"] { font-family: var(--f-ui); font-size: 15px; font-weight: 600; background: none; color: rgba(255, 255, 255, .88); text-shadow: 0 0 2px rgba(0, 10, 40, .9), 0 0 10px rgba(0, 10, 40, .85); }
+
+/* 結果画面の顔は四角。マスターの絵と同じ、全体が見える枠にする */
+.result-who .portrait { border-radius: 0; border: 1px solid var(--cy); box-shadow: 0 0 0 2px #041338, 0 0 10px rgba(95, 230, 255, .4); animation: none; }
+
+/* ===== 令呪：選べる効果。絵つきの札を並べ、選んだ札だけ令呪の赤で光らせる ===== */
+.relic-option {
+  min-height: 96px; border: 0; clip-path: var(--chamfer); font-family: var(--f-ui); font-size: 15px; font-weight: 600; color: #dcebff;
+  --brk-c: rgba(111, 240, 255, .55);
+  background: var(--brackets), linear-gradient(180deg, rgba(40, 90, 180, .38), rgba(6, 20, 62, .85));
+  transition: color .15s;
+}
+.relic-option img { width: 46px; height: 46px; transition: transform .15s; }
+.relic-option.on {
+  color: #fff; box-shadow: none; --brk-c: #ffd9dd;
+  background: var(--brackets), radial-gradient(90% 70% at 50% 35%, rgba(255, 74, 94, .75), transparent), linear-gradient(180deg, #8c1526, #35060f);
+}
+.relic-option.on img { transform: scale(1.12); filter: drop-shadow(0 0 8px rgba(255, 190, 200, .8)); }
+
+/* ===== タイトル前の語り：タイトルの絵を少し暗くするだけで、升目は敷かない ===== */
+.prologue.opening { background: linear-gradient(transparent 12%, rgba(1, 5, 22, .5) 34% 66%, transparent 88%), linear-gradient(rgba(1, 6, 26, .55), rgba(1, 6, 26, .55)), var(--prologue-bg, none) center / cover, #020818; }
+.prologue.opening .prologue-line { text-align: center; text-shadow: 0 0 8px rgba(0, 8, 40, .9); }

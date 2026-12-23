@@ -186,6 +186,8 @@ export interface RelicDef {
 /** a relic the player taps in battle: effects run with the player as the source (effects aimed at one enemy hit the first living one) */
 export interface RelicUse {
   effects: Effect[];
+  /** the player picks one of these each time it is used; its effects run after `effects` */
+  options?: { label: string; icon?: string; effects: Effect[] }[];
   /** uses before it runs out */
   charges: number;
   /** 'run' (default) = the uses never come back; 'battle' = full again at the start of every fight */
@@ -314,6 +316,9 @@ export interface ActDef {
   when?: string;
   /** event shown when this act starts, before its map (Neow / Slay the Spire 2 Ancients). Act 1 falls back to rules.startEvent */
   startEvent?: string;
+  /** narration shown line by line when this act starts, before its event and map: each entry is one version (a list of lines).
+   *  One version is picked per run from the seed. Its background is backgrounds.PROLOGUE */
+  prologues?: string[][];
   /** chance (0–1) that a card reward card is already upgraded in this act; missing = rules.rewards.upgradedChance */
   upgradedChance?: number;
   /** regions this act can be (one is chosen at random when the act starts). Encounters and events pick regions with "regions": [...] */
@@ -342,8 +347,12 @@ export interface CharacterDef {
   cardPools: string[];
   /** expression name → asset key (normal / hurt / pinch / happy …) */
   portrait: Record<string, string>;
+  /** class / job in one word, shown as a tag on the result screen */
+  role?: string;
   /** large art for the character select screen (falls back to portrait.normal) */
   selectArt?: string;
+  /** full-screen picture shown on the result screen after a win, before the numbers come up over it (falls back to theme.backgrounds.ENDING; none = the numbers right away) */
+  endingArt?: string;
   /** face in the character select list (falls back to portrait.normal) */
   listArt?: string;
   intro?: string;
@@ -520,6 +529,8 @@ export interface SplashRules {
   screens?: SplashScreen[];
   /** the loading screen stays at least this long (ms) after the last screen */
   loadingMs?: number;
+  /** lines that come up one by one over the darkened title background, once, before the title. A tap closes it at once */
+  prologue?: string[];
 }
 export interface SplashScreen {
   /** image key (assets/manifest.json), shown in the middle, shrunk to fit */
@@ -652,7 +663,7 @@ export interface Theme {
   rarityColors: Partial<Record<Rarity, string>>;
   /** part name → 9-slice image; parts not listed are drawn with CSS */
   skins?: Record<string, SkinDef | null>;
-  /** full-screen backgrounds per screen ID (asset keys) */
+  /** full-screen backgrounds per screen ID (asset keys); also ENDING / DEFEAT (the result screen after a win / a loss) */
   backgrounds?: Record<string, string>;
 }
 

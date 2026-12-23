@@ -298,17 +298,20 @@ export class Combat {
     if (!u || !ch || ch.left <= 0 || this.phase !== 'player' || this.over || this.pending) return false;
     return !u.when || evalCond(u.when, this.exprVars({ source: this.player, vars: {} }));
   }
-  useRelic(id: string): Frame[] {
+  /** option: which of RelicUse.options (ignored when it has none) */
+  useRelic(id: string, option = 0): Frame[] {
     if (!this.canUseRelic(id)) return [];
-    this.drive(this.relicUseGen(id));
+    const options = this.content.relics.get(id)!.use!.options;
+    if (options?.length && !options[option]) return [];
+    this.drive(this.relicUseGen(id, option));
     return this.flush();
   }
-  private *relicUseGen(id: string): Gen {
+  private *relicUseGen(id: string, option: number): Gen {
     const u = this.content.relics.get(id)!.use!;
     this.relicUses[id] = (this.relicUses[id] ?? 0) + 1;
     this.emit({ t: 'relic', relic: id });
     const target = this.enemies.find(e => e.alive);
-    yield* this.runEffects(u.effects, { source: this.player, target, vars: {}, canAsk: true });
+    yield* this.runEffects([...u.effects, ...(u.options?.[option]?.effects ?? [])], { source: this.player, target, vars: {}, canAsk: true });
   }
   private *potionGen(slot: number, targetUid?: number): Gen {
     const id = this.potions[slot]!;
