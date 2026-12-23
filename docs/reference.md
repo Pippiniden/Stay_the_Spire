@@ -804,7 +804,7 @@
 式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
 hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ hand.retain（保留のカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
-cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
+cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat / discardsThisCombat（この戦闘で手札から捨てた枚数）
 self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn / self.buffs・self.debuffs（強化・弱体の種類の数）
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
 card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）/ card.held（保留して手札に残ったターン数）
@@ -943,14 +943,21 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `mugen_buren` | 無窮の武練 | 強化 | 同調によって得るブロックが減らず、攻撃の対象もランダムにならない（HPを失う効果は残る） |
 | `oni_form` | 鬼神化 | 強化 | ターン開始時に筋力を{stacks}得て、同調を1得る |
 | `third_eye` | 第三の眼 | 強化 | ターン開始時に、同調7以上なら雷気を{stacks}得る |
+| `thunder_after` | 雷気（攻撃後） | 強化 | 使ったアタックの処理が終わったあとに雷気を{stacks}得る |
+| `taiden` | 帯電 | 強化 | 雷気がダメージを与えたとき、雷気をすべて失う代わりに半分（切り捨て）が残る |
+| `raijin` | 雷神の化身 | 強化 | ターン開始時に雷気を{stacks}得る |
+| `shitenno_bond` | 四天王の絆 | 強化 | 四天王のカード（綱の太刀・金時の鉞・貞光の槍・季武の矢）を使うたびに、敵全体に{stacks}ダメージを与え、ブロックを{stacks}得る |
+| `shitenno_count` | 四天王参戦 | 強化 | この戦闘で四天王が参戦した数 |
 | `progress` | 巡幸 | 強化 | 巡幸の順に紋章を生成するとき、次は{stacks}番目の王国になる。1竜・2白馬・3サクス・4燕・5金十字・6聖旗・7三冠の順に巡り、7の次は1に戻る |
 | `stones_thrown` | 投石 | 強化 | この戦闘で使った石つぶての数 |
 | `burst_shot` | 炸裂弾 | 強化 | 石つぶてを使うたびに、敵全体に{stacks}ダメージを与える |
 | `mystic_boat` | 不思議な小舟 | 強化 | ターン開始時に石つぶてを{stacks}枚手札に加える |
-| `geis` | 誓約 | 強化 | この戦闘で使った誓約のパワーの数 |
+| `geis` | 誓約 | 強化 | 結んだ誓約の種類の数。1以上なら、ターン開始時に引くカードが1枚増える。2以上なら、毎ターンのエネルギーが1増える。3になったとき、筋力と敏捷を1得る |
 | `geis_name` | 名を名乗らぬ誓約 | 強化 | カードで得るブロックが{stacks}減る |
 | `geis_path` | 道を変えぬ誓約 | 強化 | ターン開始時に引くカードが{stacks}枚増える。手札を捨てるたびにHPを1失う |
-| `geis_challenge` | 挑戦を拒まぬ誓約 | 強化 | 攻撃してくる相手への攻撃のダメージが{stacks}0%増える。受ける攻撃のダメージが{stacks}増える |
+| `geis_challenge` | 挑戦を拒まぬ誓約 | 強化 | 攻撃してくる相手への攻撃のダメージが{stacks}0%増える |
+| `geis_challenge_cost` | 挑戦を拒まぬ誓約（代償） | 強化 | 受ける攻撃のダメージが{stacks}増える |
+| `weak_point` | 弱点を突く | 強化 | 手札からカードを捨てるたびに、ランダムな敵に{stacks}ダメージを与える |
 | `mind_eye` | 心眼 | 強化 | 攻撃されるたびに（ブロックしても）、次のターン開始時にブロックを{stacks}得る |
 | `od_lock` | 照準 | 強化 | 照準を消費するカードで、照準1つにつき1回攻撃を受ける。照準3以上なら、与える攻撃のダメージが2減る。照準6以上なら、さらに与える攻撃のダメージが25%減る。照準9以上なら、得るブロックが半分になる。12までしか貯まらない |
 | `od_stealth` | 隠蔽 | 強化 | アタックを使えない。受ける攻撃のダメージが半分になる（手札に武具がある間は効かない）。ターン開始時に1減り、消えると奇襲を得る |
@@ -989,7 +996,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `tib_accused` | 告発 | 弱体 | 倒れたとき、残っていた搾取をその敵以外の敵全体に与える |
 | `tib_frugal` | 倹約 | 強化 | このターン、あと{stacks}枚までカードを使える |
 | `tib_halt` | 仕事納め | 弱体 | このターンはもうカードを使えない |
-| `tib_miser` | 吝嗇家 | 強化 | ターン終了時に、エネルギーが余っているなら備蓄を{stacks}得る |
+| `tib_miser` | 吝嗇家 | 強化 | ターン終了時に、保留したカード1枚につきランダムな敵に{stacks}ダメージを与える |
 | `tib_treasury` | 国庫の運用 | 強化 | ターン開始時に備蓄を{stacks}得る。ターン開始時に、備蓄が5以上ならカードを{stacks}枚多く引く |
 | `tib_despot` | 専制君主 | 強化 | 備蓄の上限がなくなる。ターン開始時に、備蓄10につきエネルギーを1得る |
 | `tib_domain` | 静寂なる楽土 | 強化 | ターン開始時に、敵全体に搾取を{stacks}与える |

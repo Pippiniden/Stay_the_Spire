@@ -59,7 +59,7 @@ export const BGM_SLOTS: Opt[] = [...SCREENS.filter(([k]) => k !== 'BATTLE'), ['b
 export const VAR_HELP = `式で使える変数:
 X（Xコストで払ったエネルギー） / stacks（状態の量） / amount（イベントの量: 受けたダメージなど） / turn / energy
 hand.count・hand.attack… / hand.tag.<タグ>（そのタグのカードが手札に何枚）/ hand.retain（保留のカードが手札に何枚）/ draw.count / discard.count / exhaust.count / enemies（生きている敵の数）/ enemies.attacking（攻撃予定の敵の数）
-cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat
+cardsThisTurn / attacksThisTurn / skillsThisTurn / cardsThisCombat / discardsThisCombat（この戦闘で手札から捨てた枚数）
 self.hp / self.maxHp / self.hpPct / self.block / self.<状態ID>（例: self.strength）/ self.hpLostThisTurn / self.buffs・self.debuffs（強化・弱体の種類の数）
 target.…（同じ形。target.intentAttack は相手が攻撃予定なら1）/ player.…
 card.<変数名>（カードの変数）/ card.upgraded / card.cost / card.tag.<タグ>（そのタグがあれば1）/ card.held（保留して手札に残ったターン数）

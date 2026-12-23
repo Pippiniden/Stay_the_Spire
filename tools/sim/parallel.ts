@@ -2,11 +2,15 @@
    The tool's own file is the worker: main thread → runParallel(import.meta.url, …); worker thread → serveTasks(…).
    Tasks go out one at a time, so slow tasks do not leave other workers idle. */
 import { Worker, parentPort, workerData } from 'node:worker_threads';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, constants, setPriority } from 'node:os';
+
+/** long simulations give way to everything else on the computer (worker threads share the process priority) */
+export function runInBackground() { try { setPriority(constants.priority.PRIORITY_LOW); } catch { /* not allowed here: keep the normal priority */ } }
 
 export const defaultWorkers = () => Math.min(12, availableParallelism() - 2);
 
 export async function runParallel<J, T, R>(file: string, job: J, tasks: T[], workers = defaultWorkers(), onProgress?: (done: number, total: number) => void): Promise<R[]> {
+  runInBackground();
   const out: R[] = [];
   let next = 0;
   const n = Math.max(1, Math.min(workers, tasks.length));

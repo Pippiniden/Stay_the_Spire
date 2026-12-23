@@ -1038,6 +1038,29 @@ if (c.characters.has('connla')) {
   const playOn = (cb: Combat, id: string) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[0].uid); };
   { const cb = cn(['cn_geis_name', 'cn_geis_name', 'cn_defend']); playOn(cb, 'cn_geis_name'); playOn(cb, 'cn_geis_name'); playOn(cb, 'cn_defend'); expect('コンラ: 名を名乗らぬ誓約1枚ごとにブロック−1', [cb.player.block, cb.player.statuses.strength], [3, 4]); }
   {
+    const cb = cn(['cn_geis_name', 'cn_geis_name', 'cn_geis_path', 'cn_geis_challenge', 'cn_duel']); cb.energy = 20;
+    playOn(cb, 'cn_geis_name'); playOn(cb, 'cn_geis_name');
+    const p = cb.player, turn = () => [cb.applyMods(p, 'drawPerTurn', 5), cb.applyMods(p, 'energyPerTurn', 3)];
+    expect('コンラ: 同じ誓約を重ねても誓約は1、引く枚数+1', [p.statuses.geis, ...turn()], [1, 6, 3]);
+    playOn(cb, 'cn_geis_path'); expect('コンラ: 誓約2でエネルギー+1（引く枚数は道を変えぬ誓約の分も増える）', [p.statuses.geis, ...turn()], [2, 7, 4]);
+    playOn(cb, 'cn_geis_challenge'); expect('コンラ: 誓約3で筋力と敏捷+1', [p.statuses.geis, p.statuses.strength, p.statuses.dexterity], [3, 5, 1]);
+    cb.enemies[0].hp = cb.enemies[0].maxHp = 999; const en = cb.energy; playOn(cb, 'cn_duel'); expect('コンラ: 父との決闘は攻撃後に誓約の数だけエネルギーを得る', cb.energy, en - 3 + 3);
+  }
+  {
+    const cb = cn(['cn_geis_bind']); playOn(cb, 'cn_geis_bind'); const shown = cb.pending!.req.cards; cb.choose([shown[0].uid]);
+    expect('コンラ: ゲッシュを結ぶは誓約3枚から選び、そのターンはコスト0', [shown.map(x => x.id).sort(), cb.hand.length, cb.costOf(cb.hand[0])], [['cn_geis_challenge', 'cn_geis_name', 'cn_geis_path'], 1, 0]);
+  }
+  {
+    const cb = cn(['cn_weak_point', 'cn_juggle', 'cn_strike', 'cn_defend', 'cn_bronze_boat']); cb.energy = 20;
+    playOn(cb, 'cn_weak_point'); playOn(cb, 'cn_juggle');
+    const req = cb.pending!.req.cards; cb.choose(req.filter(x => x.id !== 'cn_bronze_boat').map(x => x.uid));
+    expect('コンラ: 弱点を突くは捨てるたびに4ダメージ', cb.enemies[0].hp, 92);
+    playOn(cb, 'cn_bronze_boat'); expect('コンラ: 青銅船は2＋捨てた2枚×3ダメージ', cb.enemies[0].hp, 84);
+  }
+  { const cb = cn(['cn_bronze_boat', 'cn_strike']); cb.endTurn(); playOn(cb, 'cn_bronze_boat'); expect('コンラ: ターン終了時に捨てられた分は青銅船に数えない', cb.enemies[0].hp, 98); }
+  { const cb = cn(['cn_shadow_sword', 'cn_strike', 'cn_strike']); playOn(cb, 'cn_shadow_sword'); cb.choose([cb.pending!.req.cards[0].uid]); expect('コンラ: 影の国の剣技は9ダメージと手札1枚捨て（引かない）', [cb.enemies[0].hp, cb.hand.length], [91, 1]); }
+  for (const [id, want] of [['cn_geis_challenge', [3, 3]], ['cn_geis_challenge+', [5, 2]]] as const) { const cb = cn([id]); playOn(cb, 'cn_geis_challenge'); const p = cb.player; expect(`コンラ: ${id} の攻撃の増え方と受けるダメージの増え方`, [p.statuses.geis_challenge, cb.applyMods(p, 'attackTaken', 0)], [...want]); }
+  {
     const cb = cn(['cn_false_eye']);
     expect('コンラ: テストの敵は攻撃してくる', cb.exprVars({ source: cb.player, vars: {} })['enemies.attacking'], 1);
     playOn(cb, 'cn_false_eye');
@@ -1055,8 +1078,13 @@ if (c.characters.has('raikou')) {
   };
   const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
   { const cb = rk(['rk_defend']); playOn(cb, 'rk_defend'); expect('頼光: 同調2以下はブロック+3', cb.player.block, 8); }
-  const toHand = (cb: Combat, id: string) => { if (cb.hand.some(x => x.id === id)) return; const k = cb.drawPile.findIndex(x => x.id === id); cb.drawPile.push(cb.hand.pop()!); cb.hand.push(cb.drawPile.splice(k, 1)[0]); };
-  { const cb = rk(['rk_fangs', ...Array(7).fill('rk_strike')]); toHand(cb, 'rk_fangs'); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_fangs'); const now = cb.hand.length; cb.endTurn(); expect('頼光: 牙を剥くは同調3以上でも、その場で引かず次のターンに1枚多く引く', [now, cb.hand.length], [4, 6]); }
+  {
+    const cb = rk(['rk_gorei']); playOn(cb, 'rk_gorei');
+    const shown = cb.pending!.req.cards; cb.choose([shown.find(x => x.id === 'rk_kintoki')!.uid]);
+    expect('頼光: 号令はブロックを得て、四天王4枚から選んだ1枚を手札に加える', [cb.player.block, shown.map(x => x.id).sort(), cb.hand.map(x => x.id)], [6, ['rk_kintoki', 'rk_sadamitsu', 'rk_suetake', 'rk_tsuna'], ['rk_kintoki']]);
+  }
+  { const cb = rk(['rk_step_in'], 2); playOn(cb, 'rk_step_in'); expect('頼光: 踏み込みは雷気を得てから攻撃し、その攻撃で放つ', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge ?? 0], [[91, 97], 0]); }
+  { const cb = rk(['rk_thunder_step']); playOn(cb, 'rk_thunder_step'); expect('頼光: 雷歩は雷気だけを得る', [cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [4, 0]); }
   { const cb = rk(['rk_defend']); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_defend'); expect('頼光: 同調3ではブロック補正なし', cb.player.block, 5); }
   {
     let stray = 0, strayMugen = 0;
@@ -1074,6 +1102,14 @@ if (c.characters.has('raikou')) {
   { const cb = rk(['rk_odachi']); playOn(cb, 'rk_odachi'); expect('頼光: 童子切の攻撃で同調+1', [cb.enemies[0].hp, cb.player.statuses.douji_sync], [86, 1]); }
   { const cb = rk(['rk_seimei_charm']); cb.player.statuses.douji_sync = 8; playOn(cb, 'rk_seimei_charm'); expect('頼光: 同調7以上は晴明の符の下げ幅が半分', cb.player.statuses.douji_sync, 6); }
   { const cb = rk(['rk_strike']); cb.player.statuses.third_eye = 7; cb.endTurn(); expect('頼光: 同調7未満では第三の眼は働かない', cb.player.statuses.thunder_charge ?? 0, 0); }
+  const energy = (cb: Combat) => { cb.energy = 20; return cb; };
+  { const cb = energy(rk(['rk_shiden'], 2)); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_shiden'); expect('頼光: 紫電は先に雷気を放ち、攻撃後に得た雷気2は残る', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [[89, 89], 2, 0]); }
+  { const cb = energy(rk(['rk_thunderclap'])); playOn(cb, 'rk_thunderclap'); expect('頼光: 雷撃は攻撃後に雷気1が残る', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [96, 1]); }
+  { const cb = energy(rk(['rk_bolt_armor', 'rk_strike', 'rk_defend'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_strike'); expect('頼光: 帯電は雷気を半分（切り捨て）残す', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [89, 2]); }
+  { const cb = energy(rk(['rk_bolt_armor', 'rk_strike'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 1; playOn(cb, 'rk_strike'); expect('頼光: 帯電でも雷気1は残らない', cb.player.statuses.thunder_charge ?? 0, 0); }
+  { const cb = energy(rk(['rk_shitenno', 'rk_shitenno_bond', 'rk_tenmou'], 2)); playOn(cb, 'rk_shitenno_bond'); playOn(cb, 'rk_shitenno'); playOn(cb, 'rk_tsuna'); playOn(cb, 'rk_suetake'); expect('頼光: 四天王の絆は四天王のカードだけに働く', [cb.enemies.map(e => e.hp), cb.player.block, cb.player.statuses.shitenno_count], [[88, 96], 4, 2]); playOn(cb, 'rk_tenmou', 1); expect('頼光: 天綱恢々の最後は1＋（使った2回＋このカードの4回）×4', [96 - cb.enemies[1].hp, cb.player.statuses.shitenno_count], [24 + 25, 6]); }
+  { const cb = energy(rk(['rk_purify'])); cb.player.statuses.douji_sync = 2; playOn(cb, 'rk_purify'); const cd = energy(rk(['rk_purify'])); cd.player.statuses.douji_sync = 3; playOn(cd, 'rk_purify'); expect('頼光: 祓い清めは同調2以下のときだけ気迫5', [cb.player.statuses.vigor ?? 0, cd.player.statuses.vigor ?? 0], [5, 0]); }
+  { const cb = energy(rk(['rk_raijin'])); playOn(cb, 'rk_raijin'); cb.endTurn(); expect('頼光: 雷神の化身はターン開始時に雷気5', cb.player.statuses.thunder_charge, 5); }
 }
 
 /* ----- Tiberius (fate): stockpile, tax, retained cards; engine: card.held, playCard, addKeyword, discover, gold, buffs, if.status ----- */
@@ -1087,6 +1123,9 @@ if (c.characters.has('tiberius')) {
   const playOn = (cb: Combat, id: string, i = 0) => { const k = cb.hand.findIndex(x => x.id === id); if (k < 0) throw new Error(`${id} が手札にない`); cb.play(k, cb.enemies[i].uid); };
   const stock = (cb: Combat) => cb.player.statuses.tib_stock ?? 0;
   { const cb = tb(['tib_strike'], { relics: ['tib_aerarium'] }); playOn(cb, 'tib_strike'); cb.endTurn(); expect('ティベ: 国庫で戦闘開始時の5と余ったエネルギー2の4で備蓄9に', stock(cb), 9); }
+  { const cb = tb(['tib_ledger', 'tib_hold_line', 'tib_strike'], { enemies: 2 }); cb.addStatus(cb.player, 'tib_miser', 2); cb.endTurn(); expect('ティベ: 吝嗇家は保留した2枚につき2ダメージずつ、備蓄は増えない', [200 - cb.enemies[0].hp - cb.enemies[1].hp, stock(cb)], [4, 0]); }
+  { const cb = tb(['tib_letters', 'tib_ledger', 'tib_hold_line', 'tib_strike']); playOn(cb, 'tib_letters'); expect('ティベ: 山積みの書簡は6＋保留カード2枚×2', cb.enemies[0].hp, 90); }
+  { const cb = tb(['tib_finish', 'tib_hold_line', 'tib_tomorrow', 'tib_strike']); playOn(cb, 'tib_finish'); expect('ティベ: 一気に片付けるは保留カード2枚で備蓄2、2枚とも使う', [stock(cb), cb.hand.map(x => x.id), cb.player.block], [2, ['tib_strike'], 14]); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.addStatus(cb.player, 'tib_stock', 5); cb.endTurn(); expect('ティベ: 備蓄5以上なら搾取は減らない', [cb.enemies[0].statuses.tib_tax ?? 0, 100 - cb.enemies[0].hp], [3, 3]); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.enemies[0], 'tib_tax', 3); cb.endTurn(); expect('ティベ: 備蓄5未満なら搾取が1減る', cb.enemies[0].statuses.tib_tax ?? 0, 2); }
   { const cb = tb(['tib_strike']); cb.addStatus(cb.player, 'tib_treasury', 1); cb.endTurn(); expect('ティベ: 国庫の運用でターン開始時に備蓄1', stock(cb), 1); }
