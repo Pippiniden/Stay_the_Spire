@@ -21,6 +21,8 @@
     "run.gainRelic.random": "ランダムな{rarity}礼装を得る",
     "run.loseRelic": "礼装を1つ失う",
     "charselect.stats": "HP {hp} · QP {gold} · エネルギー {energy} · 初期デッキ {deck}枚",
+    "stat.gold": "QP",
+    "relicUse.left": "残り {n}画（全{max}画）",
     "reward.gold": "{gold} QP",
     "shop.buy": "{price}QPで買う",
     "shop.cantBuy": "QPが足りない（{price}）",

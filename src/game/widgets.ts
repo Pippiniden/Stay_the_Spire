@@ -242,8 +242,11 @@ function drawEnemies(n: Node, app: App) {
     }
     // placed on every draw: summons change how many stand in the formation
     const f = form[i] ?? { x: (i + 0.5) / v.enemies.length, y: 0.85 };
-    const h = (R.sizes[d.size] ?? 0.5) * H * (f.scale ?? 1);
-    Object.assign(box.style, { left: `${f.x * W}px`, top: `${f.y * H}px` });
+    // in a squeezed screen (fit.ts) the room under the feet stays, so the HP bar and the statuses do not run into what is below;
+    // the enemies get smaller instead, with room left for the intent over the head
+    const feet = H - (1 - f.y) * n.fullH;
+    const full = (R.sizes[d.size] ?? 0.5) * (f.scale ?? 1), h = H < n.fullH ? Math.min(full * n.fullH, Math.max(40, feet - 36)) : full * H;
+    Object.assign(box.style, { left: `${f.x * W}px`, top: `${feet}px` });
     Object.assign(box.querySelector<HTMLElement>('.enemy-body')!.style, { height: `${h}px`, marginBottom: `${-(d.footOffset ?? 0) * h}px` });
     box.classList.toggle('dead', !e.alive);
     box.classList.toggle('targetable', targeting && e.alive);
@@ -313,7 +316,7 @@ function drawHand(n: Node, app: App) {
 /* ----- info overlay ----- */
 function drawInfo(n: Node, app: App) {
   const info = app.ui.info; const el = n.el;
-  paint(el, JSON.stringify(info) + JSON.stringify(app.view?.enemies.find(e => info?.kind === 'enemy' && e.uid === info.uid) ?? '') + (info?.kind === 'orbs' ? JSON.stringify(app.view?.orbs) : '') + (info?.kind === 'items' ? JSON.stringify([app.run?.relics, app.combat?.potions ?? app.run?.potions]) : ''), () => {
+  paint(el, JSON.stringify(info) + JSON.stringify(app.view?.enemies.find(e => info?.kind === 'enemy' && e.uid === info.uid) ?? '') + (info?.kind === 'orbs' ? JSON.stringify(app.view?.orbs) : '') + (info?.kind === 'relic' ? JSON.stringify(app.run?.relicUses) : '') + (info?.kind === 'items' ? JSON.stringify([app.run?.relics, app.combat?.potions ?? app.run?.potions]) : ''), () => {
     el.innerHTML = '';
     if (!info) return;
     const c = app.content;
@@ -383,7 +386,8 @@ function drawInfo(n: Node, app: App) {
     }
     if (info.kind === 'relic') {
       const r = c.relics.get(info.id);
-      el.innerHTML = r ? `<div class="info-relic"><img src="${assetUrl(c, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p></div></div>` : '';
+      const uses = r?.use ? `<div class="relic-use-info">${relicUsesHtml(app, r.id)}</div>` : '';
+      el.innerHTML = r ? `<div class="info-relic"><img src="${assetUrl(c, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${uses}<p>${esc(r.desc)}</p></div></div>` : '';
     }
   });
 }
@@ -424,17 +428,34 @@ function relicRow(n: Node, app: App) {
       b.type = 'button'; b.className = 'relic'; b.dataset.id = id;
       b.appendChild(img(app.content, r?.icon, r?.name ?? id));
       b.setAttribute('aria-label', r?.name ?? id);
-      b.addEventListener('click', ev => { ev.stopPropagation(); app.showInfo(collapsed ? { kind: 'items' } : { kind: 'relic', id }); });
+      b.addEventListener('click', ev => {
+        ev.stopPropagation();
+        // in battle a usable relic opens its use panel (the same as tapping it in player.relicUses)
+        if (!collapsed && app.combat && r?.use && app.screen?.nodes.some(x => x.spec.attrs.show === 'relicUse')) { app.sound.se('click'); app.ui.relicUse = id; app.refresh(); return; }
+        app.showInfo(collapsed ? { kind: 'items' } : { kind: 'relic', id });
+      });
       n.el.appendChild(b);
     }
     if (collapsed) n.el.appendChild(moreChip(app, 'relic', `+${list.length - shown.length}`));
   });
 }
 
-/** usable relics (RelicDef.use) with their uses left as pips; a tap opens the confirm panel */
+/** one mark per use; the next one to be spent is "next", the spent ones "used" */
+const pipsHtml = (left: number, max: number) => `<span class="pips">${Array.from({ length: max }, (_, i) => `<i${i >= left ? ' class="used"' : i === left - 1 ? ' class="next"' : ''}></i>`).join('')}</span>`;
+
+/** the uses left of a usable relic, as marks and in words */
+function relicUsesHtml(app: App, id: string): string {
+  const ch = relicChargesOf(app, id);
+  return `${pipsHtml(ch.left, ch.max)}<small>${esc(app.t('relicUse.left', { n: ch.left, max: ch.max }))}</small>`;
+}
+
+/** usable relics (RelicDef.use) with their uses left as pips; a tap opens the confirm panel.
+    A tall row (40px or more in the layout) also shows the name beside the picture */
 function relicUseRow(n: Node, app: App) {
   const ids = usableRelics(app), c = app.content, cb = app.combat;
+  const big = n.spec.h >= 40;
   n.el.classList.add('relic-uses');
+  n.el.classList.toggle('big', big);
   const state = ids.map(id => { const ch = relicChargesOf(app, id); return { id, ...ch, ok: !!cb && !app.ui.busy && cb.canUseRelic(id) }; });
   paint(n.el, JSON.stringify(state), () => {
     n.el.innerHTML = '';
@@ -445,28 +466,36 @@ function relicUseRow(n: Node, app: App) {
       b.setAttribute('aria-label', `${r.name} ${app.t('relicUse.left', { n: s.left, max: s.max })}`);
       const stages = r.use?.stages;
       if (stages?.length) { b.classList.add('staged'); b.appendChild(stageStack(app, stages, s.max - s.left)); }
-      else {
-        b.appendChild(img(c, r.icon, r.name));
-        const pips = document.createElement('span'); pips.className = 'pips';
-        for (let i = 0; i < s.max; i++) { const p = document.createElement('i'); if (i >= s.left) p.className = 'used'; pips.appendChild(p); }
-        b.appendChild(pips);
-      }
+      else b.appendChild(img(c, r.icon, r.name));
+      if (big) b.insertAdjacentHTML('beforeend', `<span class="relic-use-label"><b>${esc(r.name)}</b>${pipsHtml(s.left, s.max)}</span>`);
+      else if (!stages?.length) b.insertAdjacentHTML('beforeend', pipsHtml(s.left, s.max));
       b.addEventListener('click', ev => { ev.stopPropagation(); app.sound.se('click'); app.ui.relicUse = s.id; app.refresh(); });
       n.el.appendChild(b);
     }
   });
 }
 
-/** RelicUse.stages: one image per use stacked on each other; the used ones (from the first) get class "used" */
+/** RelicUse.stages: one image per use stacked on each other; the used ones (from the first) get class "used", the one the next use spends "next" */
 function stageStack(app: App, stages: string[], used: number): HTMLElement {
   const box = document.createElement('span'); box.className = 'stages';
-  stages.forEach((k, i) => { const im = img(app.content, k, ''); if (i < used) im.classList.add('used'); box.appendChild(im); });
+  stages.forEach((k, i) => { const im = img(app.content, k, ''); if (i <= used) im.classList.add(i < used ? 'used' : 'next'); box.appendChild(im); });
   return box;
 }
 
 function pileButton(pile: 'draw' | 'discard' | 'exhaust' | 'hand'): Widget {
   return { update(n, app) { const k = app.view?.[pile].length ?? 0; paint(n.el, String(k), () => { n.el.innerHTML = `<small>${esc(app.t(`pile.${pile}`))}</small><b>${k}</b>`; }); } };
 }
+
+/* ----- select screens ----- */
+/** relics as rows: icon, name and what they do */
+function relicRows(n: Node, app: App, ids: string[]) {
+  paint(n.el, ids.join(','), () => {
+    n.el.innerHTML = ids.map(id => app.content.relics.get(id)).filter(r => !!r)
+      .map(r => `<div class="cs-relic"><img src="${assetUrl(app.content, r!.icon, r!.name)}" alt=""><div><b>${esc(r!.name)}</b><p>${esc(r!.desc)}</p></div></div>`).join('');
+    n.el.scrollTop = 0;
+  });
+}
+const pickName = (name: string) => { const s = document.createElement('span'); s.className = 'cs-pick-name'; s.textContent = name; return s; };
 
 /* ----- registry ----- */
 const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
@@ -506,7 +535,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           b.type = 'button';
           b.className = `cs-pick os-pick portrait${o.id === app.ui.originId ? ' on' : ''}`;
           b.style.setProperty('--accent', o.color ?? 'var(--c-ember)');
-          b.appendChild(img(app.content, o.art ?? '', o.name));
+          b.append(img(app.content, o.art ?? '', o.name), pickName(o.name));
           b.setAttribute('aria-label', o.name);
           b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.originId = o.id; app.sound.se('click'); app.refresh(); });
           n.el.appendChild(b);
@@ -514,6 +543,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       });
     },
   },
+  'originselect.relics': { update(n, app) { relicRows(n, app, origin(app)?.relics ?? []); } },
   'charselect.title': text(app => app.t('charselect.title')),
   'charselect.art': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = ''; n.el.classList.add('portrait', 'portrait-lg'); n.el.style.setProperty('--accent', ch.color ?? 'var(--c-ember)'); n.el.appendChild(img(app.content, ch.selectArt ?? ch.portrait.normal, ch.name)); }); } },
   'charselect.name': { update(n, app) { const ch = char(app); if (!ch) return; paint(n.el, ch.id, () => { n.el.innerHTML = `<span class="cs-title">${esc(ch.title ?? '')}</span><b>${esc(ch.name)}</b>`; }); } },
@@ -526,6 +556,17 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
       });
     },
   },
+  'charselect.intro': text(app => char(app)?.intro ?? ''),
+  'charselect.stats': {
+    update(n, app) {
+      const ch = char(app); if (!ch) return;
+      paint(n.el, ch.id, () => {
+        const tile = (key: string, v: string | number) => `<span class="cs-stat"><small>${esc(app.t(`stat.${key}`))}</small><b>${esc(String(v))}</b></span>`;
+        n.el.innerHTML = tile('hp', ch.hp) + tile('energy', ch.energy) + tile('gold', ch.gold) + tile('deck', app.t('stat.cards', { n: ch.deck.length }));
+      });
+    },
+  },
+  'charselect.relics': { update(n, app) { relicRows(n, app, char(app)?.relics ?? []); } },
   'charselect.list': {
     update(n, app) {
       const list = app.selectableCharacters();
@@ -536,7 +577,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           b.type = 'button';
           b.className = `cs-pick portrait${ch.id === app.ui.charId ? ' on' : ''}${ascCleared(app, ch.id) ? ' cleared' : ''}`;
           b.style.setProperty('--accent', ch.color ?? 'var(--c-ember)');
-          b.appendChild(img(app.content, ch.listArt ?? ch.portrait.normal, ch.name));
+          b.append(img(app.content, ch.listArt ?? ch.portrait.normal, ch.name), pickName(ch.name));
           b.setAttribute('aria-label', ch.name);
           b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.charId = ch.id; app.ui.asc = ascUnlocked(app, ch.id); app.sound.se('click'); app.refresh(); });
           n.el.appendChild(b);
@@ -599,8 +640,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
         n.el.innerHTML = '';
         if (!r || !ch) return;
         const stages = r.use?.stages;
-        const pips = stages?.length ? '' : `<span class="pips">${Array.from({ length: ch.max }, (_, i) => `<i${i >= ch.left ? ' class="used"' : ''}></i>`).join('')}</span>`;
-        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${pips}<small>${esc(app.t('relicUse.left', { n: ch.left, max: ch.max }))}</small><p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
+        n.el.innerHTML = `<div class="info-relic relic-use-info"><img src="${assetUrl(app.content, r.icon, r.name)}" alt=""><div><h3>${esc(r.name)}</h3>${relicUsesHtml(app, r.id)}<p>${esc(r.desc).replace(/\n/g, '<br>')}</p></div></div>`;
         if (stages?.length) n.el.querySelector('.info-relic > img')!.replaceWith(stageStack(app, stages, ch.max - ch.left));
       });
     },

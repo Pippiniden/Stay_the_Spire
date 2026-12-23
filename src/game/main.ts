@@ -21,7 +21,7 @@ import { installTapFx } from './tap-fx.ts';
 import { playSplash, endLoading } from './splash.ts';
 
 /* Boot: load packs (fetched at run time, so swapping JSON/images needs no rebuild), plugins and theme,
-   read the layout (or a pasted override), fit the 390×844 stage to the screen, open the title.
+   read the layout (or a pasted override), open the title (App.fit scales the stage to the window).
 
    Embedded mode (#embed): the editor's play test sends the files it is editing with postMessage
    instead of the game fetching them, so unsaved edits can be played at once. */
@@ -133,11 +133,8 @@ async function boot() {
   if (errors.length) console.warn('layout.qlayout:', errors);
 
   stage.style.width = layout.size.w + 'px';
-  stage.style.height = layout.size.h + 'px';
-  const fit = () => stage.style.setProperty('--s', String(Math.min(innerWidth / layout.size.w, innerHeight / layout.size.h)));
-  addEventListener('resize', fit); fit();
-
   const app = new App(content, layout, stage);
+  addEventListener('resize', () => { app.fit(); app.refresh(); });
   app.embedded = embedded;
   (window as unknown as { app: App }).app = app;
   await intro;
