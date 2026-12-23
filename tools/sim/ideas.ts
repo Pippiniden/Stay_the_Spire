@@ -1,8 +1,9 @@
-/* npm run sim:ideas -- char=connla asc=10 [acts=1,2,3 fights=40 only=id,id copies=3 model=<file> seed=1 workers=12]
+/* npm run sim:ideas -- char=connla asc=10 [acts=1,2,3 fights=40 only=id,id copies=3 model=<file> ideafile=<file> seed=1 workers=12]
    Deck ideas (tools/sim/ideas.json, docs/sim-design.md §10 4g) put to the test: every idea's deck of an act fights that act's
    elites and bosses, next to the deck the trained model rates highest with the same number of cards and no more
    commons / uncommons / rares than the idea has. Same dice, compared fight by fight; ± is the 95% interval.
    The fights are the ones of sim:enc (starting deck + cards, full HP, no potions, starting relics).
+   ideafile= reads the ideas from another file (from the repository root); an idea with no deck for an act sits that act out.
    Writes sim-out/ideas-<char>.json. The ideas are guesses: only what wins here is worth teaching (sim:train ideas=…). */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadNodeContent } from '../node-content.ts';
@@ -20,12 +21,12 @@ export interface DeckIdea {
 
 const expand = (list: string[]) => list.flatMap(x => { const [id, n] = x.split('*'); return Array<string>(Number(n ?? 1)).fill(id); });
 
-/** the character's ideas with the card lists written out; only= narrows them to some ids */
-export function loadIdeas(c: Content, char: string, only?: string): { idea: DeckIdea; cards: (act: number) => string[] }[] {
-  const all = (JSON.parse(readFileSync(new URL('./ideas.json', import.meta.url), 'utf8')) as Record<string, DeckIdea[]>)[char] ?? [];
+/** the character's ideas with the card lists written out; only= narrows them to some ids, file= reads another file than ideas.json */
+export function loadIdeas(c: Content, char: string, only?: string, file = 'tools/sim/ideas.json'): { idea: DeckIdea; cards: (act: number) => string[] }[] {
+  const all = (JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')) as Record<string, DeckIdea[]>)[char] ?? [];
   const want = only?.split(',');
-  for (const id of want ?? []) if (!all.some(x => x.id === id)) throw new Error(`ideas.json: ${char} に案 ${id} はありません（${all.map(x => x.id).join(' / ') || 'なし'}）`);
-  for (const x of all) for (const id of [...x.core, ...x.support, ...x.avoid, ...Object.values(x.acts).flatMap(expand)]) if (!c.cards.has(id)) throw new Error(`ideas.json: ${char}/${x.id} のカード ${id} はありません`);
+  for (const id of want ?? []) if (!all.some(x => x.id === id)) throw new Error(`${file}: ${char} に案 ${id} はありません（${all.map(x => x.id).join(' / ') || 'なし'}）`);
+  for (const x of all) for (const id of [...x.core, ...x.support, ...x.avoid, ...Object.values(x.acts).flatMap(expand)]) if (!c.cards.has(id)) throw new Error(`${file}: ${char}/${x.id} のカード ${id} はありません`);
   return all.filter(x => !want || want.includes(x.id)).map(idea => ({ idea, cards: act => expand(idea.acts[act] ?? []) }));
 }
 
@@ -54,14 +55,15 @@ if (process.argv[1]?.endsWith('ideas.ts')) {
   const { content: c } = await loadNodeContent();
   const char = String(args.char), only = args.only;
   delete args.only; // setupStudy would narrow the card pool with it
-  const ideas = loadIdeas(c, char, only), model = loadModel(char, args.model);
-  if (!ideas.length) throw new Error(`ideas.json に ${char} の案がありません`);
+  const all = loadIdeas(c, char, only, args.ideafile), model = loadModel(char, args.model);
+  if (!all.length) throw new Error(`${char} の案がありません`);
   if (!model) throw new Error(`${char} のモデルがありません（npm run sim:train -- char=${char}）`);
   const names = (d: string[]) => [...new Set(d)].map(id => c.cards.get(id)!.name + (d.filter(x => x === id).length > 1 ? `×${d.filter(x => x === id).length}` : '')).join('、');
   const save: unknown[] = [];
   for (const act of (args.acts ?? '1,2,3').split(',').map(Number)) {
     const s = setupStudy(c, { ...args, act: String(act), fights: args.fights ?? '40' });
-    const m = model.acts.find(x => x.act === act)!;
+    const m = model.acts.find(x => x.act === act)!, ideas = all.filter(x => x.cards(act).length);
+    if (!ideas.length) continue;
     const decks: string[][] = [];
     for (const x of ideas) {
       const mine = x.cards(act), limit: Record<string, number> = {};

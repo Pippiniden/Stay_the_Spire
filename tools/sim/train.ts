@@ -12,6 +12,7 @@
    ideas=… adds decks close to the deck ideas of tools/sim/ideas.json: `around` per idea and act, the idea's deck itself and
    copies with 1–3 of its cards swapped for others. Random decks hold few finished builds, so what a build is worth once it
    comes together is hard to learn from them alone. Kept in sim-out/train-<char>-ideas-act<n>.json. Leave ideas= out = not used.
+   ideafile=<file> takes them from another file (same form, from the repository root).
    Changes in engine or plugin code cannot be seen: fresh=1 fights everything again. refit=1 only fits again.
    The model goes to tools/sim/models/<char>.json. name=x keeps everything apart (sim-out/train-x-act<n>.json, sim-out/model-x.json):
    a trial, to compare with the saved model (sim … model=sim-out/model-x.json) before replacing it. */
@@ -158,7 +159,7 @@ for (const act of acts) {
     const rng = new Rng(Number(args.seed ?? 1) * 7919 + act + 15485863);
     const anyCard = () => { const r = rng.weighted(RARITY, ([, w]) => w)![0]; const of = pool.filter(id => c.cards.get(id)!.rarity === r); return rng.pick(of.length ? of : pool); };
     const near: string[][] = [];
-    for (const x of loadIdeas(c, s.charId, args.ideas === 'all' ? undefined : args.ideas)) for (let i = 0; i < Number(args.around ?? 40); i++) {
+    for (const x of loadIdeas(c, s.charId, args.ideas === 'all' ? undefined : args.ideas, args.ideafile).filter(x => x.cards(act).length)) for (let i = 0; i < Number(args.around ?? 40); i++) {
       const deck = [...s.ch.deck], added = x.cards(act);
       if (i) {
         for (let r = rng.int(0, REMOVE[act] ?? 2); r > 0; r--) deck.splice(rng.int(0, deck.length - 1), 1);
