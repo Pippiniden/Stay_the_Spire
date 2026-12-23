@@ -15,6 +15,8 @@ export interface ActModel {
   size2: number;
   /** cross-validated R² and the λ chosen */
   r2: number; lambda: number; n: number;
+  /** ascension of the training fights (missing = 0) */
+  asc?: number;
 }
 export interface DeckModel { char: string; bot: string; acts: ActModel[] }
 

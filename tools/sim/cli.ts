@@ -4,7 +4,9 @@
    - asc:     ascension level (rules.json → ascension; 0 = none)
    - origin:  origin picked before the character (origins.json; Fate's masters). Missing = none
    - reseed:  1 (default) = fresh dice for every fight from (seed, act, floor); 0 = the game's carry-over dice
+   - save:    save=<name> writes every run to sim-out/runs-<name>.json, for npm run sim:ab (two settings, run by run)
    Every run depends only on its own seed, so the numbers do not change with the worker count. */
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { loadNodeContent } from '../node-content.ts';
@@ -93,3 +95,8 @@ if (results.some(r => r.tags?.build !== undefined)) {
 }
 const capped = tally(results.flatMap(r => r.capped));
 if (capped.length) console.log(`⚠ ${TURN_CAP} ターンで決着せず打ち切った戦闘（勝ち扱いで進む）: ` + capped.map(([k, v]) => `${k} ${v}`).join(' / '));
+if (args.save) {
+  mkdirSync(new URL('../../sim-out/', import.meta.url), { recursive: true });
+  writeFileSync(new URL(`../../sim-out/runs-${args.save}.json`, import.meta.url), JSON.stringify({ args, results }));
+  console.log(`保存: sim-out/runs-${args.save}.json`);
+}

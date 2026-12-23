@@ -1,6 +1,7 @@
 /* Shared parts of the card studies (cards.ts = one card alone, pairs.ts = two cards together).
    Every deck is "base + some slots"; decks that differ only in what sits in a slot shuffle the same way, and fight i of an
    encounter uses the same dice for every deck, so two decks are compared fight by fight (paired comparison).
+   asc=<level> fights on that ascension (enemy HP / damage / moves; still full HP, no potions, starting relics). Default 0.
    This file is also the worker for runDecks (worker threads load it directly). */
 import { isMainThread } from 'node:worker_threads';
 import type { Content } from '../../src/engine/content.ts';
@@ -25,7 +26,7 @@ if (!isMainThread) {
       const track = job.track[t.deck];
       const r: Chunk = { deck: t.deck, enc: t.enc, from: t.from, hp: [], score: [], won: [], plays: {}, capped: 0 };
       for (let i = t.from; i < t.to; i++) {
-        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, track);
+        const f = runFight(c, policy, job.charId, deck, t.enc, job.seed + i, track, Number(job.args.asc ?? 0));
         r.hp.push(f.hpLoss); r.score.push(f.score); r.won.push(+f.won); r.capped += +f.capped;
         for (const id of track) r.plays[id] = (r.plays[id] ?? 0) + (f.plays[id] ?? 0);
       }
