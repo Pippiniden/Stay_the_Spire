@@ -93,6 +93,10 @@
 | `status.mugen_buren` | 無窮の武練 | 源頼光 | 同調によってブロックが減らず、HPも失わない |
 | `status.oni_form` | 鬼神化 | 源頼光 | ターン開始時に筋力をN得て、同調が1上がる |
 | `status.third_eye` | 第三の眼 | 源頼光 | ターン開始時に雷気をN得る |
+| `status.taiden` | 帯電 | 源頼光 | 雷気がダメージを与えても、半分（切り捨て）が残る |
+| `status.raijin` | 雷神の化身 | 源頼光 | ターン開始時に雷気をN得る |
+| `status.shitenno_bond` | 四天王の絆 | 源頼光 | 四天王のカードを使うたびに、敵全体にNダメージを与え、ブロックをN得る |
+| `status.shitenno_count` | 四天王参戦 | 源頼光 | この戦闘で四天王が参戦した数（N） |
 | `status.progress` | 巡幸 | エゼルスタン | 次に巡る王国: N番目（1竜・2白馬・3サクス・4燕・5金十字・6聖旗・7三冠の順に巡る） |
 | `status.stones_thrown` | 投石 | コンラ | この戦闘で投げた石つぶての数（N） |
 | `status.burst_shot` | 炸裂弾 | コンラ | 石つぶてを使うたび、敵全体にNダメージ |
@@ -100,11 +104,12 @@
 | `status.geis` | 誓約 | コンラ | 結んだゲッシュの数（N） |
 | `status.geis_path` | 道を変えぬ誓約 | コンラ | ターン開始時に引くカードがN枚増える |
 | `status.geis_challenge` | 挑戦を拒まぬ誓約 | コンラ | 攻撃してくる相手への攻撃のダメージがN0%増える |
+| `status.weak_point` | 弱点を突く | コンラ | 手札からカードを捨てるたびに、ランダムな敵にNダメージを与える |
 | `status.mind_eye` | 心眼 | コンラ | 攻撃を受けるたび（ブロックしても）、次のターン開始時にブロックをN得る |
 
 ### 状態（基本パックのもので、Fate のカードが使うもの）
 
-`status.after_image`（残像）、`status.artifact`（結界）、`status.dexterity`（敏捷）、`status.draw_next`（準備）、`status.feel_no_pain`（無痛）、`status.next_block`（次の守り）、`status.nimble`（軽業）、`status.strength`（筋力）、`status.vulnerable`（脆弱）、`status.weak`（弱体）
+`status.after_image`（残像）、`status.artifact`（結界）、`status.dexterity`（敏捷）、`status.draw_next`（準備）、`status.next_block`（次の守り）、`status.nimble`（軽業）、`status.strength`（筋力）、`status.vulnerable`（脆弱）、`status.weak`（弱体）
 
 基本パックの絵を差し替えるときは、fate パックの `assets/manifest.json` に同じキーを書けば上書きできます（基本パックは触らない）。
 
@@ -197,7 +202,7 @@
 | 1. 無銘の大太刀 | 無銘一刀、大業物、二の太刀、薙ぎ斬り、斬り捨て御免 |
 | 2. 受け太刀・構え | 受け太刀、構え直し、無窮の武練、理性の楔 |
 | 3. 雷 | 雷鳴一閃、雷撃、魔力放出・雷、踏み込み、雷霆 |
-| 4. 鬼の力（同調） | 鬼の膂力、牙を剥く、童子切・三割、狂笑、鬼の肌、鬼脚、捨て身 |
+| 4. 鬼の力（同調） | 鬼の膂力、童子切・三割、狂笑、鬼脚、捨て身 |
 | 5. 化生斬り | 化生斬り、神秘殺し、鬼殺しの覚悟、鬼喰らい |
 | 6. 七割同調（鬼神） | 童子切・七割、鬼神の如く、第三の眼 |
 | 7. 四天王 | 四天王見参、綱の太刀、金時の鉞、貞光の槍、季武の矢 |
@@ -277,7 +282,7 @@
 | `card.rk_reset` | 構え直し | スキル・コモン | 構え直す静かな佇まい | `card.wind` |
 | `card.rk_cleave` | 薙ぎ斬り | アタック・コモン | 大振りの薙ぎ斬り | `card.sweep` |
 | `card.rk_reckless` | 捨て身 | アタック・コモン | 傷を顧みず踏み込む | `card.charge` |
-| `card.rk_fangs` | 牙を剥く | スキル・コモン | 犬歯がのぞき、笑みが狂気を帯びる | `card.flame` |
+| `card.rk_gorei` | 号令 | スキル・コモン | 刀を掲げ、四天王に号令をかける | `card.gen_cards` |
 | `card.rk_step_in` | 踏み込み | アタック・コモン | 雷の残光を引いて踏み込む | `card.charge` |
 | `card.rk_shitenno` | 四天王見参 | スキル・アンコモン | 四天王の幻影が並び立つ | `card.flurry` |
 | `card.rk_sync30` | 童子切・三割 | スキル・アンコモン | 童子切を三割抜き、鎧が崩れ落ちる | `card.flame` |
@@ -286,7 +291,7 @@
 | `card.rk_mugen` | 無窮の武練 | パワー・アンコモン | 無窮の武練、隙のない構え | `card.guard` |
 | `card.rk_raitei` | 雷霆 | アタック・アンコモン | 天から降り注ぐ雷霆 | `card.spark` |
 | `card.rk_mad_laugh` | 狂笑 | スキル・アンコモン | 狂気の笑みと雷 | `card.flame` |
-| `card.rk_oni_skin` | 鬼の肌 | パワー・アンコモン | 鬼の肌、刃を弾く | `card.wall` |
+| `card.rk_shitenno_bond` | 四天王の絆 | パワー・アンコモン | 頼光と四天王が背中を預け合う | `card.gen_cards` |
 | `card.rk_oni_cup` | 鬼の盃 | スキル・アンコモン | 鬼の盃（酒呑童子の酒） | `card.poison` |
 | `card.rk_kirisute` | 斬り捨て御免 | アタック・アンコモン | 斬り捨て御免、背を向けて納刀 | `card.sweep` |
 | `card.rk_seimei_charm` | 晴明の符 | スキル・アンコモン | 晴明の護符が光る | `card.lantern` |
@@ -331,6 +336,7 @@
 | `card.cn_geis_name` | 名を名乗らぬ誓約 | パワー・アンコモン | 口を閉ざし名を名乗らない | `card.lantern` |
 | `card.cn_geis_path` | 道を変えぬ誓約 | パワー・アンコモン | 一本道をまっすぐ進む | `card.lantern` |
 | `card.cn_geis_challenge` | 挑戦を拒まぬ誓約 | パワー・アンコモン | 挑戦を受けて構える | `card.lantern` |
+| `card.cn_geis_bind` | ゲッシュを結ぶ | スキル・コモン | 誓いを立て、光の鎖が結ばれる | `card.gen_chains` |
 | `card.cn_valor` | 勇猛 | スキル・アンコモン | 怯まない勇猛な顔 | `card.guard` |
 | `card.cn_predator` | 赤枝の騎士崩し | アタック・アンコモン | 赤枝の騎士を次々と倒す | `card.sword` |
 | `card.cn_mind_eye` | 心眼の構え | パワー・アンコモン | 目を閉じて気配を読む | `card.eye` |

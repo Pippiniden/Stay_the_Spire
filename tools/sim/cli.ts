@@ -12,6 +12,7 @@ import { actCount } from '../../src/engine/run.ts';
 import { playRun, TURN_CAP, type RunOptions, type RunResult } from './runner.ts';
 import { makePolicy, type SimArgs } from './policies.ts';
 import { checkBuilds, plansFor } from './policy/build.ts';
+import { runInBackground } from './parallel.ts';
 import type { WorkerJob, WorkerTask } from './worker.ts';
 
 const args: SimArgs = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
@@ -33,6 +34,7 @@ if (args.build && args.build !== 'none' && args.build !== 'auto' && !plansFor(ch
 // the bot's seed keeps the original simulator's numbering (77 + run index), so results stay comparable
 const jobs: RunOptions[] = Array.from({ length: RUNS }, (_, r) => ({ seed: SEED + r, botSeed: 77 + (SEED - 1000) + r, reseed: RESEED, asc: ASC, origin: ORIGIN }));
 
+runInBackground();
 const t0 = Date.now();
 let results: RunResult[];
 if (WORKERS === 1) results = jobs.map(o => playRun(c, charId, policy, o));

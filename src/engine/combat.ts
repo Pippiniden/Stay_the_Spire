@@ -125,7 +125,7 @@ export class Combat {
   /** run-level changes made during combat (applied by finishCombat) */
   runDelta = { gold: 0, maxHp: 0 };
   /** tallies readable from expressions */
-  tally = { cardsThisTurn: 0, attacksThisTurn: 0, skillsThisTurn: 0, powersThisTurn: 0, cardsThisCombat: 0 };
+  tally = { cardsThisTurn: 0, attacksThisTurn: 0, skillsThisTurn: 0, powersThisTurn: 0, cardsThisCombat: 0, discardsThisCombat: 0 };
   private pending: { req: ChoiceReq; gen: Gen } | null = null;
   private ending = false;
   private depth = 0;
@@ -671,7 +671,7 @@ export class Combat {
       else if (to === 'hand' && this.hand.length >= this.content.rules.maxHand) this.discard.push(c);
       else if (to === 'draw') this.drawPile.splice(this.rng.int(0, this.drawPile.length), 0, c);
       else this.pileOf(to).push(c);
-      if (to === 'discard' && from === 'hand') this.fire('cardDiscarded', this.player, { card: c, cardDef: this.view(c) });
+      if (to === 'discard' && from === 'hand') { this.tally.discardsThisCombat++; this.fire('cardDiscarded', this.player, { card: c, cardDef: this.view(c) }); }
     }
   }
   changeCost(c: CardInst, mode: string, value: number, duration: 'turn' | 'combat') {
