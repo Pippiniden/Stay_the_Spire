@@ -1055,9 +1055,10 @@ if (c.characters.has('connla')) {
     playOn(cb, 'cn_weak_point'); playOn(cb, 'cn_juggle');
     const req = cb.pending!.req.cards; cb.choose(req.filter(x => x.id !== 'cn_bronze_boat').map(x => x.uid));
     expect('コンラ: 弱点を突くは捨てるたびに4ダメージ', cb.enemies[0].hp, 92);
-    playOn(cb, 'cn_bronze_boat'); expect('コンラ: 青銅船は2＋捨てた2枚×3ダメージ', cb.enemies[0].hp, 84);
+    playOn(cb, 'cn_bronze_boat'); expect('コンラ: 青銅船は（2＋捨てた2枚）ダメージを3回', cb.enemies[0].hp, 80);
   }
-  { const cb = cn(['cn_bronze_boat', 'cn_strike']); cb.endTurn(); playOn(cb, 'cn_bronze_boat'); expect('コンラ: ターン終了時に捨てられた分は青銅船に数えない', cb.enemies[0].hp, 98); }
+  { const cb = cn(['cn_bronze_boat', 'cn_strike']); cb.endTurn(); playOn(cb, 'cn_bronze_boat'); expect('コンラ: ターン終了時に捨てられた分は青銅船に数えない', cb.enemies[0].hp, 94); }
+  for (const [id, want] of [['cn_bronze_boat', 85], ['cn_bronze_boat+', 79]] as const) { const cb = cn([id]); cb.tally.discardsThisCombat = 3; playOn(cb, 'cn_bronze_boat'); expect(`コンラ: ${id} は3枚捨てていれば ${(100 - want) / 3}×3`, cb.enemies[0].hp, want); }
   { const cb = cn(['cn_shadow_sword', 'cn_strike', 'cn_strike']); playOn(cb, 'cn_shadow_sword'); cb.choose([cb.pending!.req.cards[0].uid]); expect('コンラ: 影の国の剣技は9ダメージと手札1枚捨て（引かない）', [cb.enemies[0].hp, cb.hand.length], [91, 1]); }
   for (const [id, want] of [['cn_geis_challenge', [3, 3]], ['cn_geis_challenge+', [5, 2]]] as const) { const cb = cn([id]); playOn(cb, 'cn_geis_challenge'); const p = cb.player; expect(`コンラ: ${id} の攻撃の増え方と受けるダメージの増え方`, [p.statuses.geis_challenge, cb.applyMods(p, 'attackTaken', 0)], [...want]); }
   {
