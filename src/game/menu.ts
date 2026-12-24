@@ -2,12 +2,12 @@ import type { App } from './app.ts';
 import type { CardDef, CodexTab, PotionDef, RelicDef } from '../engine/types.ts';
 import type { Content } from '../engine/content.ts';
 import { storageKey } from '../engine/content.ts';
-import { glossary } from '../engine/describe.ts';
+import { glossary, statusText } from '../engine/describe.ts';
 import { potionText } from '../engine/run-effects.ts';
 import { ascensionLevels } from '../engine/ascension.ts';
 import { renderCard, cardFullText } from './cards.ts';
 import { assetUrl, img } from './assets.ts';
-import { esc } from './widgets.ts';
+import { esc, moveRows } from './widgets.ts';
 import { settings, saveSettings, uiRules } from './settings.ts';
 
 /* ===== The ☰ menu (settings) and the codex (図鑑).
@@ -414,13 +414,14 @@ export class SysUi {
     const hp = document.createElement('p'); hp.className = 'info-hp';
     hp.textContent = this.t('codex.hp', 'HP {min}〜{max}', { min: d.hp[0], max: d.hp[1] }).replace(/(\d+)〜\1$/, '$1');
     const ul = document.createElement('ul'); ul.className = 'info-list';
-    ul.innerHTML = Object.values(d.moves).map(m => `<li><img src="${assetUrl(c, `intent.${m.intent.split('_')[0]}`, m.intent)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(c.text.intents[m.intent] ?? m.intent)}</p></div></li>`).join('');
+    ul.innerHTML = moveRows(c, d);
     const sts = Object.entries(d.statuses ?? {}).filter(([s]) => !c.statuses.get(s)?.flags?.includes('hidden'));
     body.append(pic, hp);
     if (sts.length) {
-      const p = document.createElement('p'); p.className = 'codex-meta';
-      p.textContent = this.t('codex.startStatuses', '最初から: {list}', { list: sts.map(([s, v]) => `${c.statuses.get(s)?.name ?? s} ${v}`).join('、') });
-      body.appendChild(p);
+      const h = document.createElement('h4'); h.textContent = this.t('codex.traits', '能力');
+      const l = document.createElement('ul'); l.className = 'info-list';
+      l.innerHTML = sts.map(([s, v]) => { const st = c.statuses.get(s); return `<li><img src="${assetUrl(c, st?.icon, st?.name)}" alt=""><div><b>${esc(st?.name ?? s)} ${v}</b><p>${esc(statusText(c, s, v))}</p></div></li>`; }).join('');
+      body.append(h, l);
     }
     const h = document.createElement('h4'); h.textContent = this.t('codex.moves', '行動');
     body.append(h, ul);

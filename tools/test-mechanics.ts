@@ -3,8 +3,8 @@
 import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
-import { describeCard, glossary } from '../src/engine/describe.ts';
-import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
+import { describeMove, describeCard, glossary } from '../src/engine/describe.ts';
+import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, actPrologue, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
 import { runVars } from '../src/engine/run-effects.ts';
 import { usePotionOutside, undoChoice, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
 import { cardView } from '../src/engine/content.ts';
@@ -14,7 +14,9 @@ import { Rng } from '../src/engine/rng.ts';
 import { evalNum } from '../src/engine/expr.ts';
 import { rulesOf, ascMods } from '../src/engine/ascension.ts';
 import type { CardInst, CardDef, EnemyDef } from '../src/engine/types.ts';
-import { PlayLogger, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
+import { PlayLogger, battleTotals, replayBattle, cardLabel, type BattleEntry, type StepEntry } from '../src/game/playlog.ts';
+import { parseLayoutText, type QEl } from '../src/game/layout.ts';
+import { computeFit, squeezedBoxes } from '../src/game/fit.ts';
 
 const { content: c } = await loadNodeContent();
 c.enemies.set('dummy', { id: 'dummy', name: '木人', hp: [100, 100], size: 'medium', art: 'enemy.golem', moves: { wait: { name: '待機', intent: 'unknown', effects: [] }, hit: { name: '殴る', intent: 'attack', effects: [{ op: 'damage', amount: 10 }] } }, ai: { type: 'sequence', order: ['hit'] } } as EnemyDef);
@@ -360,10 +362,34 @@ const evRun = (id: string, gold = 200) => { const run = newRun(c, char, 9); run.
   expect('複製にも回数が写る', copy.relicCharges('t_seal')?.left, 0);
   c.relics.delete('t_seal'); c.relics.delete('t_once');
 }
+{
+  c.relics.set('t_pick', { id: 't_pick', name: '選ぶ令呪', rarity: 'special', desc: '', use: { effects: [], options: [{ label: 'エネルギー', effects: [{ op: 'gainEnergy', amount: 3 }] }, { label: 'ブロック', effects: [{ op: 'block', amount: 8, raw: true }] }], charges: 3 } });
+  const run = newRun(c, char, 23); run.relics.push('t_pick');
+  run.at = { floor: 0, col: run.map.floors[0][0].col }; run.encounter = [...c.encounters.keys()][0];
+  const cb = startCombat(c, run); cb.start();
+  const e0 = cb.energy, b0 = cb.player.block, got = () => [cb.energy - e0, cb.player.block - b0, cb.relicCharges('t_pick')?.left];
+  cb.useRelic('t_pick', 1);
+  expect('選択式: 選んだ効果だけが働く', got(), [0, 8, 2]);
+  cb.useRelic('t_pick', 5);
+  expect('選択式: 無い選択肢では回数が減らない', got(), [0, 8, 2]);
+  cb.useRelic('t_pick');
+  expect('選択式: 指定が無ければ最初の効果', got(), [3, 8, 1]);
+  c.relics.delete('t_pick');
+}
 /* ----- acts ----- */
 {
   const run = newRun(c, char, 6);
   expect('第1幕から', run.act, 0);
+  {
+    const acts = c.rules.acts!, saved = acts[0].prologues, rng = JSON.stringify(run.rng);
+    acts[0].prologues = [['a1', 'a2'], ['b1'], ['c1']];
+    const first = actPrologue(c, run);
+    expect('幕の語り: 同じ冒険ならいつも同じ候補で、冒険の乱数は動かない', [actPrologue(c, run), JSON.stringify(run.rng)], [first, rng]);
+    expect('幕の語り: シードが違えばどの候補も出る', new Set(Array.from({ length: 60 }, (_, i) => actPrologue(c, { ...run, seed: i + 1 })[0])).size, 3);
+    delete acts[0].prologues;
+    expect('幕の語り: 無ければ空', actPrologue(c, run), []);
+    if (saved) acts[0].prologues = saved;
+  }
   run.at = { floor: run.map.floors.length, col: run.map.boss.col }; run.encounter = 'b_dragon'; run.hp = 40;
   const cb = startCombat(c, run); cb.start(); cb.enemies.forEach(e => { e.hp = 0; e.alive = false; }); (cb as unknown as { phase: string }).phase = 'won';
   finishCombat(c, run, cb);
@@ -1085,7 +1111,7 @@ if (c.characters.has('raikou')) {
     expect('頼光: 号令はブロックを得て、四天王4枚から選んだ1枚を手札に加える', [cb.player.block, shown.map(x => x.id).sort(), cb.hand.map(x => x.id)], [6, ['rk_kintoki', 'rk_sadamitsu', 'rk_suetake', 'rk_tsuna'], ['rk_kintoki']]);
   }
   { const cb = rk(['rk_step_in'], 2); playOn(cb, 'rk_step_in'); expect('頼光: 踏み込みは雷気を得てから攻撃し、その攻撃で放つ', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge ?? 0], [[91, 97], 0]); }
-  { const cb = rk(['rk_thunder_step']); playOn(cb, 'rk_thunder_step'); expect('頼光: 雷歩は雷気だけを得る', [cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [4, 0]); }
+  { const cb = rk(['rk_thunder_step']); playOn(cb, 'rk_thunder_step'); expect('頼光: 雷歩は雷気だけを得る', [cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [3, 0]); }
   { const cb = rk(['rk_defend']); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_defend'); expect('頼光: 同調3ではブロック補正なし', cb.player.block, 5); }
   {
     let stray = 0, strayMugen = 0;
@@ -1104,13 +1130,13 @@ if (c.characters.has('raikou')) {
   { const cb = rk(['rk_seimei_charm']); cb.player.statuses.douji_sync = 8; playOn(cb, 'rk_seimei_charm'); expect('頼光: 同調7以上は晴明の符の下げ幅が半分', cb.player.statuses.douji_sync, 6); }
   { const cb = rk(['rk_strike']); cb.player.statuses.third_eye = 7; cb.endTurn(); expect('頼光: 同調7未満では第三の眼は働かない', cb.player.statuses.thunder_charge ?? 0, 0); }
   const energy = (cb: Combat) => { cb.energy = 20; return cb; };
-  { const cb = energy(rk(['rk_shiden'], 2)); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_shiden'); expect('頼光: 紫電は先に雷気を放ち、攻撃後に得た雷気2は残る', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [[89, 89], 2, 0]); }
+  { const cb = energy(rk(['rk_shiden'], 2)); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_shiden'); expect('頼光: 紫電は先に雷気を放ち、攻撃後に得た雷気2は残る', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [[91, 91], 2, 0]); }
   { const cb = energy(rk(['rk_thunderclap'])); playOn(cb, 'rk_thunderclap'); expect('頼光: 雷撃は攻撃後に雷気1が残る', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [96, 1]); }
   { const cb = energy(rk(['rk_bolt_armor', 'rk_strike', 'rk_defend'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_strike'); expect('頼光: 帯電は雷気を半分（切り捨て）残す', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [89, 2]); }
   { const cb = energy(rk(['rk_bolt_armor', 'rk_strike'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 1; playOn(cb, 'rk_strike'); expect('頼光: 帯電でも雷気1は残らない', cb.player.statuses.thunder_charge ?? 0, 0); }
   { const cb = energy(rk(['rk_shitenno', 'rk_shitenno_bond', 'rk_tenmou'], 2)); playOn(cb, 'rk_shitenno_bond'); playOn(cb, 'rk_shitenno'); playOn(cb, 'rk_tsuna'); playOn(cb, 'rk_suetake'); expect('頼光: 四天王の絆は四天王のカードだけに働く', [cb.enemies.map(e => e.hp), cb.player.block, cb.player.statuses.shitenno_count], [[88, 96], 4, 2]); playOn(cb, 'rk_tenmou', 1); expect('頼光: 天綱恢々の最後は1＋（使った2回＋このカードの4回）×4', [96 - cb.enemies[1].hp, cb.player.statuses.shitenno_count], [24 + 25, 6]); }
-  { const cb = energy(rk(['rk_purify'])); cb.player.statuses.douji_sync = 2; playOn(cb, 'rk_purify'); const cd = energy(rk(['rk_purify'])); cd.player.statuses.douji_sync = 3; playOn(cd, 'rk_purify'); expect('頼光: 祓い清めは同調2以下のときだけ気迫5', [cb.player.statuses.vigor ?? 0, cd.player.statuses.vigor ?? 0], [5, 0]); }
-  { const cb = energy(rk(['rk_raijin'])); playOn(cb, 'rk_raijin'); cb.endTurn(); expect('頼光: 雷神の化身はターン開始時に雷気5', cb.player.statuses.thunder_charge, 5); }
+  { const cb = energy(rk(['rk_purify'])); cb.player.statuses.douji_sync = 2; playOn(cb, 'rk_purify'); const cd = energy(rk(['rk_purify'])); cd.player.statuses.douji_sync = 3; playOn(cd, 'rk_purify'); expect('頼光: 祓い清めは同調2以下のときだけ気迫3', [cb.player.statuses.vigor ?? 0, cd.player.statuses.vigor ?? 0], [3, 0]); }
+  { const cb = energy(rk(['rk_raijin'])); playOn(cb, 'rk_raijin'); cb.endTurn(); expect('頼光: 雷神の化身はターン開始時に雷気3', cb.player.statuses.thunder_charge, 3); }
 }
 
 /* ----- Tiberius (fate): stockpile, tax, retained cards; engine: card.held, playCard, addKeyword, discover, gold, buffs, if.status ----- */
@@ -1219,6 +1245,20 @@ if (c.characters.has('tiberius')) {
   }
 }
 
+/* ----- result screen totals ----- */
+{
+  const at = (me: number, foe: number, block = 0) => ({ me: { hp: me, block }, enemies: [{ uid: 9, hp: foe }] });
+  const play = (card: string, ...s: Parameters<typeof at>) => ({ k: 'play', uid: 1, card, ...at(...s) });
+  const log = (entries: unknown[]) => ({ entries } as never);
+  const setup = { hp: 50 };
+  const won = { t: 'battle', result: 'won', turns: 3, setup, log: [{ k: 'turn', ...at(50, 30) }, play('a', 50, 24), play('a+', 50, 24, 12), { k: 'endTurn', ...at(43, 26) }, play('b*x', 43, 0)] };
+  const clean = { t: 'battle', result: 'won', turns: 1, setup, log: [{ k: 'turn', ...at(50, 5) }, { k: 'potion', ...at(50, 5) }, play('a', 50, 0)] };
+  expect('結果の集計: 強化や刻印の違いは同じカードに数え、途中でやめた戦闘は数えない',
+    battleTotals(log([won, { t: 'step', goldChange: 20 }, { t: 'step', goldChange: -15 }, { t: 'battle', setup, log: [play('b', 10, 0)] }, { t: 'resume' }, clean])),
+    { fights: 2, turns: 4, cards: 4, potions: 1, dealt: 37, taken: 7, unhurt: 1, block: 12, gold: 20, hit: { id: 'b', n: 26 }, top: { id: 'a', n: 3 } });
+  expect('結果の集計: 途中からの記録では出さない', battleTotals(log([{ t: 'resume', partial: true }, won])), null);
+}
+
 /* ----- Ieyasu (fate): 天下・装備・木臼・戦闘続行 ----- */
 {
   const ie = (hand: string[], o: { hp?: number; enemyStr?: number } = {}) => {
@@ -1271,12 +1311,8 @@ if (c.characters.has('tiberius')) {
     expect('家康: 1ターンに20失うと天下が0（次のターンの+1込みで1）', [cb.player.hp, cb.player.statuses.ie_tenka], [62, 1]);
   }
   {
-    const cb = ie(['ie_strike'], { enemyStr: 9 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
-    expect('家康: 1ターンに15失うと天下が0', [cb.player.hp, cb.player.statuses.ie_tenka], [67, 1]);
-  }
-  {
-    const cb = ie(['ie_strike'], { enemyStr: 8 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
-    expect('家康: 14までなら天下はそのまま', [cb.player.hp, cb.player.statuses.ie_tenka], [68, 9]);
+    const cb = ie(['ie_strike'], { enemyStr: 13 }); cb.player.statuses.ie_tenka = 8; cb.endTurn();
+    expect('家康: 19までなら天下はそのまま', [cb.player.hp, cb.player.statuses.ie_tenka], [63, 9]);
   }
   {
     const cb = ie(['ie_strike'], { hp: 5 }); cb.player.statuses.ie_ikun = 1; cb.endTurn();
@@ -1462,7 +1498,7 @@ if (c.characters.has('tiberius')) {
   { const cb = setup(); use(cb, 'ie_shikami'); cb.endTurn(); expect('家康札: しかみ像 HPを失うと天下+1（木臼と合わせて3）', [cb.player.hp, st(cb, 'ie_tenka')], [63, 3]); }
   { const cb = setup(); use(cb, 'ie_azumaterasu'); expect('家康札: アズマテラス 結界3', st(cb, 'artifact'), 3); }
   {
-    const cb = setup({ tenka: 8, enemyStr: 11 }); use(cb, 'ie_azumaterasu'); cb.endTurn();
+    const cb = setup({ tenka: 8, enemyStr: 20 }); use(cb, 'ie_azumaterasu'); cb.endTurn();
     expect('家康札: 結界があっても木臼で天下は0になり、結界は減らない', [st(cb, 'ie_tenka'), st(cb, 'artifact')], [1, 3]);
   }
   { expect('家康札: 変形 天下5では使えない', ok(setup({ tenka: 5 }), 'ie_henkei'), false); }
@@ -1511,8 +1547,8 @@ if (c.characters.has('tiberius')) {
   sink.endTurn();
   sink.enemies[1].intent = 'locker'; sink.endTurn();
   expect('墓標: 15ダメージと浸水3枚、船長も亡霊もHPを20失う',
-    [500 - 6 * 2 - sink.player.hp, [...sink.hand, ...sink.discard, ...sink.drawPile].filter(x => x.id === 'seawater').length, sink.enemies[1].hp, sink.enemies[0].maxHp - sink.enemies[0].hp],
-    [15, 3, 280, 20]);
+    [500 - 6 * 2 - sink.player.hp, [...sink.hand, ...sink.discard, ...sink.drawPile].filter(x => x.id === 'seawater').length, sink.enemies[1].maxHp - sink.enemies[1].hp, sink.enemies[0].maxHp - sink.enemies[0].hp],
+    [15, 3, 20, 20]);
   const hit = make(2);
   hit.endTurn();
   const target = hit.enemies[1];
@@ -1566,5 +1602,59 @@ if (c.characters.has('tiberius')) {
   expect('プレイ記録: 別のランの記録にはつながない', [other.log!.seed, other.log!.entries], [8, [{ t: 'resume', partial: true }]]);
 }
 
+// ----- 画面の大きさ合わせ（src/game/fit.ts）: スマホのブラウザでも横幅いっぱいに出て、縮めても部品どうしが重ならない -----
+{
+  const L = parseLayoutText(c.layout).layout;
+  const inside = (e: QEl, d: QEl) => e.x >= d.x && e.y >= d.y && e.x + e.w <= d.x + d.w && e.y + e.h <= d.y + d.h;
+  for (const [W, H, t, b, name] of [[393, 659, 0, 0, 'iPhone 15 の Safari'], [393, 793, 0, 34, 'iPhone 15 のホーム画面から'], [375, 553, 0, 0, '小さい iPhone']] as const) {
+    for (const s of L.screens.values()) {
+      const f = computeFit(s, L, W, H, { t, b }), boxes = squeezedBoxes(s, L.safe, f.squeeze);
+      if (W === 393) expect(`画面合わせ: ${name} で ${s.id} が横幅いっぱい`, f.s * s.w > W * 0.99, true);
+      const dialogs = s.els.filter(e => e.attrs.layer === 'overlay');
+      const main = s.els.filter(e => !dialogs.some(d => inside(e, d)));
+      const bad: string[] = [];
+      main.forEach((p, i) => main.slice(i + 1).forEach(q => {
+        if (p.x >= q.x + q.w || q.x >= p.x + p.w || (p.y < q.y + q.h && q.y < p.y + p.h)) return;
+        const P = boxes.get(p.uid)!, Q = boxes.get(q.uid)!;
+        if (P.y < Q.y + Q.h && Q.y < P.y + P.h) bad.push(`${p.id}と${q.id}`);
+      }));
+      expect(`画面合わせ: ${name} で ${s.id} の部品が重ならない`, bad, []);
+    }
+  }
+}
+
+/* ----- Fate の敵の特性（docs/enemy-ideas.md「行動の作り直し」） ----- */
+if (c.enemies.has('x3_cracker')) {
+  const foe = (enemies: string[], hand = ['strike', 'defend']) => {
+    const cb = new Combat(c, { charId: char, hp: 200, maxHp: 200, deck: hand.map(id => ({ uid: uid++, id, up: false })), relics: [], enemies, seeds: { battle: 1, ai: 1 } });
+    cb.start(); return cb;
+  };
+  { const cb = foe(['shade', 'shade']); cb.loseHp(cb.enemies[0], 999, cb.player); expect('共食い: 味方が倒れると筋力3', cb.enemies[1].statuses.strength, 3); }
+  { const cb = foe(['lantern_wraith']); const e = cb.enemies[0]; cb.loseHp(e, 999, cb.player); expect('再起動: 1回だけHP51と筋力3で立ち上がる', [e.alive, e.hp, e.statuses.strength, e.statuses.respawn ?? 0], [true, 51, 3, 0]); cb.loseHp(e, 999, cb.player); expect('再起動: 2回目は倒れる', e.alive, false); }
+  { const cb = foe(['x3_cracker']); const e = cb.enemies[0]; e.statuses.charging = 40; e.intent = 'zero_day'; cb.loseHp(e, 25, cb.player); expect('溜め: 失ったHPだけ大技が弱まる', cb.intentInfo(e)?.damage, 14 + 15); cb.loseHp(e, 25, cb.player); expect('溜め: 0より下がらない', cb.intentInfo(e)?.damage, 14); }
+  { const cb = foe(['rust_golem']); const e = cb.enemies[0]; e.block = 14; e.intent = 'slam'; expect('LEGACY: ブロックの半分だけ重い', cb.intentInfo(e)?.damage, 18); e.block = 0; expect('LEGACY: 割れば軽い', cb.intentInfo(e)?.damage, 11); }
+  { const cb = foe(['drone']); cb.endTurn(); expect('捕捉: 受ける攻撃が2増える', [cb.player.statuses.locked_on, cb.previewAttack(5), cb.intentInfo(cb.enemies[0])!.damage! > 2], [2, 5, true]); }
+  { const cb = foe(['x3_trojan']); cb.endTurn(); expect('TROJAN: BOTNETを2体呼ぶ', cb.enemies.filter(e => e.alive && e.def === 'x3_botnet').length, 2); }
+  { const cb = foe(['x3_ransom']); cb.endTurn(); expect('身代金要求が手札に来る', cb.hand.filter(x => x.id === 'ransom_note').length, 1); const hp = cb.player.hp; cb.enemies[0].intent = 'encrypt'; cb.endTurn(); expect('身代金: 残すとHPを6失う', cb.player.hp, hp - 6); }
+  // --- 助け合う敵 ---
+  { const cb = foe(['proxy', 'cron']); const [p, c] = cb.enemies; expect('かばう: 味方だけダメージ半分', [cb.previewAttack(10, p), cb.previewAttack(10, c)], [10, 5]); cb.loseHp(p, 999, cb.player); expect('かばう: 守り役が倒れると戻る', cb.previewAttack(10, c), 10); }
+  { const cb = foe(['cron', 'proxy']); expect('かばう: 並びが逆でも効く', cb.previewAttack(10, cb.enemies[0]), 5); cb.endTurn(); expect('CRON: 味方全員に筋力2', cb.enemies.map(e => e.statuses.strength), [2, 2]); }
+  { const cb = foe(['loader', 'mortar']); const m = cb.enemies[1]; cb.endTurn(); expect('装填: 砲弾が届くと大砲の予告になる', [m.statuses.loaded, m.intent], [1, 'fire']); cb.player.hp = 80; cb.endTurn(); expect('装填: 撃つと砲弾はなくなる', m.statuses.loaded ?? 0, 0); }
+  { const cb = foe(['loader', 'mortar']); cb.loseHp(cb.enemies[0], 999, cb.player); cb.endTurn(); expect('装填: 運び役がいないと弱い攻撃だけ', cb.enemies[1].intent, 'jab'); }
+  { const cb = foe(['loader', 'mortar']); cb.loseHp(cb.enemies[1], 999, cb.player); cb.endTurn(); expect('LOADER: 1体になると自爆準備', cb.enemies[0].intent, 'prime'); cb.endTurn(); expect('LOADER: 次は自爆', cb.enemies[0].intent, 'burst'); }
+  { const cb = foe(['backup', 'bone_archer']); cb.loseHp(cb.enemies[1], 999, cb.player); cb.endTurn(); cb.endTurn(); const n = () => cb.enemies.filter(e => e.alive && e.def === 'bone_archer').length; expect('復元: 倒れたTRACERが戻る', n(), 1); cb.loseHp(cb.enemies.find(e => e.alive && e.def === 'bone_archer')!, 999, cb.player); cb.player.hp = 80; cb.endTurn(); cb.player.hp = 80; cb.endTurn(); expect('復元: 2回目はない', n(), 0); }
+  { const cb = foe(['mirror_a', 'mirror_b']); const [a, b] = cb.enemies; const hp = b.hp; cb.play(cb.hand.findIndex(x => cb.view(x).type === 'attack' && cb.view(x).target === 'enemy'), a.uid); const lost = a.maxHp - a.hp; expect('痛み分け: 失ったHPの半分を相方も失う', [lost > 1, hp - b.hp], [true, Math.floor(lost / 2)]); cb.loseHp(a, 999, cb.player); expect('片割れ: 残りの筋力が6増える', b.statuses.strength, 6); }
+  { const cb = foe(['slime', 'spore_cap']); const hp = cb.enemies[0].hp; cb.loseHp(cb.enemies[1], 999, cb.player); expect('誘爆: 味方のHPを8失わせる', hp - cb.enemies[0].hp, 8); }
+  { const cb = foe(['mire_slug', 'shade']); for (let i = 0; i < 4; i++) { cb.player.hp = 80; cb.endTurn(); } expect('捕食: 4回目の行動でLEECHを食べて筋力4', [cb.enemies[1].alive, cb.enemies[0].statuses.strength >= 4], [false, true]); }
+  { const cb = foe(['shade', 'shade']); expect('捕食: BLOATWAREがいなければ始まらない', cb.enemies[0].statuses.appetite ?? 0, 0); }
+  // --- メムノーン ---
+  { const cb = foe(['memnon'], ['strike', 'defend']); const e = cb.enemies[0]; const plain = cb.previewBlock(20); cb.play(cb.hand.findIndex(x => x.id === 'strike'), e.uid); expect('腐蝕の血: 攻撃で傷つけると腐蝕1', cb.player.statuses.corrosion, 1); cb.player.statuses.corrosion = 10; expect('腐蝕: 10で得るブロックが半分', [plain, cb.previewBlock(20)], [20, 10]); cb.addStatus(cb.player, 'corrosion', 5); expect('腐蝕: 10より増えない', cb.player.statuses.corrosion, 10); cb.player.statuses.corrosion = 2; cb.endTurn(); expect('腐蝕: ターン終了時に減って消える', cb.player.statuses.corrosion ?? 0, 0); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 29, cb.player); expect('天秤: 失ったHPを数える', e.statuses.mem_scale, 29); cb.endTurn(); expect('天秤: 30に届かなければ筋力2', [e.statuses.strength, e.statuses.weak ?? 0, e.statuses.mem_scale ?? 0], [2, 0, 0]); cb.player.hp = 200; cb.loseHp(e, 30, cb.player); cb.endTurn(); expect('天秤: 届けば次の行動の間だけ弱体', [e.statuses.strength, e.statuses.weak], [2, 1]); cb.player.hp = 200; cb.loseHp(e, 5, cb.player); cb.endTurn(); expect('天秤: 弱体は次の行動のあと消える', e.statuses.weak ?? 0, 0); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; const seen: string[] = []; for (let i = 0; i < 5; i++) { seen.push(e.intent!); cb.player.hp = 200; cb.endTurn(); } expect('メムノーン: 行動の順番', seen, ['thrust', 'halt', 'np', 'crush', 'thrust']); expect('宝具: 自分のHPを15失う', e.maxHp - e.hp, 15); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 200, cb.player); cb.endTurn(); expect('勇猛: 半分を下回ると1回だけ', e.intent, 'valor'); cb.player.hp = 200; cb.endTurn(); expect('勇猛: そのあと元の順番に戻る', [e.intent, e.statuses.mem_valor ?? 0], ['halt', 0]); e.hp = 5; e.intent = 'np'; cb.player.hp = 200; cb.endTurn(); expect('宝具: 自分の血では倒れない', [e.alive, e.hp], [true, 1]); }
+  // --- 技の説明 ---
+  { const cb = foe(['utixorabbit']); const e = cb.enemies[0], d = cb.content.enemies.get('utixorabbit')!; e.intent = 'np'; e.statuses.uti_doom = 4; expect('兎の宝具: 予告に貫通ダメージも出る', cb.intentInfo(e)?.pierce, 12); expect('兎の宝具: 説明に今の数が出る', describeMove(cb.content, d, 'np', cb, e).includes('今は＋12'), true); expect('図鑑では今の数を出さない', describeMove(cb.content, d, 'np').includes('今は'), false); }
+  { const cb = foe(['cron']); const bad: string[] = []; for (const d of cb.content.enemies.values()) for (const k of Object.keys(d.moves)) { const t = describeMove(cb.content, d, k); if (!t || /[{}?]|undefined|NaN/.test(t)) bad.push(`${d.id}.${k}: ${t}`); } expect('すべての敵の技に説明が出る', bad, []); }
+}
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,210 @@
+/* fate パックの見た目「操作盤」：cyber.css・circuit.css の上に重ねる、読みやすさと押しやすさの層。
+   決まりごと:
+   - 明るい水色の板は「次に進むボタン」だけ。やめる・閉じるは暗い板、令呪は赤。色を見れば何のボタンか分かるようにする
+   - 小さい文字（20px 未満）は明朝にしない。背景の絵の上に直接置く文字には暗い板を敷く
+   - 自分のHPは水色、敵のHPは赤 */
+
+#stage {
+  --c-muted: #b4ccef;
+  --f-ui: 'Rajdhani', 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --plate: rgba(3, 12, 42, .84);
+  --plate-line: inset 0 0 0 1px rgba(111, 240, 255, .28);
+  --seal: #ff4a5e;
+}
+
+/* ===== 文字：小さい明朝をやめる ===== */
+[data-bind="player.name"], [data-bind="run.floor"], [data-bind="run.gold"], [data-bind="choice.prompt"], .sys-btn, .boss-name { font-family: var(--f-ui); font-weight: 700; }
+.t-button { letter-spacing: .08em; }
+.reward-item small, .event-option small, .shop-service small, .rest-action small { font-size: 13px; }
+[data-bind="rest.heal"] small, [data-bind="rest.upgrade"] small { font-size: 13px; color: var(--c-ink); }
+.info-list p, .info-relic p, .potion-info p { font-size: 14px; color: var(--c-ink); }
+.potion-info small, .codex-item small { font-size: 13px; }
+
+/* ===== 主ボタン（次へ・出発・使う・買う・決定）はどの画面でも明るい板 ===== */
+.t-button[data-skin="button.primary"] {
+  --brk-c: #fff;
+  background: var(--brackets), linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 55%), linear-gradient(90deg, #2f8cff, var(--cy));
+  color: #031238; text-shadow: none; font-weight: 800; font-size: 19px;
+}
+.t-button[data-skin="button.primary"]:disabled { opacity: 1; background: var(--brackets), linear-gradient(180deg, #24406f, #12244a); --brk-c: rgba(111, 240, 255, .3); color: #8fa9cf; }
+[data-bind="battle.endTurn"][data-skin="button.primary"] { font-size: 16px; letter-spacing: .02em; }
+
+/* ===== 出自・主人公の選択 ===== */
+[data-bind="originselect.title"], [data-bind="charselect.title"] {
+  font-size: 19px; letter-spacing: .02em; color: #fff;
+  background:
+    linear-gradient(90deg, transparent, var(--cy) 30% 70%, transparent) center bottom 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(2, 8, 30, .8) 18% 82%, transparent);
+}
+[data-screen="ORIGINSELECT"] [data-qid="H"], [data-screen="CHARSELECT"] [data-qid="H"], [data-bind="charselect.seed"] { clip-path: var(--chamfer-sm); font-size: 14px; letter-spacing: .02em; }
+/* 立ち絵：丸く切らず、その人の色の光を背にした横長の板にする。左の空きに名前と能力値が乗る */
+[data-bind="originselect.art"], [data-bind="charselect.art"] {
+  border: 0; border-radius: 0; animation: none; clip-path: var(--chamfer);
+  --brk-c: var(--cy);
+  background:
+    var(--brackets),
+    var(--circuit) 0 0 / 120px 120px,
+    radial-gradient(60% 95% at 70% 60%, color-mix(in srgb, var(--accent, #2f6fd0) 60%, #58c8ff), transparent 78%),
+    linear-gradient(180deg, #0b2a72, #04102e);
+  box-shadow: inset 0 0 0 1px rgba(111, 240, 255, .35);
+}
+[data-bind="originselect.art"] img, [data-bind="charselect.art"] img { object-fit: contain; object-position: right -14px bottom 0; }
+[data-bind="originselect.name"], [data-bind="charselect.name"], [data-bind="charselect.stats"] { z-index: 1; }
+[data-bind="originselect.name"], [data-bind="charselect.name"] {
+  align-items: flex-start; gap: 3px; padding-left: 10px;
+  background: linear-gradient(var(--cy), var(--cy)) left 0 center / 3px 76% no-repeat, linear-gradient(90deg, rgba(2, 8, 30, .86) 55%, transparent);
+  backdrop-filter: none;
+}
+[data-bind="originselect.name"] .cs-title, [data-bind="charselect.name"] .cs-title { font-size: 12px; letter-spacing: .02em; color: var(--cy2); }
+[data-bind="originselect.name"] b, [data-bind="charselect.name"] b { font-size: 25px; color: #fff; white-space: nowrap; }
+.cs-stat { border-radius: 0; background: linear-gradient(var(--cy), var(--cy)) left 0 center / 2px 60% no-repeat, var(--plate); box-shadow: var(--plate-line); }
+.cs-stat small { font-size: 12px; line-height: 1.2; }
+.cs-stat b { font-family: var(--f-ui); font-size: 20px; color: #fff; }
+[data-bind="charselect.intro"] { padding: 5px 10px; font-size: 13px; line-height: 1.42; color: var(--c-ink); background: var(--plate); box-shadow: var(--plate-line); }
+/* 2段落目はセリフ：紹介と色を変え、少し離す */
+[data-bind="charselect.intro"] { align-content: safe center; }
+[data-bind="charselect.intro"] p { text-wrap: balance; }
+[data-bind="charselect.intro"] p + p { margin-top: 2px; font-weight: 700; color: var(--cy); }
+/* 説明が短い時は欄いっぱいに広げ、すき間を残さない */
+.cs-relic { flex: 1 0 auto; align-items: center; gap: 8px; border-radius: 0; padding: 4px 8px 4px 11px; background: linear-gradient(var(--gold), var(--gold)) left 0 center / 3px 60% no-repeat, var(--plate); box-shadow: var(--plate-line); }
+.cs-relic b { color: var(--gold); }
+.cs-relic img { width: 34px; height: 34px; }
+.cs-relic p { margin-top: 0; line-height: 1.38; }
+/* 一覧：暗く沈めず、選んでいる1人だけ枠を光らせる */
+.cs-pick, .cs-pick.cleared { position: relative; padding: 2px; border: 0; border-radius: 0; opacity: 1; clip-path: var(--chamfer-sm); background: rgba(111, 240, 255, .4); box-shadow: none; }
+.cs-pick img { clip-path: var(--chamfer-sm); border-radius: 0; object-position: 50% 15%; background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #2f6fd0) 55%, #1a4a9a), #061646); filter: brightness(.72); }
+.cs-pick.on, .cs-pick.cleared.on { padding: 3px; background: linear-gradient(180deg, #fff, var(--cy)); box-shadow: none; }
+.cs-pick.on img { filter: none; }
+.cs-pick.cleared { background: rgba(255, 212, 90, .75); }
+.cs-pick.cleared.on { background: linear-gradient(180deg, #fff6d0, #ffd45a); }
+[data-bind="charselect.list"], [data-bind="originselect.list"] { padding: 0; }
+[data-bind="charselect.list"] .cs-pick { width: 100%; height: 60px; aspect-ratio: auto; }
+[data-bind="originselect.list"] .cs-pick { width: 100%; height: 72px; aspect-ratio: auto; }
+/* 難易度：矢印を指で押せる大きさにし、文を真ん中に2段で出す */
+[data-bind="charselect.ascension"] { display: grid; grid-template-columns: 56px 1fr 56px; grid-template-rows: 1fr 1fr; gap: 0 8px; padding: 6px; background: var(--plate); box-shadow: var(--plate-line); backdrop-filter: none; }
+[data-bind="charselect.ascension"] .asc-row { display: contents; }
+[data-bind="charselect.ascension"] .asc-arrow { grid-row: 1 / 3; width: 56px; height: 60px; border: 0; border-radius: 0; clip-path: var(--chamfer-sm); font-size: 18px; color: var(--cy2); background: linear-gradient(180deg, #1a4a9a, #0a2460); }
+[data-bind="charselect.ascension"] .asc-arrow:first-child { grid-column: 1; }
+[data-bind="charselect.ascension"] .asc-arrow:last-child { grid-column: 3; }
+[data-bind="charselect.ascension"] .asc-arrow:disabled { opacity: .35; }
+[data-bind="charselect.ascension"] .asc-level { grid-area: 1 / 2; align-self: end; min-width: 0; font-family: var(--f-ui); font-size: 18px; letter-spacing: .02em; color: #fff; }
+[data-bind="charselect.ascension"].asc-on .asc-level { color: var(--gold); }
+[data-bind="charselect.ascension"] .asc-desc { grid-area: 2 / 2; align-self: start; padding-top: 2px; font-size: 12px; line-height: 1.35; white-space: normal; text-wrap: balance; color: var(--c-ink); }
+
+/* ===== 令呪：赤い板。絵・名前・残りの画数をひと目で ===== */
+.relic-uses.big .relic-use {
+  border: 0; border-radius: 0; clip-path: var(--chamfer-sm); padding: 0 6px 0 5px; gap: 5px;
+  --brk-c: #ffb3bb;
+  background: var(--brackets), linear-gradient(180deg, #8c1526, #35060f);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 135, .55);
+}
+.relic-uses.big .relic-use-label b { color: #fff; }
+.relic-uses.big .stages { background: radial-gradient(circle, rgba(10, 0, 4, .75) 55%, transparent 72%); }
+/* 使い終わった画は暗く、次に使う1画はゆっくり明滅させる */
+.pips i { width: 9px; height: 12px; background: var(--seal); }
+.relic-uses.big .pips i { background: #ffd9dd; }
+.pips i.used, .relic-uses.big .pips i.used { background: rgba(255, 255, 255, .2); }
+.stages img.used { filter: grayscale(1) brightness(.6); opacity: .35; }
+.relic-use.off { opacity: .6; }
+.relic-use.spent { filter: grayscale(.9); }
+.relic-use-info small { font-size: 14px; color: #ffb9c1; }
+[data-bind="relicUse.info"] h3 { margin: 0 0 6px; font-size: 22px; color: #fff; }
+[data-bind="relicUse.info"] .info-relic { align-items: flex-start; }
+[data-bind="relicUse.info"] .stages { width: 96px; height: 96px; background: radial-gradient(circle, rgba(255, 74, 94, .28), transparent 70%); }
+[data-bind="relicUse.info"] .pips i { width: 14px; height: 19px; }
+[data-bind="relicUse.info"] .pips i.next, [data-bind="relicUse.info"] .stages img.next { animation: seal-next 1.3s ease-in-out infinite; }
+@keyframes seal-next { 50% { opacity: .35; } }
+.t-button[data-bind="relicUse.use"]:not(:disabled) { --brk-c: #ffd9dd; background: var(--brackets), linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(90deg, #c01530, var(--seal)); color: #fff; }
+
+/* ===== 戦闘 ===== */
+/* 自分のHPはいちばん大きい数字にする */
+[data-bind="player.hpBlock"] .gauge-num { font-family: var(--f-ui); font-size: 21px; }
+/* ブロック：金の盾に黒い数字（白だと金に溶ける） */
+.blk-badge { border-radius: 0; clip-path: polygon(50% 0, 100% 16%, 100% 62%, 50% 100%, 0 62%, 0 16%); background: linear-gradient(180deg, #fff0a8, var(--gold) 50%, #d79a1c); color: #1c1300; font-family: var(--f-ui); box-shadow: none; }
+[data-bind="player.hpBlock"] .blk-badge { left: -14px; min-width: 36px; height: 42px; font-size: 18px; }
+.enemy-hp { width: 104px; height: 16px; }
+.enemy-hp .gauge-bar { box-shadow: inset 0 0 0 1px rgba(255, 120, 135, .5); }
+.enemy-hp .gauge-bar i { background: linear-gradient(180deg, #ff8d9b, #e02f48 45%, #8a1226); }
+.enemy-hp .gauge-num { font-family: var(--f-ui); font-size: 14px; }
+.enemy-hp .blk-badge { min-width: 24px; height: 28px; font-size: 13px; left: -14px; }
+.enemy-st { margin-top: 24px; gap: 5px; }
+.enemy-st .st { width: 22px; height: 22px; }
+.enemy-intent b { font-family: var(--f-ui); font-size: 21px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 0 #000; }
+.st b, .orb b { font-family: var(--f-ui); font-size: 13px; font-weight: 700; padding: 0 3px; background: #020a24; }
+/* 山札など：文字と数字を2段にして、どちらも大きく */
+[data-bind="pile.draw"], [data-bind="pile.discard"], [data-bind="pile.exhaust"], [data-bind="pile.hand"] { flex-direction: column; gap: 0; padding-inline: 0; letter-spacing: 0; }
+[data-bind="pile.draw"] small, [data-bind="pile.discard"] small, [data-bind="pile.exhaust"] small, [data-bind="pile.hand"] small { font-size: 12px; line-height: 1.2; color: var(--c-muted); }
+[data-bind="pile.draw"] b, [data-bind="pile.discard"] b, [data-bind="pile.exhaust"] b, [data-bind="pile.hand"] b { font-family: var(--f-ui); font-size: 20px; line-height: 1; }
+/* エネルギーの輪が隣の山札にかからない大きさにする */
+.energy::before { inset: -5px; }
+.energy::after { inset: -9px; }
+.energy b { font-size: 26px; }
+.energy small { bottom: 5px; font-size: 11px; }
+/* カードを選ぶ：1〜2枚だけの時は真ん中に寄せる */
+[data-bind="choice.cards"] .card:only-child { grid-column: 1 / -1; justify-self: center; width: 46%; }
+[data-bind="choice.cards"] .card:first-child:nth-last-child(2), [data-bind="choice.cards"] .card:first-child:nth-last-child(2) + .card { translate: calc(50% + 4px) 0; }
+
+/* ===== マップ：まだ行けない場所も、何のマスか見分けられる明るさにする ===== */
+.map-node:disabled { opacity: .88; }
+.map-node:disabled img { filter: grayscale(.2) brightness(.82); }
+.map-node.visited img { filter: grayscale(.8) brightness(.55); }
+.map-lines line { stroke: rgba(170, 240, 255, .6); }
+
+/* ===== 報酬・購買部 ===== */
+[data-bind="reward.cardTitle"] { font-size: 15px; letter-spacing: .06em; color: #fff; background: linear-gradient(90deg, transparent, rgba(2, 8, 30, .8) 22% 78%, transparent); }
+[data-bind="shop.tab.cards"], [data-bind="shop.tab.other"] { font-size: 15px; }
+[data-bind="shop.say"] { padding: 6px 12px; }
+
+/* ===== イベントの絵：縦が縮んだ画面では下から切り、人物の頭を残す ===== */
+.event-art img { object-position: 50% 10%; }
+
+/* ===== 層に入る前の語り：戦場の絵を暗く沈め、電子の海の升目を敷く。文字の下は暗い帯にして、升目がかからないようにする ===== */
+.prologue {
+  background:
+    linear-gradient(transparent 6%, rgba(1, 5, 22, .8) 30% 70%, transparent 94%),
+    linear-gradient(rgba(1, 6, 26, .72), rgba(1, 6, 26, .5) 50%, rgba(1, 6, 26, .86)),
+    repeating-linear-gradient(0deg, rgba(111, 240, 255, .16) 0 1px, transparent 1px 39px),
+    repeating-linear-gradient(90deg, rgba(111, 240, 255, .16) 0 1px, transparent 1px 39px),
+    var(--prologue-bg, none) center / cover,
+    #020818;
+}
+.prologue-line { font-family: var(--f-ui); font-size: 15px; font-weight: 500; color: #dcebff; }
+.prologue-name { padding-top: 18px; color: #fff; letter-spacing: .12em; background: linear-gradient(90deg, var(--cy), transparent) left top / 100% 1px no-repeat; text-shadow: 0 0 14px rgba(95, 230, 255, .8); }
+
+/* ===== 結果：項目ごとに暗い板を敷き、一枚絵の上でも読めるようにする ===== */
+.result-row { padding: 3px 9px; background: rgba(3, 12, 42, .66); border-bottom-color: rgba(111, 240, 255, .2); font-family: var(--f-ui); font-size: 14px; gap: 6px; }
+.result-row span { font-size: 12px; }
+.result-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.result-who { padding: 6px 10px; background: rgba(3, 12, 42, .66); box-shadow: inset 2px 0 0 var(--cy); }
+.result-who small { color: var(--cy2); }
+.result-who b { color: #fff; }
+.result-who em { color: var(--cy2); }
+[data-bind="result.title"], [data-bind="result.score"] { background-color: rgba(3, 12, 42, .66); }
+[data-bind="result.score"] { color: var(--c-ink); }
+.result-row.wide b { font-size: 13px; }
+/* 一枚絵の上の案内：板は敷かず、白に近い字と細い影だけで、明るい絵でも暗い絵でも読めるようにする */
+#stage [data-bind="result.tap"] { font-family: var(--f-ui); font-size: 15px; font-weight: 600; background: none; color: rgba(255, 255, 255, .88); text-shadow: 0 0 2px rgba(0, 10, 40, .9), 0 0 10px rgba(0, 10, 40, .85); }
+
+/* タイトルへ戻る案内もボタンではなく文字だけ。上の案内と同じ見た目 */
+#stage [data-screen="RESULT"] [data-qid="D"] { justify-content: center; text-align: center; font-family: var(--f-ui); font-size: 15px; font-weight: 600; letter-spacing: .12em; color: rgba(255, 255, 255, .88); text-shadow: 0 0 2px rgba(0, 10, 40, .9), 0 0 10px rgba(0, 10, 40, .85); }
+
+/* 結果画面の顔は四角。マスターの絵と同じ、全体が見える枠にする */
+.result-who .portrait { border-radius: 0; border: 1px solid var(--cy); box-shadow: 0 0 0 2px #041338, 0 0 10px rgba(95, 230, 255, .4); animation: none; }
+
+/* ===== 令呪：選べる効果。絵つきの札を並べ、選んだ札だけ令呪の赤で光らせる ===== */
+.relic-option {
+  min-height: 96px; border: 0; clip-path: var(--chamfer); font-family: var(--f-ui); font-size: 15px; font-weight: 600; color: #dcebff;
+  --brk-c: rgba(111, 240, 255, .55);
+  background: var(--brackets), linear-gradient(180deg, rgba(40, 90, 180, .38), rgba(6, 20, 62, .85));
+  transition: color .15s;
+}
+.relic-option img { width: 46px; height: 46px; transition: transform .15s; }
+.relic-option.on {
+  color: #fff; box-shadow: none; --brk-c: #ffd9dd;
+  background: var(--brackets), radial-gradient(90% 70% at 50% 35%, rgba(255, 74, 94, .75), transparent), linear-gradient(180deg, #8c1526, #35060f);
+}
+.relic-option.on img { transform: scale(1.12); filter: drop-shadow(0 0 8px rgba(255, 190, 200, .8)); }
+
+/* ===== タイトル前の語り：タイトルの絵を少し暗くするだけで、升目は敷かない ===== */
+.prologue.opening { background: linear-gradient(transparent 12%, rgba(1, 5, 22, .5) 34% 66%, transparent 88%), linear-gradient(rgba(1, 6, 26, .55), rgba(1, 6, 26, .55)), var(--prologue-bg, none) center / cover, #020818; }
+.prologue.opening .prologue-line { text-align: center; text-shadow: 0 0 8px rgba(0, 8, 40, .9); }

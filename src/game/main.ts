@@ -19,9 +19,10 @@ import type { ScreenId } from './registry-names.ts';
 import { installErrorReporter } from './error-report.ts';
 import { installTapFx } from './tap-fx.ts';
 import { playSplash, endLoading } from './splash.ts';
+import { openingPrologue, playPrologue } from './prologue.ts';
 
 /* Boot: load packs (fetched at run time, so swapping JSON/images needs no rebuild), plugins and theme,
-   read the layout (or a pasted override), fit the 390×844 stage to the screen, open the title.
+   read the layout (or a pasted override), open the title (App.fit scales the stage to the window).
 
    Embedded mode (#embed): the editor's play test sends the files it is editing with postMessage
    instead of the game fetching them, so unsaved edits can be played at once. */
@@ -133,17 +134,16 @@ async function boot() {
   if (errors.length) console.warn('layout.qlayout:', errors);
 
   stage.style.width = layout.size.w + 'px';
-  stage.style.height = layout.size.h + 'px';
-  const fit = () => stage.style.setProperty('--s', String(Math.min(innerWidth / layout.size.w, innerHeight / layout.size.h)));
-  addEventListener('resize', fit); fit();
-
   const app = new App(content, layout, stage);
+  addEventListener('resize', () => { app.fit(); app.refresh(); });
   app.embedded = embedded;
   (window as unknown as { app: App }).app = app;
   await intro;
   const shownAt = performance.now();
   start(app, msg?.start);
+  const opening = embedded || new URLSearchParams(location.search).has('nosplash') ? null : openingPrologue(app);
   await endLoading(content, shownAt);
+  opening?.();
   (window as unknown as { rlceStart: (s: PlayStart) => void }).rlceStart = s => start(app, s);
   if (!embedded && (new URLSearchParams(location.search).has('look') || new URLSearchParams(location.search).has('dev'))) void installLookSwitcher(app);
   if (!embedded && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev' || overridden)) installDevPanel(app, content.layout, overridden);
@@ -195,7 +195,9 @@ function start(app: App, s?: PlayStart) {
     const run = newRun(c, s.run.char, s.run.seed);
     if (s.run.act && s.run.act > 1) { startAct(c, run, s.run.act - 1); app.ui.actBanner = true; }
     s.run.potions?.forEach(id => { if (c.potions.has(id)) givePotion(run, id); });
-    app.run = run; app.go('MAP'); return;
+    app.run = run;
+    if (s.run.act) playPrologue(app);
+    app.go('MAP'); return;
   }
   app.go(s?.screen && app.layout.screens.has(s.screen) ? s.screen : 'TITLE');
 }

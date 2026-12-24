@@ -58,7 +58,7 @@ Scene: looking up through a deep, endless underwater abyss. The bottom of the im
 Scene: an underwater battle arena on the floor of a digital sea. Submerged rock cliffs and sunken ruins of glowing blocky structures in the background, god rays from above, bubbles. The ground is a wide flat area of large hexagonal or square tiles with thin glowing cyan seams, slightly reflective like a wet surface, stretching toward a bright horizon at about 55% height. The upper half of the image is noticeably darker deep blue so that enemies standing in the middle stay readable. The center of the floor is empty.
 ```
 
-### `bg.battle_act2`：戦闘・第二層「沈んだ霊子書庫」
+### `bg.battle_act2`：戦闘・第二層「追憶の堆積層」
 
 第一幕より緑がかった色にして、幕が変わったことが分かるようにします。
 
@@ -66,7 +66,7 @@ Scene: an underwater battle arena on the floor of a digital sea. Submerged rock 
 Scene: a grand library sunken in a digital sea. Enormous bookshelves rise into the dark water on both sides, some books drifting loose, pages glowing faintly. The water is tinted teal-green (#0b4a5a to #1fb5a8) instead of pure blue, with hazy light rays from above. The floor is a flat area of glowing cyan-green tiles, slightly reflective, empty in the center. The upper half of the image is darker so that enemies stay readable.
 ```
 
-### `bg.battle_act3`：戦闘・第三層「虚数の深海」
+### `bg.battle_act3`：戦闘・第三層「死相の虚数海」
 
 今は第二幕の背景を紫に色変えした仮の絵です。第二幕よりさらに深く、紫がかった色にします。
 

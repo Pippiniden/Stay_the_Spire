@@ -16,7 +16,7 @@ export type BattleInput =
   | { k: 'choose'; prompt: string; from: string[]; uids: number[]; picked: string[] }
   | { k: 'potion'; slot: number; potion: string; target?: number }
   | { k: 'dropPotion'; slot: number; potion: string }
-  | { k: 'relic'; relic: string }
+  | { k: 'relic'; relic: string; option?: number }
   | { k: 'endTurn' };
 export interface UnitState { hp: number; block?: number; st?: Record<string, number> }
 export interface EnemyState extends UnitState { uid: number; id: string; max: number; intent?: string; dmg?: number; times?: number }
@@ -201,6 +201,50 @@ export class PlayLogger {
 
 export const cardLabel = cardName;
 
+export interface BattleTotals {
+  fights: number; turns: number; cards: number; potions: number;
+  /** HP the enemies lost, and the player lost, over all fights */
+  dealt: number; taken: number;
+  /** fights won without losing HP */
+  unhurt: number;
+  /** most block held at once */
+  block: number;
+  /** gold gained (what was spent is not taken off) */
+  gold: number;
+  top?: { id: string; n: number };
+  /** the card played that took the most HP off the enemies at once */
+  hit?: { id: string; n: number };
+}
+/** totals of the finished battles, for the result screen. null = the log does not cover the whole run */
+export function battleTotals(log: PlayLog | null): BattleTotals | null {
+  if (!log || log.entries.some(e => e.t === 'resume' && e.partial)) return null;
+  const used = new Map<string, number>();
+  const sum: BattleTotals = { fights: 0, turns: 0, cards: 0, potions: 0, dealt: 0, taken: 0, unhurt: 0, block: 0, gold: 0 };
+  for (const e of log.entries) {
+    if (e.t === 'step') sum.gold += Math.max(0, e.goldChange ?? 0);
+    if (e.t !== 'battle' || !e.result) continue; // left in the middle: the same fight follows again
+    sum.fights++; sum.turns += e.turns ?? 0;
+    const foes = new Map<number, number>();
+    let me = e.setup.hp, taken = 0;
+    for (const x of e.log) {
+      let dealt = 0;
+      for (const f of x.enemies) { dealt += Math.max(0, (foes.get(f.uid) ?? f.hp) - f.hp); foes.set(f.uid, f.hp); }
+      taken += Math.max(0, me - x.me.hp); me = x.me.hp;
+      sum.dealt += dealt; sum.block = Math.max(sum.block, x.me.block ?? 0);
+      if (x.k === 'potion') sum.potions++;
+      if (x.k !== 'play') continue;
+      const id = x.card.replace(/[+*].*$/, '');
+      sum.cards++; used.set(id, (used.get(id) ?? 0) + 1);
+      if (dealt > (sum.hit?.n ?? 0)) sum.hit = { id, n: dealt };
+    }
+    sum.taken += taken;
+    if (!taken && e.result === 'won') sum.unhurt++;
+  }
+  const top = [...used].sort((a, b) => b[1] - a[1])[0];
+  if (top) sum.top = { id: top[0], n: top[1] };
+  return sum;
+}
+
 /** play a logged battle again; `each` sees the fight before every input. Throws when an input no longer fits (the pack changed since) */
 export function replayBattle(c: Content, b: BattleEntry, each?: (cb: Combat, input: BattleAction) => void): Combat {
   const cb = new Combat(c, copy(b.setup));
@@ -213,7 +257,7 @@ export function replayBattle(c: Content, b: BattleEntry, each?: (cb: Combat, inp
     else if (x.k === 'choose') { if (!cb.choice) throw bad(x.prompt); cb.choose(x.uids); }
     else if (x.k === 'potion') { if (cb.potions[x.slot] !== x.potion) throw bad(x.potion); cb.usePotion(x.slot, x.target); }
     else if (x.k === 'dropPotion') cb.discardPotion(x.slot);
-    else if (x.k === 'relic') { if (!cb.canUseRelic(x.relic)) throw bad(x.relic); cb.useRelic(x.relic); }
+    else if (x.k === 'relic') { if (!cb.canUseRelic(x.relic)) throw bad(x.relic); cb.useRelic(x.relic, x.option); }
     else cb.endTurn();
     if (cb.player.hp !== x.me.hp) throw bad(`HPが${x.me.hp}のはずが${cb.player.hp}`);
   }

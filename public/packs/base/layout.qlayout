@@ -148,7 +148,8 @@ PO dialog 40,248 310x320 "ポーション" layer="overlay" show="potion" note="�
   PO3 button 56,496 134x48 "捨てる" on="tap: discardPotion"
   PO4 button 200,496 134x48 "閉じる" on="tap: closePotion"
 RU dialog 40,248 310x320 "使えるレリックを使う" layer="overlay" show="relicUse" note="使えるレリックの欄をタップすると開く。押し間違いを防ぐための確認"
-  RU1 frame 56,264 278x176 "説明" bind="relicUse.info"
+  RU1 frame 56,264 278x112 "説明" bind="relicUse.info"
+  RU4 list 56,384 278x56 "選べる効果" bind="relicUse.options" layout="grid cols=2 gap=6" scroll="y" note="use.options があるレリックだけ。1つ選ぶと「使う」が押せる"
   RU2 button 56,448 278x48 "使う" bind="relicUse.use" skin="button.primary" on="tap: useRelic"
   RU3 button 56,504 278x48 "やめる" on="tap: closeRelicUse"
 end

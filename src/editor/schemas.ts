@@ -114,6 +114,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'effects', key: 'onBattleWon', label: '戦闘に勝った時（冒険全体の効果）', run: true, help: '報酬画面の前に働く。式で elite / boss（その戦闘なら1）が使える。選ばせたい時は「報酬のあとでイベントを始める」' },
       { k: 'group', label: '戦闘中に使う', key: 'use', optional: '戦闘中に使えるようにする', make: { effects: [{ op: 'gainEnergy', amount: 1 }], charges: 1 }, help: 'ポーションのように自分のターンに押して使う。消えずに残り、回数だけ使える（令呪など）', fields: [
         { k: 'effects', key: 'effects', label: '使った時の効果', help: '敵1体に向けた効果は、生きている先頭の敵に働く' },
+        { k: 'json', key: 'options', label: '選ばせる効果（任意）', help: '使うたびに1つ選ぶ。[{ "label": "エネルギーを3得る", "icon": "素材のキー（任意）", "effects": [ … ] }, …]。上の効果があれば、そちらが先に働く' },
         { k: 'int', key: 'charges', label: '使える回数', min: 1 },
         { k: 'enum', key: 'per', label: '回数の戻り方', options: [['', '戻らない（冒険全体で数える）'], ['battle', '戦闘ごとに戻る']] },
         { k: 'cond', key: 'when', label: '使える条件', help: '空ならいつでも（例: turn == 1）' },
@@ -245,6 +246,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'text', key: 'title', label: '肩書' },
       { k: 'text', key: 'intro', label: '紹介文', multiline: true },
       { k: 'text', key: 'color', label: 'テーマ色', mono: true, placeholder: '#e8913a', help: '主人公選択の光などに使う' },
+      { k: 'text', key: 'role', label: 'クラス・職業（任意）', help: '結果画面で名前の下に出る短い言葉' },
       { k: 'int', key: 'hp', label: '最大HP', min: 1 },
       { k: 'int', key: 'gold', label: '最初のゴールド', min: 0 },
       { k: 'int', key: 'energy', label: '毎ターンのエネルギー', min: 0 },
@@ -254,6 +256,7 @@ export const KINDS: Record<ListKind, KindDef> = {
       { k: 'tags', key: 'cardPools', label: 'カードプール', help: 'カードとレリックの報酬を引くプール。カード側の「報酬プール」と合わせる', suggest: pools },
       { k: 'custom', render: obj => portraitEditor(obj) },
       { k: 'asset', key: 'selectArt', label: '選択画面の大きな絵（任意）', prefix: 'portrait' },
+      { k: 'asset', key: 'endingArt', label: 'クリアした時の一枚絵（任意）', prefix: 'ending' },
       { k: 'asset', key: 'listArt', label: '選択画面の一覧の顔（任意）', prefix: 'portrait' },
       { k: 'custom', render: obj => charMusicEditor(obj) },
       { k: 'int', key: 'potionSlots', label: 'ポーションの枠の数', optional: true, help: '空ならルールの値' },

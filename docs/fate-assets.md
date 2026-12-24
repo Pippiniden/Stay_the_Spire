@@ -365,12 +365,14 @@
 | `bg.battle` | BATTLE（第一幕） | 第一幕「第一幕 灯火の回廊」の戦場 |
 | `bg.battle_act2` | BATTLE（第二幕） | 第二幕「第二幕 沈んだ大書庫」の戦場 |
 | `bg.boss` | BATTLE（ボス） | ボス戦用 |
-| `bg.battle_act4` | BATTLE（第四層） | 「第四層 霊子の玉座」の戦場（今は第三層の絵を仮に使用） |
+| `bg.battle_act4` | BATTLE（第四層） | 「第四層 熾天の玉座」の戦場（今は第三層の絵を仮に使用） |
 | `bg.boss_act4` | BATTLE（第四層のボス） | 玉座の間（今は第三層のボスの絵を仮に使用） |
 | `bg.rest` | REST | 焚き火を囲む夜 |
 | `bg.shop` | SHOP | 店の中 |
 | `bg.event` | EVENT | 「？」マスの下地 |
-| `bg.result` | RESULT | 勝敗の画面 |
+| `bg.result` | RESULT | 勝敗の画面（一枚絵が無い時） |
+| `bg.defeat` | RESULT（負けた時） | 赤い水平線と月の、暗い電子の海。`theme.json → backgrounds → DEFEAT` |
+| `ending.<主人公>` | RESULT（クリアした時） | 主人公ごとの一枚絵。780×1688、`ending/` にある。元の絵は 1024×1536 で、主役が収まる位置を縦長に切り抜いて使う |
 
 ## 5. UIスキン（★★）
 
@@ -459,9 +461,9 @@
 
 | キー | 名前 | 今の仮の絵 | 描くもの |
 | --- | --- | --- | --- |
-| `enemy.x4_flamegate` | FLAMEGATE（エリート） | `enemy/dragon.webp` | 炎の壁でできた門番。高さ448 |
-| `enemy.x4_icebreaker` | ICEBREAKER（エリート） | `enemy/knight.webp` | 槍のような侵入プログラム。高さ448 |
-| `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | `enemy/abyss_warden.webp` | 誰も座ったことのない玉座そのもの。高さ576 |
+| `enemy.x4_flamegate` | FLAMEGATE（エリート） | 完成（`enemy/x4_flamegate.webp`） | 炎の壁でできた門番。高さ448 |
+| `enemy.x4_icebreaker` | ICEBREAKER（エリート） | 完成（`enemy/x4_icebreaker.webp`） | 槍のような侵入プログラム。高さ448 |
+| `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | 完成（`enemy/x4_sovereign.webp`） | 誰も座ったことのない玉座そのもの。高さ576 |
 | `event.regalia_gate` | 玉座の門（第四層の始まり） | `event/rift.webp` | 三つのレガリアが共鳴して開く門。780×440 |
 
 ### 第一層のボス フレデグンド（絵あり）
@@ -472,6 +474,12 @@ kagemiya@ふたばのフリー素材。出典: kagemiya@ふたば「フレデグ
 | --- | --- | --- | --- |
 | `enemy.fredegund` | フレデグンド（ボス） | `enemy/fredegund.webp` | 金髪碧眼のフレンチメイド。高さ576 |
 | `enemy.fd_shadow` | 毒刃の影（フレデグンドの使い魔） | `enemy/fd_shadow.webp` | 紫の炎のような影の暗殺者。高さ384 |
+
+### 第二層のボス メムノーン（絵あり）
+
+| キー | 名前 | ファイル | 中身 |
+| --- | --- | --- | --- |
+| `enemy.memnon` | メムノーン（ボス） | `enemy/memnon.webp` | 褐色の肌に白い髪、青銅の鎧と赤いマント、槍。高さ576 |
 
 ## 作ったあと
 

@@ -324,6 +324,47 @@ z-index は 100 以下。重ね表示は 40、知らせの帯は 45、演出の�
 }
 ```
 
+#### 回数つきのレリックのボタン（令呪など）
+
+`.relic-use`
+
+部品 player.relicUses の1つ分。画面配置で高さを 40 以上にすると、親に .big が付いて名前（.relic-use-label b）と残りの印（.pips i、使った分は .used）も出る。色は変数 --relic-use-line（枠）--relic-use-pip（残り）--relic-use-pip-used（使った分）。今は使えない時は .off、使い切ると .spent。
+
+```css
+.relic-use {
+  background: linear-gradient(#5a0c18, #2a0610);
+  --relic-use-pip: #ff6b7a;
+}
+```
+
+### 主人公選択
+
+#### 一覧の顔
+
+`.cs-pick`
+
+主人公選択と出自選択の一覧の1人分。選んでいる人は .on、クリア済みは .cleared。名前の札 .cs-pick-name は組み込みでは隠してあり、パックで display: block にすると出る。
+
+```css
+.cs-pick {
+  border-radius: 8px;
+  opacity: .75;
+}
+```
+
+#### 能力値と初期レリックの欄
+
+`.cs-stat, .cs-relic`
+
+.cs-stat は部品 charselect.stats の1マス（small が項目名、b が数字）。.cs-relic は charselect.relics と originselect.relics の1行（絵・名前 b・説明 p）。
+
+```css
+.cs-stat, .cs-relic {
+  background: rgba(4, 14, 40, .8);
+  border-radius: 4px;
+}
+```
+
 ### マップ
 
 #### マップのノード
@@ -420,6 +461,75 @@ z-index は 100 以下。重ね表示は 40、知らせの帯は 45、演出の�
 [data-bind="event.text"] {
   font-size: 15px;
   line-height: 1.75;
+}
+```
+
+### 演出
+
+#### 幕の始まりの語り
+
+`.prologue`
+
+幕に入る前に、画面いっぱいに語り（rules.json の acts の prologues）を1行ずつ出す幕。1行は .prologue-line、最後に出る幕の名前は .prologue-name、下の案内は .prologue-hint。出そろうと .done が付く。背景の絵は幕の backgrounds の PROLOGUE（CSS では var(--prologue-bg)）。
+
+```css
+.prologue {
+  background: linear-gradient(rgba(5,6,9,.78), rgba(5,6,9,.78)), var(--prologue-bg, none) center / cover, #0c0d12;
+  /* .prologue-line */ font-size: 16px;
+}
+```
+
+### 戦闘
+
+#### 使えるレリックの選択肢
+
+`.relic-option`
+
+部品 relicUse.options の1つ分（令呪の効果など）。選んでいるものに .on が付く。
+
+```css
+.relic-option {
+  background: rgba(60, 6, 16, .8);
+  border-color: #ff7887;
+}
+```
+
+### 結果
+
+#### 結果画面の人物
+
+`.result-who`
+
+部品 result.servant と result.origin の中身（絵 .portrait・見出し small・名前 b・クラス em）。
+
+```css
+.result-who {
+  background: rgba(4, 14, 40, .6);
+}
+```
+
+#### 細かい結果の1行
+
+`.result-row`
+
+部品 result.details の1行（span が項目名、b が値）。横幅いっぱいの行には .wide が付く。
+
+```css
+.result-row {
+  background: rgba(4, 14, 40, .6);
+  font-size: 14px;
+}
+```
+
+#### 一枚絵にかけるグレー
+
+`.ending-veil`
+
+クリアした時の一枚絵（characters.json の endingArt）の上に、結果と一緒に出る薄い幕。濃さは背景色の透明度で変える。
+
+```css
+.ending-veil {
+  background: rgba(40, 43, 50, .62);
 }
 ```
 

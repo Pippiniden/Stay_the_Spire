@@ -2,6 +2,7 @@ import type { App } from './app.ts';
 import type { ActionName, RunActionName } from './registry-names.ts';
 import { newRun, leaveNode, restHeal, takeGold, takePotion } from '../engine/run.ts';
 import { beginBattle, endTurn, confirmChoice, useRelic } from './battle.ts';
+import { playPrologue } from './prologue.ts';
 import { ascUnlocked, anyAscUnlocked, selectedAsc } from './progress.ts';
 
 /* ===== Actions the layout can call with on="tap: name(args) → TARGET".
@@ -28,6 +29,7 @@ export function startRunWith(app: App, charId: string, seed?: number, asc = sele
   app.run = newRun(app.content, charId, seed, asc, origin);
   app.playlog.begin(app.run);
   app.save();
+  playPrologue(app); // covers the screen opened below
   resumeRun(app); // the map, or the start event (Neow) when the rules have one
 }
 
@@ -70,7 +72,13 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActio
   showPile(app, args) { app.ui.pile = (args[0] as 'draw' | 'discard' | 'exhaust' | 'hand') || 'draw'; },
   endTurn(app) { endTurn(app); },
   confirmChoice(app) { confirmChoice(app); },
-  useRelic(app) { const id = app.ui.relicUse; app.ui.relicUse = null; app.refresh(); if (id) useRelic(app, id); return false; },
+  useRelic(app) {
+    const id = app.ui.relicUse, option = app.ui.relicOption;
+    if (id && option === null && app.content.relics.get(id)?.use?.options?.length) return false; // nothing picked yet
+    app.ui.relicUse = null; app.refresh();
+    if (id) useRelic(app, id, option ?? undefined);
+    return false;
+  },
   closeRelicUse(app) { app.ui.relicUse = null; app.refresh(); return false; },
   leaveNode(app) {
     if (!app.run) return;
@@ -86,7 +94,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActio
     app.ui.leaveWarned = false;
     const nextAct = !!p?.nextAct;
     leaveNode(app.run, app.content); app.save();
-    if (nextAct) app.ui.actBanner = true;
+    if (nextAct) { app.ui.actBanner = true; playPrologue(app); }
     // a new act can open with its start event (Ancients) before the map
     if (app.run.phase === 'event') { app.go('EVENT'); return false; }
   },
@@ -113,6 +121,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActio
     return false;
   },
   clearHistory(app) { app.clearHistory(); app.refresh(); return false; },
+  showResult(app) { app.showResult(); return false; },
   openMenu(app) { app.sys.openMenu(); return false; },
   openCodex(app, args) { app.sys.openCodex(args[0] as never); return false; },
 };

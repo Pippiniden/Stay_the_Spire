@@ -2,6 +2,7 @@ import { storageKey, type Content } from '../engine/content.ts';
 import type { RunState, CardInst } from '../engine/types.ts';
 import type { Combat, CombatView } from '../engine/combat.ts';
 import { buildScreen, parseOn, type BuiltScreen, type Layout, type Node } from './layout.ts';
+import { computeFit, applySqueeze, deviceInsets } from './fit.ts';
 import { Vfx } from './vfx.ts';
 import { WIDGETS } from './widgets.ts';
 import { ACTIONS } from './actions.ts';
@@ -49,12 +50,16 @@ export interface UiState {
   shopSay: string;
   /** show the act name when the map opens (a new act just started) */
   actBanner: boolean;
+  /** the result screen shows only the ending picture (show="endingArt"); the numbers come after it (show="result") */
+  endingArt: boolean;
   /** potion slot whose menu is open */
   potion: number | null;
   /** potion waiting for an enemy to be tapped */
   potionTarget: number | null;
   /** usable relic whose confirm panel is open (show="relicUse") */
   relicUse: string | null;
+  /** which of its options is picked (RelicUse.options) */
+  relicOption: number | null;
   /** the boss relic sheet is open */
   relicPick: boolean;
   leaveWarned: boolean; // the reward screen already warned that a relic is left behind
@@ -71,6 +76,9 @@ export interface RunRecord {
   /** encounter that ended the run */
   killedBy?: string;
 }
+
+/** how long the ending picture stays alone when nobody taps */
+const ENDING_MS = 6000;
 
 export class App {
   content: Content;
@@ -91,8 +99,11 @@ export class App {
   /** everything done in the current run (written out from the result screen: playlog-export.ts) */
   playlog: PlayLogger;
   ui: UiState;
+  /** height taken out of the current screen to fit the window */
+  private squeeze = 0;
   private faceTimer = 0;
   private bannerTimer = 0;
+  private endingTimer = 0;
 
   constructor(content: Content, layout: Layout, stage: HTMLElement) {
     this.content = content;
@@ -103,7 +114,7 @@ export class App {
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
     this.playlog = new PlayLogger(content);
-    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
+    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, endingArt: false, relicOption: null, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
     // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
     addEventListener('keydown', ev => {
       if (ev.key !== 'Escape' || this.sys.open) return;
@@ -142,13 +153,29 @@ export class App {
     const built = buildScreen(spec);
     this.screen?.root.remove();
     this.screen = built;
+    this.squeeze = 0;
+    this.fit();
     const encBg = id === 'BATTLE' && this.run?.encounter ? this.content.encounters.get(this.run.encounter)?.bg : undefined;
     const act = actDef(this.content, this.run?.act ?? 0);
     const region = this.run ? actRegion(this.content, this.run) : undefined;
-    const bg = backgroundFor(this.content, id, encBg ?? region?.backgrounds?.[id] ?? act.backgrounds?.[id]);
+    const ending = id === 'RESULT' ? this.endingPicture() : null;
+    this.ui.endingArt = !!ending;
+    const defeat = id === 'RESULT' && this.run?.phase === 'lost' ? backgroundFor(this.content, 'DEFEAT') : null;
+    const bg = ending ?? defeat ?? backgroundFor(this.content, id, encBg ?? region?.backgrounds?.[id] ?? act.backgrounds?.[id]);
     // 絵の上に、パックの CSS が --bg-over（画像1枚）で飾りを重ねられる。土台に疑似要素を足せないので背景の層で重ねる
     if (bg) Object.assign(built.root.style, { backgroundImage: `var(--bg-over, linear-gradient(transparent, transparent)), url("${bg}")`, backgroundSize: '100% 100%, cover', backgroundPosition: 'center' });
     this.stage.querySelector('.q-host')!.appendChild(built.root);
+    if (ending) {
+      // the picture alone first; a tap (or a few seconds) brings the veil and the numbers over it
+      const veil = document.createElement('div'); veil.className = 'ending-veil';
+      built.root.prepend(veil);
+      // fade the picture in once it has loaded (before that there is nothing to fade)
+      built.root.classList.add('ending-wait');
+      const picture = new Image(); picture.src = ending;
+      picture.decode().catch(() => {}).then(() => built.root.classList.replace('ending-wait', 'ending-fade'));
+      built.root.addEventListener('click', () => { if (this.ui.endingArt) this.showResult(); });
+      this.endingTimer = window.setTimeout(() => { if (this.screen === built) this.showResult(); }, ENDING_MS);
+    }
     for (const n of built.nodes) {
       const w = n.spec.attrs.bind ? WIDGETS[n.spec.attrs.bind] : undefined;
       w?.mount?.(n, this);
@@ -168,6 +195,31 @@ export class App {
     this.sys.discover();
     this.sound.bgm(id === 'BATTLE' ? this.battleMusic() : this.charMusic(id) ?? region?.bgm?.[id] ?? act.bgm?.[id] ?? id);
     if (id === 'MAP' && this.ui.actBanner) { this.ui.actBanner = false; this.banner(this.t('act.start', { name: this.run ? actName(this.content, this.run) : act.name }), 1800); }
+  }
+  /** the picture for a won run, or null */
+  private endingPicture() {
+    return this.run?.phase === 'won' ? backgroundFor(this.content, 'ENDING', this.content.characters.get(this.run.char)?.endingArt) : null;
+  }
+  /** result screen: bring the numbers over the ending picture */
+  showResult() {
+    clearTimeout(this.endingTimer);
+    this.ui.endingArt = false;
+    this.refresh();
+  }
+  /** fit the current screen to the window (fit.ts). Called when a screen opens and when the window changes */
+  fit() {
+    const b = this.screen; if (!b) return;
+    const f = computeFit(b.source, this.layout, innerWidth, innerHeight, deviceInsets());
+    const st = this.stage.style;
+    st.height = `${f.view}px`;
+    st.setProperty('--view', `${f.view}px`);
+    st.setProperty('--s', String(f.s));
+    st.setProperty('--oy', `${f.oy}px`);
+    st.setProperty('--safe-t', `${f.safeT}px`);
+    st.setProperty('--safe-b', `${f.safeB}px`);
+    if (f.squeeze === this.squeeze) return;
+    this.squeeze = f.squeeze;
+    applySqueeze(b, this.layout.safe, f.squeeze);
   }
   private battleMusic() {
     const enc = this.run?.encounter ? this.content.encounters.get(this.run.encounter) : undefined;
@@ -247,6 +299,8 @@ export class App {
       case 'potion': return this.ui.potion !== null;
       case 'relicUse': return this.ui.relicUse !== null;
       case 'relicChoice': return this.ui.relicPick && !!this.run?.pending?.relicChoices && !this.run.pending.relicTaken;
+      case 'endingArt': return this.ui.endingArt;
+      case 'result': return !this.ui.endingArt;
       case 'multiAct': return (this.content.rules.acts?.length ?? 1) > 1;
       case 'menu': return uiRules(this.content).menu;
       case 'codex': return uiRules(this.content).codexFromTitle;
@@ -257,6 +311,7 @@ export class App {
   /** re-run every widget and visibility rule on the current screen */
   refresh() {
     const s = this.screen; if (!s) return;
+    s.root.classList.toggle('ending-only', this.ui.endingArt);
     for (const n of s.nodes) {
       const a = n.spec.attrs;
       let visible = true;

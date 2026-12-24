@@ -50,7 +50,7 @@ export interface CombatView {
   orbSlots: number;
 }
 export interface Frame { events: CombatEvent[]; view: CombatView }
-export interface IntentInfo { intent: Intent; name: string; damage?: number; times?: number }
+export interface IntentInfo { intent: Intent; name: string; damage?: number; times?: number; /** HP the move takes past block, on top of the attack */ pierce?: number }
 
 type Gen = Generator<ChoiceReq, void, CardInst[]>;
 interface FireExtra { other?: Combatant; amount?: number; blocked?: number; card?: CardInst; cardDef?: CardDef; orb?: OrbInst; status?: string }
@@ -298,17 +298,20 @@ export class Combat {
     if (!u || !ch || ch.left <= 0 || this.phase !== 'player' || this.over || this.pending) return false;
     return !u.when || evalCond(u.when, this.exprVars({ source: this.player, vars: {} }));
   }
-  useRelic(id: string): Frame[] {
+  /** option: which of RelicUse.options (ignored when it has none) */
+  useRelic(id: string, option = 0): Frame[] {
     if (!this.canUseRelic(id)) return [];
-    this.drive(this.relicUseGen(id));
+    const options = this.content.relics.get(id)!.use!.options;
+    if (options?.length && !options[option]) return [];
+    this.drive(this.relicUseGen(id, option));
     return this.flush();
   }
-  private *relicUseGen(id: string): Gen {
+  private *relicUseGen(id: string, option: number): Gen {
     const u = this.content.relics.get(id)!.use!;
     this.relicUses[id] = (this.relicUses[id] ?? 0) + 1;
     this.emit({ t: 'relic', relic: id });
     const target = this.enemies.find(e => e.alive);
-    yield* this.runEffects(u.effects, { source: this.player, target, vars: {}, canAsk: true });
+    yield* this.runEffects([...u.effects, ...(u.options?.[option]?.effects ?? [])], { source: this.player, target, vars: {}, canAsk: true });
   }
   private *potionGen(slot: number, targetUid?: number): Gen {
     const id = this.potions[slot]!;
@@ -401,7 +404,20 @@ export class Combat {
       info.damage = this.calcAttack(e, this.player, Math.floor(evalNum(dmg.amount as never, vars)), evalNum(dmg.strengthMul as never, vars, 1));
       info.times = Math.floor(evalNum(dmg.times as never, vars, 1));
     }
+    const pierce = (list: Effect[]): number => list.reduce((n, x) => {
+      if (x.op === 'if') return n + pierce(((evalCond(String(x.cond), this.exprVars({ source: e, target: this.player, vars: {} })) ? x.then : x.else) as Effect[] | undefined) ?? []);
+      return x.op === 'loseHp' && (x.to === 'target' || x.to === 'allEnemies') ? n + this.previewMove(e, x, 'amount') : n;
+    }, 0);
+    info.pierce = pierce(mv.effects) || undefined;
     return info;
+  }
+  /** a number of an enemy's move as it would be now (attacks and block include strength etc.) */
+  previewMove(e: Combatant, x: Effect, key: string): number {
+    const vars = this.exprVars({ source: e, target: this.player, vars: {} });
+    const n = Math.floor(evalNum(x[key] as never, vars));
+    if (key !== 'amount') return n;
+    if (x.op === 'damage' && x.kind !== 'raw') return this.calcAttack(e, this.player, n, evalNum(x.strengthMul as never, vars, 1));
+    return x.op === 'block' && !x.raw ? this.calcBlock(e, n) : n;
   }
 
   previewAttack(base: number, target?: Combatant, strengthMul = 1): number { return this.calcAttack(this.player, target, base, strengthMul); }
