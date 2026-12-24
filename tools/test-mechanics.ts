@@ -1111,7 +1111,7 @@ if (c.characters.has('raikou')) {
     expect('頼光: 号令はブロックを得て、四天王4枚から選んだ1枚を手札に加える', [cb.player.block, shown.map(x => x.id).sort(), cb.hand.map(x => x.id)], [6, ['rk_kintoki', 'rk_sadamitsu', 'rk_suetake', 'rk_tsuna'], ['rk_kintoki']]);
   }
   { const cb = rk(['rk_step_in'], 2); playOn(cb, 'rk_step_in'); expect('頼光: 踏み込みは雷気を得てから攻撃し、その攻撃で放つ', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge ?? 0], [[91, 97], 0]); }
-  { const cb = rk(['rk_thunder_step']); playOn(cb, 'rk_thunder_step'); expect('頼光: 雷歩は雷気だけを得る', [cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [4, 0]); }
+  { const cb = rk(['rk_thunder_step']); playOn(cb, 'rk_thunder_step'); expect('頼光: 雷歩は雷気だけを得る', [cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [3, 0]); }
   { const cb = rk(['rk_defend']); cb.player.statuses.douji_sync = 3; playOn(cb, 'rk_defend'); expect('頼光: 同調3ではブロック補正なし', cb.player.block, 5); }
   {
     let stray = 0, strayMugen = 0;
@@ -1130,13 +1130,13 @@ if (c.characters.has('raikou')) {
   { const cb = rk(['rk_seimei_charm']); cb.player.statuses.douji_sync = 8; playOn(cb, 'rk_seimei_charm'); expect('頼光: 同調7以上は晴明の符の下げ幅が半分', cb.player.statuses.douji_sync, 6); }
   { const cb = rk(['rk_strike']); cb.player.statuses.third_eye = 7; cb.endTurn(); expect('頼光: 同調7未満では第三の眼は働かない', cb.player.statuses.thunder_charge ?? 0, 0); }
   const energy = (cb: Combat) => { cb.energy = 20; return cb; };
-  { const cb = energy(rk(['rk_shiden'], 2)); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_shiden'); expect('頼光: 紫電は先に雷気を放ち、攻撃後に得た雷気2は残る', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [[89, 89], 2, 0]); }
+  { const cb = energy(rk(['rk_shiden'], 2)); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_shiden'); expect('頼光: 紫電は先に雷気を放ち、攻撃後に得た雷気2は残る', [cb.enemies.map(e => e.hp), cb.player.statuses.thunder_charge, cb.player.statuses.douji_sync ?? 0], [[91, 91], 2, 0]); }
   { const cb = energy(rk(['rk_thunderclap'])); playOn(cb, 'rk_thunderclap'); expect('頼光: 雷撃は攻撃後に雷気1が残る', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [96, 1]); }
   { const cb = energy(rk(['rk_bolt_armor', 'rk_strike', 'rk_defend'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 5; playOn(cb, 'rk_strike'); expect('頼光: 帯電は雷気を半分（切り捨て）残す', [cb.enemies[0].hp, cb.player.statuses.thunder_charge], [89, 2]); }
   { const cb = energy(rk(['rk_bolt_armor', 'rk_strike'])); playOn(cb, 'rk_bolt_armor'); cb.player.statuses.thunder_charge = 1; playOn(cb, 'rk_strike'); expect('頼光: 帯電でも雷気1は残らない', cb.player.statuses.thunder_charge ?? 0, 0); }
   { const cb = energy(rk(['rk_shitenno', 'rk_shitenno_bond', 'rk_tenmou'], 2)); playOn(cb, 'rk_shitenno_bond'); playOn(cb, 'rk_shitenno'); playOn(cb, 'rk_tsuna'); playOn(cb, 'rk_suetake'); expect('頼光: 四天王の絆は四天王のカードだけに働く', [cb.enemies.map(e => e.hp), cb.player.block, cb.player.statuses.shitenno_count], [[88, 96], 4, 2]); playOn(cb, 'rk_tenmou', 1); expect('頼光: 天綱恢々の最後は1＋（使った2回＋このカードの4回）×4', [96 - cb.enemies[1].hp, cb.player.statuses.shitenno_count], [24 + 25, 6]); }
-  { const cb = energy(rk(['rk_purify'])); cb.player.statuses.douji_sync = 2; playOn(cb, 'rk_purify'); const cd = energy(rk(['rk_purify'])); cd.player.statuses.douji_sync = 3; playOn(cd, 'rk_purify'); expect('頼光: 祓い清めは同調2以下のときだけ気迫5', [cb.player.statuses.vigor ?? 0, cd.player.statuses.vigor ?? 0], [5, 0]); }
-  { const cb = energy(rk(['rk_raijin'])); playOn(cb, 'rk_raijin'); cb.endTurn(); expect('頼光: 雷神の化身はターン開始時に雷気5', cb.player.statuses.thunder_charge, 5); }
+  { const cb = energy(rk(['rk_purify'])); cb.player.statuses.douji_sync = 2; playOn(cb, 'rk_purify'); const cd = energy(rk(['rk_purify'])); cd.player.statuses.douji_sync = 3; playOn(cd, 'rk_purify'); expect('頼光: 祓い清めは同調2以下のときだけ気迫3', [cb.player.statuses.vigor ?? 0, cd.player.statuses.vigor ?? 0], [3, 0]); }
+  { const cb = energy(rk(['rk_raijin'])); playOn(cb, 'rk_raijin'); cb.endTurn(); expect('頼光: 雷神の化身はターン開始時に雷気3', cb.player.statuses.thunder_charge, 3); }
 }
 
 /* ----- Tiberius (fate): stockpile, tax, retained cards; engine: card.held, playCard, addKeyword, discover, gold, buffs, if.status ----- */
