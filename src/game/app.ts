@@ -169,6 +169,10 @@ export class App {
       // the picture alone first; a tap (or a few seconds) brings the veil and the numbers over it
       const veil = document.createElement('div'); veil.className = 'ending-veil';
       built.root.prepend(veil);
+      // fade the picture in once it has loaded (before that there is nothing to fade)
+      built.root.classList.add('ending-wait');
+      const picture = new Image(); picture.src = ending;
+      picture.decode().catch(() => {}).then(() => built.root.classList.replace('ending-wait', 'ending-fade'));
       built.root.addEventListener('click', () => { if (this.ui.endingArt) this.showResult(); });
       this.endingTimer = window.setTimeout(() => { if (this.screen === built) this.showResult(); }, ENDING_MS);
     }

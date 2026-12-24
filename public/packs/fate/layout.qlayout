@@ -328,6 +328,6 @@ note "クリアした時は一枚絵（characters.json → endingArt）だけを
   C frame 24,196 342x60 "マスター" bind="result.origin" show="result"
   E label 24,262 342x28 "スコアとシード" bind="result.score" show="result"
   G list 24,298 342x406 "細かい結果" bind="result.details" layout="grid cols=2 gap=3" scroll="y" show="result"
-  D button 64,720 262x56 "タイトルへ戻る" skin="button.primary" on="tap: toTitle → TITLE" show="result"
+  D label 24,724 342x48 "TAP HERE TO RETURN TO TITLE" on="tap: toTitle → TITLE" show="result" note="ボタンの形にはせず、文字だけ。押せるのはこの行の範囲"
   H label 45,780 300x30 "タップで結果へ" bind="result.tap" show="endingArt" note="ボタンにはしない。画面のどこを押しても結果に進む"
 end
