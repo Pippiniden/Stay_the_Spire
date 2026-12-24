@@ -230,7 +230,13 @@ export interface EnchantDef {
 }
 
 export type Intent = 'attack' | 'defend' | 'buff' | 'debuff' | 'attack_defend' | 'attack_debuff' | 'attack_buff' | 'defend_buff' | 'unknown' | 'sleep' | 'escape';
-export interface MoveDef { name: string; intent: Intent; effects: Effect[] }
+export interface MoveDef {
+  name: string; intent: Intent; effects: Effect[];
+  /** hand-written explanation instead of the generated one. {0} = the number of the first effect, {0.times} = one of its params */
+  desc?: string;
+  /** added after the explanation during a battle only ("now {0} damage"). {self.x * 3} style expressions work too */
+  live?: string;
+}
 export type AiDef =
   | { type: 'sequence'; order: string[]; loopFrom?: number }
   | { type: 'weighted'; first?: string; table: { move: string; weight: number; maxRepeat?: number; when?: string }[] };

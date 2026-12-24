@@ -461,9 +461,9 @@
 
 | キー | 名前 | 今の仮の絵 | 描くもの |
 | --- | --- | --- | --- |
-| `enemy.x4_flamegate` | FLAMEGATE（エリート） | `enemy/dragon.webp` | 炎の壁でできた門番。高さ448 |
-| `enemy.x4_icebreaker` | ICEBREAKER（エリート） | `enemy/knight.webp` | 槍のような侵入プログラム。高さ448 |
-| `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | `enemy/abyss_warden.webp` | 誰も座ったことのない玉座そのもの。高さ576 |
+| `enemy.x4_flamegate` | FLAMEGATE（エリート） | 完成（`enemy/x4_flamegate.webp`） | 炎の壁でできた門番。高さ448 |
+| `enemy.x4_icebreaker` | ICEBREAKER（エリート） | 完成（`enemy/x4_icebreaker.webp`） | 槍のような侵入プログラム。高さ448 |
+| `enemy.x4_sovereign` | SOVEREIGN（最後のボス） | 完成（`enemy/x4_sovereign.webp`） | 誰も座ったことのない玉座そのもの。高さ576 |
 | `event.regalia_gate` | 玉座の門（第四層の始まり） | `event/rift.webp` | 三つのレガリアが共鳴して開く門。780×440 |
 
 ### 第一層のボス フレデグンド（絵あり）
@@ -474,6 +474,12 @@ kagemiya@ふたばのフリー素材。出典: kagemiya@ふたば「フレデグ
 | --- | --- | --- | --- |
 | `enemy.fredegund` | フレデグンド（ボス） | `enemy/fredegund.webp` | 金髪碧眼のフレンチメイド。高さ576 |
 | `enemy.fd_shadow` | 毒刃の影（フレデグンドの使い魔） | `enemy/fd_shadow.webp` | 紫の炎のような影の暗殺者。高さ384 |
+
+### 第二層のボス メムノーン（絵あり）
+
+| キー | 名前 | ファイル | 中身 |
+| --- | --- | --- | --- |
+| `enemy.memnon` | メムノーン（ボス） | `enemy/memnon.webp` | 褐色の肌に白い髪、青銅の鎧と赤いマント、槍。高さ576 |
 
 ## 作ったあと
 

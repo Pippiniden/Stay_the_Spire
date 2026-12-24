@@ -1,5 +1,5 @@
 import type { Content } from './content.ts';
-import type { CardDef, CardInst, Combatant, Effect } from './types.ts';
+import type { CardDef, CardInst, Combatant, Effect, EnemyDef } from './types.ts';
 import type { Combat } from './combat.ts';
 import { evalNum } from './expr.ts';
 import { EFFECTS } from './effects.ts';
@@ -15,10 +15,14 @@ const isExpr = (v: unknown) => typeof v === 'string' && !/^-?\d+(\.\d+)?$/.test(
 /** the card being described (set by describeCard): its counters (card.<name>) count in the numbers */
 let described: { def?: CardDef; inst?: CardInst; text?: boolean } = {};
 
+/** the enemy whose move is being described in a battle (set by describeMove): numbers are counted from its side */
+let foe: { cb: Combat; e: Combatant } | undefined;
+
 function fmtNum(e: Effect, key: string, kind: 'attack' | 'block' | 'plain', cb?: Combat, target?: Combatant, abs = false): Part {
   const raw = e[key];
   if (raw === undefined) return { t: '1', k: 'num' };
   if (typeof raw !== 'number' && typeof raw !== 'string') return { t: '' };
+  if (foe) { const n = foe.cb.previewMove(foe.e, e, key); return { t: String(abs ? Math.abs(n) : n), k: 'num' }; }
   if (hasX(raw)) return { t: 'X', k: 'num' };
   if (isExpr(raw) && !cb) {
     // outside combat: the value with nothing in play (statuses 0, the card's counters at their start).
@@ -219,6 +223,48 @@ function cardLines(c: Content, card: CardDef, cb?: Combat, target?: Combatant): 
   }
   for (const k of (card.keywords || []).filter(k => k !== 'innate' && k !== 'ethereal')) lines.push([{ t: c.text.keywords[k]?.name ?? k, k: 'kw' }]);
   return lines;
+}
+
+/** what an enemy's move does: the hand-written text, or one generated from the effects. In a battle (cb + e) the numbers are the current ones */
+export function describeMove(c: Content, d: EnemyDef, key: string, cb?: Combat, e?: Combatant): string {
+  const m = d.moves[key]; if (!m) return '';
+  const prev = foe;
+  foe = cb && e ? { cb, e } : undefined;
+  try {
+    if (m.desc) {
+      const vars = foe ? foe.cb.exprVars({ source: foe.e, target: foe.cb.player, vars: {} }) : {};
+      return (m.desc + (foe ? m.live ?? '' : '')).replace(/\{([^{}]+)\}/g, (_, k: string) => {
+        const at = /^(\d+)(?:\.(\w+))?$/.exec(k);
+        if (!at) return String(Math.floor(evalNum(k as never, vars)));
+        const x = m.effects[Number(at[1])]; if (!x) return '?';
+        return fmtNum(x, at[2] ?? (x.amount !== undefined ? 'amount' : x.stacks !== undefined ? 'stacks' : 'count'), 'plain', undefined, undefined, true).t;
+      });
+    }
+    const allies = c.text.ui['move.allies'] ?? '味方全員が';
+    // an amount that is 0 for now ("asc >= 10 ? 3 : 0") does nothing: not listed
+    const vars = foe ? foe.cb.exprVars({ source: foe.e, target: foe.cb.player, vars: {} }) : {};
+    const idle = (x: Effect) => [x.stacks, x.count].some(v => isExpr(v) && Math.floor(evalNum(v as never, vars)) === 0);
+    const lines = moveEffects(c, d, key).filter(x => !idle(x)).map(x => {
+      if (x.op === 'addCard' && x.pile !== undefined) {
+        const tpl = c.text.effects['addCard.foe'] ?? '相手の{pile}に{card}を{count}枚加える';
+        return fill(tpl, { pile: { t: c.text.ui[`pile.${String(x.pile)}`] ?? String(x.pile) }, card: { t: c.cards.get(String(x.card))?.name ?? String(x.card) }, count: fmtNum(x, 'count', 'plain') });
+      }
+      // everyone on its side: worded like the enemy's own gain, with the subject in front
+      return x.to === 'allAllies' ? [{ t: allies }, ...describeEffect(c, { ...x, to: 'self' }, null)] : describeEffect(c, x, null);
+    });
+    return lines.map(l => l.map(p => p.t).join('')).filter(Boolean).join('。') || (c.text.ui['move.nothing'] ?? '何もしない');
+  } finally { foe = prev; }
+}
+/** the effects a player should read about: hidden counters are left out, and "all enemies" of an enemy is just the player */
+function moveEffects(c: Content, d: EnemyDef, key: string): Effect[] {
+  return (d.moves[key]?.effects ?? [])
+    .filter(x => !c.statuses.get(String(x.status))?.flags?.includes('hidden'))
+    .map(x => x.to === 'allEnemies' || x.to === 'randomEnemy' ? { ...x, to: 'target' } : x);
+}
+/** words in a move's text that have their own explanation */
+export function moveGlossary(c: Content, d: EnemyDef, key: string): { name: string; desc: string }[] {
+  const m = d.moves[key]; if (!m) return [];
+  return glossary(c, { id: '', name: '', type: 'attack', cost: 0, text: m.desc, effects: moveEffects(c, d, key) } as unknown as CardDef);
 }
 
 export function statusText(c: Content, id: string, stacks: number): string {

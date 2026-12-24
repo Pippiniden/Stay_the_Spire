@@ -232,6 +232,7 @@
   {"id":"slime","$patch":true,"name":"スパムデータ","art":"card.gen_skull_virus"},
   {"id":"dazed","$patch":true,"name":"ノイズ","art":"card.gen_cracks"},
   {"id":"burn","$patch":true,"name":"熱暴走","text":"ターン終了時に、手札にあるならHPを2失う","art":"card.gen_explosion"},
+  {"id":"ransom_note","name":"身代金要求","type":"status","rarity":"special","cost":1,"target":"none","art":"card.gen_chains","keywords":["exhaust"],"effects":[],"handTriggers":[{"on":"turnEnd","effects":[{"op":"loseHp","amount":6,"to":"self"}]}],"text":"ターン終了時に、手札にあるならHPを6失う"},
   {"id":"seawater","name":"浸水","type":"status","rarity":"special","cost":1,"target":"none","art":"card.gen_cycle","keywords":["exhaust"],"effects":[],"handTriggers":[{"on":"turnEnd","effects":[{"op":"loseHp","amount":3,"to":"self"}]}],"text":"ターン終了時に、手札にあるならHPを3失う"},
   {"id":"regret","$patch":true,"name":"未練コード","text":"ターン終了時に、手札にあるなら手札の枚数だけHPを失う","art":"card.gen_chains"},
   {"id":"ascenders_bane","$patch":true,"name":"追跡タグ","art":"card.gen_chains","text":""},

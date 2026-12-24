@@ -232,6 +232,8 @@ img { display: block; max-width: 100%; }
 .enemy-st .st { width: 20px; height: 20px; }
 .enemy-intent { position: absolute; bottom: 100%; margin-bottom: 4px; display: flex; align-items: center; gap: 2px; height: 30px; }
 .enemy-intent img { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px #000); }
+.enemy-intent .intent-pierce { font-size: 14px; }
+.enemy-intent .intent-help { width: 18px; height: 18px; margin-left: 3px; border-radius: 50%; border: 1px solid currentColor; background: rgba(0,0,0,.6); color: #ffe6d0; font: 700 12px/16px sans-serif; text-align: center; }
 .enemy-intent img.intent-sub { width: 18px; height: 18px; }
 .enemy-intent b { font-family: var(--f-display); font-size: 17px; color: #ffe6d0; text-shadow: 0 0 4px #000, 0 1px 0 #000; font-variant-numeric: tabular-nums; }
 .enemy.dead { pointer-events: none; }
@@ -268,7 +270,12 @@ img { display: block; max-width: 100%; }
 [data-bind="info.body"] { color: var(--c-ink); font-size: 14px; line-height: 1.5; }
 [data-bind="info.body"] h3 { margin: 0 0 4px; font-family: var(--f-display); font-size: 20px; color: var(--c-parchment); }
 .info-hp { margin: 0 0 8px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
-.info-intent { margin: 0 0 8px; }
+.info-intent { margin: 0 0 4px; font-weight: 700; }
+.info-next { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--c-muted); border-radius: 6px; }
+.info-next p { margin: 0; }
+.info-next .info-intent { margin-bottom: 4px; }
+.info-next .info-word { margin-top: 6px; font-size: 13px; color: var(--c-muted); }
+.info-h { margin: 12px 0 6px; font-size: 14px; color: var(--c-parchment); }
 .info-card { display: flex; justify-content: center; margin-bottom: 10px; }
 .info-card .card { width: 132px; }
 /* the card's whole text under the enlarged card (on the dialog's dark panel; --c-parchment is not safe here, themes recolour it) */

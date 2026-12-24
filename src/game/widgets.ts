@@ -1,10 +1,12 @@
 import type { App } from './app.ts';
 import type { Node } from './layout.ts';
 import type { WidgetName, RunWidgetName } from './registry-names.ts';
-import type { CardInst, Combatant, MapNode } from '../engine/types.ts';
+import type { CardInst, Combatant, EnemyDef, MapNode } from '../engine/types.ts';
 import { canUpgrade, cardView } from '../engine/content.ts';
 import { currentNode, reachable, enterNode, takeGold, takeRelic, takeAltRelic, takeKeyRelic, takeCard, upgradeCard, takePotion, actCount, actName, runScore } from '../engine/run.ts';
-import { statusText, glossary } from '../engine/describe.ts';
+import { statusText, glossary, describeMove, moveGlossary } from '../engine/describe.ts';
+import type { Combat } from '../engine/combat.ts';
+import type { Content } from '../engine/content.ts';
 import { img, assetUrl } from './assets.ts';
 import { renderCard, fillCard, cardFullText } from './cards.ts';
 import { skinClass } from './skins.ts';
@@ -251,6 +253,7 @@ function drawEnemies(n: Node, app: App) {
       box.className = 'enemy';
       box.dataset.uid = String(e.uid);
       box.innerHTML = `<div class="enemy-intent"></div><div class="enemy-body"></div><div class="enemy-hp"></div><div class="enemy-st"></div>`;
+      box.querySelector('.enemy-intent')!.addEventListener('click', ev => { ev.stopPropagation(); app.showInfo({ kind: 'enemy', uid: e.uid }); });
       const art = typeof d.art === 'string' ? d.art : d.art.idle;
       box.querySelector('.enemy-body')!.appendChild(img(app.content, art, d.name));
       pressable(box, { tap: () => tapEnemy(app, e.uid), long: () => app.showInfo({ kind: 'enemy', uid: e.uid }) });
@@ -270,13 +273,16 @@ function drawEnemies(n: Node, app: App) {
     statusIcons(app, box.querySelector('.enemy-st')!, e.statuses, () => app.showInfo({ kind: 'enemy', uid: e.uid }));
     const intentEl = box.querySelector<HTMLElement>('.enemy-intent')!;
     const info = e.alive && v.phase === 'player' && app.combat ? app.combat.intentInfo(e as Combatant) : null;
-    paint(intentEl, info ? `${info.intent}/${info.damage}/${info.times}` : '-', () => {
+    paint(intentEl, info ? `${info.intent}/${info.damage}/${info.times}/${info.pierce}` : '-', () => {
       intentEl.innerHTML = '';
       if (!info) return;
       const [main, sub] = info.intent.split('_');
       intentEl.appendChild(img(app.content, `intent.${main}`, app.content.text.intents[info.intent] ?? ''));
       if (info.damage !== undefined) { const b = document.createElement('b'); b.textContent = info.times && info.times > 1 ? `${info.damage}×${info.times}` : String(info.damage); intentEl.appendChild(b); }
+      if (info.pierce) { const b = document.createElement('b'); b.className = 'intent-pierce'; b.textContent = `+${info.pierce}`; intentEl.appendChild(b); }
       if (sub) intentEl.appendChild(img(app.content, `intent.${sub}`, '', 'intent-sub'));
+      // says that the enemy can be looked up; works even while a card is selected
+      const q = document.createElement('span'); q.className = 'intent-help'; q.textContent = '?'; intentEl.appendChild(q);
     });
   });
 }
@@ -329,6 +335,13 @@ function drawHand(n: Node, app: App) {
   });
 }
 
+/** list rows of an enemy's moves with what they do (two moves that read the same are listed once) */
+export function moveRows(c: Content, d: EnemyDef, keep: (key: string) => boolean = () => true, cb?: Combat, e?: Combatant): string {
+  const rows = Object.entries(d.moves).filter(([k]) => keep(k)).map(([k, m]) =>
+    `<li><img src="${assetUrl(c, `intent.${m.intent.split('_')[0]}`, m.intent)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(describeMove(c, d, k, cb, e)).replace(/。/g, '<br>')}</p></div></li>`);
+  return [...new Set(rows)].join('');
+}
+
 /* ----- info overlay ----- */
 function drawInfo(n: Node, app: App) {
   const info = app.ui.info; const el = n.el;
@@ -355,8 +368,15 @@ function drawInfo(n: Node, app: App) {
       const d = c.enemies.get(e.def)!;
       const ii = app.combat?.intentInfo(e);
       const dmg = ii?.damage !== undefined ? app.t('info.intentDamage', { damage: ii.times && ii.times > 1 ? `${ii.damage}×${ii.times}` : ii.damage }) : '';
-      const intent = ii ? `<p class="info-intent">${esc(app.t('info.intent', { name: ii.name, kind: c.text.intents[ii.intent] ?? ii.intent, damage: dmg }))}</p>` : '';
-      el.innerHTML = `<h3>${esc(d.name)}</h3><p class="info-hp">${esc(app.t('info.hp', { hp: e.hp, max: e.maxHp }))}${e.block ? ' · ' + esc(app.t('info.block', { block: e.block })) : ''}</p>${intent}<ul class="info-list">${statusRows(e.statuses)}</ul>`;
+      const ui = (k: string, dflt: string) => c.text.ui[k] ?? dflt;
+      const nl = (s: string) => esc(s).replace(/。/g, '<br>');
+      const now = e.intent || '';
+      const words = ii ? moveGlossary(c, d, now).filter(g => !Object.keys(e.statuses).some(s => c.statuses.get(s)?.name === g.name)) : [];
+      const intent = ii ? `<div class="info-next"><p class="info-intent">${esc(app.t('info.intent', { name: ii.name, kind: c.text.intents[ii.intent] ?? ii.intent, damage: dmg }))}</p><p>${nl(describeMove(c, d, now, app.combat!, e))}</p>${words.map(g => `<p class="info-word"><b>${esc(g.name)}</b> ${esc(g.desc)}</p>`).join('')}</div>` : '';
+      const own = statusRows(e.statuses);
+      const others = moveRows(c, d, k => k !== now, app.combat ?? undefined, e);
+      const section = (title: string, rows: string) => rows ? `<h4 class="info-h">${esc(title)}</h4><ul class="info-list">${rows}</ul>` : '';
+      el.innerHTML = `<h3>${esc(d.name)}</h3><p class="info-hp">${esc(app.t('info.hp', { hp: e.hp, max: e.maxHp }))}${e.block ? ' · ' + esc(app.t('info.block', { block: e.block })) : ''}</p>${intent}${section(ui('info.traits', '能力と状態'), own)}${section(ui('info.moves', 'ほかの行動'), others)}`;
       return;
     }
     if (info.kind === 'player') {
