@@ -35,6 +35,7 @@ npm run docs    # docs/reference.md と docs/css-guide.md を作り直す
 
 - 変更したら最低限 `npm test` と `npm run check`。TypeScript を触ったら `npm run build` も（CI＝`main` への push で test → check → build → GitHub Pages 公開）。
 - 効果・状態・CSS ガイドの登録表を変えたら `npm run docs`。`docs/reference.md` と `docs/css-guide.md` は自動生成なので手で編集しない。
+- 全カードを一覧で見る開発者用ページは `cards.html`（`start-cards.bat` か `node tools/start.mjs cards`。公開するビルドには入らない）。
 - ブラウザで確かめるときは `.claude/launch.json` の `game`（ポート 5179）を使う。パックの指定は URL の `?packs=base,fate`、見た目の案の比較は `?look`（案は `packs/<id>/styles/looks/`）。
 
 ## パックを変えるときの決まり
