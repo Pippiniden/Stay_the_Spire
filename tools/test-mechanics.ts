@@ -3,7 +3,7 @@
 import { loadNodeContent } from './node-content.ts';
 import { Combat } from '../src/engine/combat.ts';
 import { registerEffect, EFFECTS } from '../src/engine/effects.ts';
-import { describeCard, glossary } from '../src/engine/describe.ts';
+import { describeMove, describeCard, glossary } from '../src/engine/describe.ts';
 import { newRun, enterNode, startCombat, finishCombat, takePotion, takeRelic, takeAltRelic, takeKeyRelic, leaveNode, startAct, actMap, actPrologue, withRareOffset, unknownWeights, restActions, doRestAction, runScore, generateMap } from '../src/engine/run.ts';
 import { runVars } from '../src/engine/run-effects.ts';
 import { usePotionOutside, undoChoice, buyPotion, givePotion, pickEvent, leaveEvent, canEnchant, pickRelic, choiceCandidates } from '../src/engine/run-effects.ts';
@@ -1547,8 +1547,8 @@ if (c.characters.has('tiberius')) {
   sink.endTurn();
   sink.enemies[1].intent = 'locker'; sink.endTurn();
   expect('墓標: 15ダメージと浸水3枚、船長も亡霊もHPを20失う',
-    [500 - 6 * 2 - sink.player.hp, [...sink.hand, ...sink.discard, ...sink.drawPile].filter(x => x.id === 'seawater').length, sink.enemies[1].hp, sink.enemies[0].maxHp - sink.enemies[0].hp],
-    [15, 3, 280, 20]);
+    [500 - 6 * 2 - sink.player.hp, [...sink.hand, ...sink.discard, ...sink.drawPile].filter(x => x.id === 'seawater').length, sink.enemies[1].maxHp - sink.enemies[1].hp, sink.enemies[0].maxHp - sink.enemies[0].hp],
+    [15, 3, 20, 20]);
   const hit = make(2);
   hit.endTurn();
   const target = hit.enemies[1];
@@ -1623,5 +1623,38 @@ if (c.characters.has('tiberius')) {
   }
 }
 
+/* ----- Fate の敵の特性（docs/enemy-ideas.md「行動の作り直し」） ----- */
+if (c.enemies.has('x3_cracker')) {
+  const foe = (enemies: string[], hand = ['strike', 'defend']) => {
+    const cb = new Combat(c, { charId: char, hp: 200, maxHp: 200, deck: hand.map(id => ({ uid: uid++, id, up: false })), relics: [], enemies, seeds: { battle: 1, ai: 1 } });
+    cb.start(); return cb;
+  };
+  { const cb = foe(['shade', 'shade']); cb.loseHp(cb.enemies[0], 999, cb.player); expect('共食い: 味方が倒れると筋力3', cb.enemies[1].statuses.strength, 3); }
+  { const cb = foe(['lantern_wraith']); const e = cb.enemies[0]; cb.loseHp(e, 999, cb.player); expect('再起動: 1回だけHP51と筋力3で立ち上がる', [e.alive, e.hp, e.statuses.strength, e.statuses.respawn ?? 0], [true, 51, 3, 0]); cb.loseHp(e, 999, cb.player); expect('再起動: 2回目は倒れる', e.alive, false); }
+  { const cb = foe(['x3_cracker']); const e = cb.enemies[0]; e.statuses.charging = 40; e.intent = 'zero_day'; cb.loseHp(e, 25, cb.player); expect('溜め: 失ったHPだけ大技が弱まる', cb.intentInfo(e)?.damage, 14 + 15); cb.loseHp(e, 25, cb.player); expect('溜め: 0より下がらない', cb.intentInfo(e)?.damage, 14); }
+  { const cb = foe(['rust_golem']); const e = cb.enemies[0]; e.block = 14; e.intent = 'slam'; expect('LEGACY: ブロックの半分だけ重い', cb.intentInfo(e)?.damage, 18); e.block = 0; expect('LEGACY: 割れば軽い', cb.intentInfo(e)?.damage, 11); }
+  { const cb = foe(['drone']); cb.endTurn(); expect('捕捉: 受ける攻撃が2増える', [cb.player.statuses.locked_on, cb.previewAttack(5), cb.intentInfo(cb.enemies[0])!.damage! > 2], [2, 5, true]); }
+  { const cb = foe(['x3_trojan']); cb.endTurn(); expect('TROJAN: BOTNETを2体呼ぶ', cb.enemies.filter(e => e.alive && e.def === 'x3_botnet').length, 2); }
+  { const cb = foe(['x3_ransom']); cb.endTurn(); expect('身代金要求が手札に来る', cb.hand.filter(x => x.id === 'ransom_note').length, 1); const hp = cb.player.hp; cb.enemies[0].intent = 'encrypt'; cb.endTurn(); expect('身代金: 残すとHPを6失う', cb.player.hp, hp - 6); }
+  // --- 助け合う敵 ---
+  { const cb = foe(['proxy', 'cron']); const [p, c] = cb.enemies; expect('かばう: 味方だけダメージ半分', [cb.previewAttack(10, p), cb.previewAttack(10, c)], [10, 5]); cb.loseHp(p, 999, cb.player); expect('かばう: 守り役が倒れると戻る', cb.previewAttack(10, c), 10); }
+  { const cb = foe(['cron', 'proxy']); expect('かばう: 並びが逆でも効く', cb.previewAttack(10, cb.enemies[0]), 5); cb.endTurn(); expect('CRON: 味方全員に筋力2', cb.enemies.map(e => e.statuses.strength), [2, 2]); }
+  { const cb = foe(['loader', 'mortar']); const m = cb.enemies[1]; cb.endTurn(); expect('装填: 砲弾が届くと大砲の予告になる', [m.statuses.loaded, m.intent], [1, 'fire']); cb.player.hp = 80; cb.endTurn(); expect('装填: 撃つと砲弾はなくなる', m.statuses.loaded ?? 0, 0); }
+  { const cb = foe(['loader', 'mortar']); cb.loseHp(cb.enemies[0], 999, cb.player); cb.endTurn(); expect('装填: 運び役がいないと弱い攻撃だけ', cb.enemies[1].intent, 'jab'); }
+  { const cb = foe(['loader', 'mortar']); cb.loseHp(cb.enemies[1], 999, cb.player); cb.endTurn(); expect('LOADER: 1体になると自爆準備', cb.enemies[0].intent, 'prime'); cb.endTurn(); expect('LOADER: 次は自爆', cb.enemies[0].intent, 'burst'); }
+  { const cb = foe(['backup', 'bone_archer']); cb.loseHp(cb.enemies[1], 999, cb.player); cb.endTurn(); cb.endTurn(); const n = () => cb.enemies.filter(e => e.alive && e.def === 'bone_archer').length; expect('復元: 倒れたTRACERが戻る', n(), 1); cb.loseHp(cb.enemies.find(e => e.alive && e.def === 'bone_archer')!, 999, cb.player); cb.player.hp = 80; cb.endTurn(); cb.player.hp = 80; cb.endTurn(); expect('復元: 2回目はない', n(), 0); }
+  { const cb = foe(['mirror_a', 'mirror_b']); const [a, b] = cb.enemies; const hp = b.hp; cb.play(cb.hand.findIndex(x => cb.view(x).type === 'attack' && cb.view(x).target === 'enemy'), a.uid); const lost = a.maxHp - a.hp; expect('痛み分け: 失ったHPの半分を相方も失う', [lost > 1, hp - b.hp], [true, Math.floor(lost / 2)]); cb.loseHp(a, 999, cb.player); expect('片割れ: 残りの筋力が6増える', b.statuses.strength, 6); }
+  { const cb = foe(['slime', 'spore_cap']); const hp = cb.enemies[0].hp; cb.loseHp(cb.enemies[1], 999, cb.player); expect('誘爆: 味方のHPを8失わせる', hp - cb.enemies[0].hp, 8); }
+  { const cb = foe(['mire_slug', 'shade']); for (let i = 0; i < 4; i++) { cb.player.hp = 80; cb.endTurn(); } expect('捕食: 4回目の行動でLEECHを食べて筋力4', [cb.enemies[1].alive, cb.enemies[0].statuses.strength >= 4], [false, true]); }
+  { const cb = foe(['shade', 'shade']); expect('捕食: BLOATWAREがいなければ始まらない', cb.enemies[0].statuses.appetite ?? 0, 0); }
+  // --- メムノーン ---
+  { const cb = foe(['memnon'], ['strike', 'defend']); const e = cb.enemies[0]; const plain = cb.previewBlock(20); cb.play(cb.hand.findIndex(x => x.id === 'strike'), e.uid); expect('腐蝕の血: 攻撃で傷つけると腐蝕1', cb.player.statuses.corrosion, 1); cb.player.statuses.corrosion = 10; expect('腐蝕: 10で得るブロックが半分', [plain, cb.previewBlock(20)], [20, 10]); cb.addStatus(cb.player, 'corrosion', 5); expect('腐蝕: 10より増えない', cb.player.statuses.corrosion, 10); cb.player.statuses.corrosion = 2; cb.endTurn(); expect('腐蝕: ターン終了時に減って消える', cb.player.statuses.corrosion ?? 0, 0); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 29, cb.player); expect('天秤: 失ったHPを数える', e.statuses.mem_scale, 29); cb.endTurn(); expect('天秤: 30に届かなければ筋力2', [e.statuses.strength, e.statuses.weak ?? 0, e.statuses.mem_scale ?? 0], [2, 0, 0]); cb.player.hp = 200; cb.loseHp(e, 30, cb.player); cb.endTurn(); expect('天秤: 届けば次の行動の間だけ弱体', [e.statuses.strength, e.statuses.weak], [2, 1]); cb.player.hp = 200; cb.loseHp(e, 5, cb.player); cb.endTurn(); expect('天秤: 弱体は次の行動のあと消える', e.statuses.weak ?? 0, 0); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; const seen: string[] = []; for (let i = 0; i < 5; i++) { seen.push(e.intent!); cb.player.hp = 200; cb.endTurn(); } expect('メムノーン: 行動の順番', seen, ['thrust', 'halt', 'np', 'crush', 'thrust']); expect('宝具: 自分のHPを15失う', e.maxHp - e.hp, 15); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 200, cb.player); cb.endTurn(); expect('勇猛: 半分を下回ると1回だけ', e.intent, 'valor'); cb.player.hp = 200; cb.endTurn(); expect('勇猛: そのあと元の順番に戻る', [e.intent, e.statuses.mem_valor ?? 0], ['halt', 0]); e.hp = 5; e.intent = 'np'; cb.player.hp = 200; cb.endTurn(); expect('宝具: 自分の血では倒れない', [e.alive, e.hp], [true, 1]); }
+  // --- 技の説明 ---
+  { const cb = foe(['utixorabbit']); const e = cb.enemies[0], d = cb.content.enemies.get('utixorabbit')!; e.intent = 'np'; e.statuses.uti_doom = 4; expect('兎の宝具: 予告に貫通ダメージも出る', cb.intentInfo(e)?.pierce, 12); expect('兎の宝具: 説明に今の数が出る', describeMove(cb.content, d, 'np', cb, e).includes('今は＋12'), true); expect('図鑑では今の数を出さない', describeMove(cb.content, d, 'np').includes('今は'), false); }
+  { const cb = foe(['cron']); const bad: string[] = []; for (const d of cb.content.enemies.values()) for (const k of Object.keys(d.moves)) { const t = describeMove(cb.content, d, k); if (!t || /[{}?]|undefined|NaN/.test(t)) bad.push(`${d.id}.${k}: ${t}`); } expect('すべての敵の技に説明が出る', bad, []); }
+}
 console.log(fails ? `${fails} 件失敗 / ${passes} 件成功` : `すべて成功（${passes} 件）`);
 process.exit(fails ? 1 : 0);

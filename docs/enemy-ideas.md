@@ -19,6 +19,62 @@ A・B の17体はすべて fate パック（`public/packs/fate/`）に入れま�
 | TWIN STARS | HP 135ずつ、CIRCLE は筋力2。2体並べても画面に収まるよう、サイズは large |
 | PHANTOM | SCYTHE 28 |
 
+## 行動の作り直し（2026-12-24）
+
+雑魚とエリートが「決まった順の繰り返し」に偏っていたので、敵ごとに「この敵にはこう戦う」という問いを1つ持たせた。ボスは未着手。
+すべて fate パックのデータだけで作っている。下の「新しい敵の案」の表より、こちらが新しい。
+
+| 敵 | 新しい動き | 参考にした動き |
+| --- | --- | --- |
+| BITRAT | 最後の1体になると仲間を呼ぶ（3ターン目まで） | StS2: Two-Tailed Rat の増援 |
+| SPAM | ゴミ札を入れる技が使われなくなっていたのを直した | — |
+| PHISHER | 攻撃が通ると弱体1 | Wildfrost / Monster Train 2: 当たると付く不利な効果 |
+| LEGACY | ブロックが消えず、ブロックの半分だけ攻撃が重くなる | Wildfrost: Conker（殻の分だけダメージ） |
+| LEECH | 味方が倒れるたびに筋力3 | StS2: Corpse Slug、Wildfrost: Gobbler |
+| TRACER | 連射→装填→狙撃。DRONEと組んで出る | StS2: Crossbow Raider |
+| DRONE | 「捕捉」を付け、味方の連射まで重くする | Monster Train 2: 味方を助ける後衛 |
+| SPIKEWALL | 棘が7以上になると全部撃ち出す | Wildfrost: 棘・殻をためる敵 |
+| BLOATWARE | 状態異常カードを引かせるたびに筋力1 | StS2: Entomancer などのゴミ札 |
+| ZOMBIE | 一度倒れると HP50 で起き上がる | StS2: Decimillipede の復活、Monster Train 2: Reanimate |
+| TROJAN | BOTNET を2体呼び、いなくなると呼び直す | Chrono Ark: The Witch の人形 |
+| RANSOMWARE | 「身代金要求」を手札に入れる。払わないとHPを失う | Chrono Ark: Golem の Shatter Module |
+| GLITCH | カードを6枚使うたびに筋力2とノイズ | Chrono Ark: Joker の Cuff Trick |
+| SENTINEL | 1ターンに失うHPは28まで | StS2: Skulking Colony |
+| CRACKER | 大技の前に40溜める。HPを削った分だけ大技が弱まる | StS2: Ceremonial Beast の Plow |
+| POLYMORPH | アタックに反応する形と、スキルに反応する形を行き来する | StS1: Guardian の形態変化 |
+| FLAMEGATE | 熱暴走を引かせるたびに筋力1 | BLOATWARE と同じ仕組み |
+| ICEBREAKER | こちらのブロックの半分だけ重くなる一撃 | — |
+
+新しい組み合わせ: DRONE＋TRACER（TRACER×2と入れ替え）、LEECH＋PARASITE、DRONE＋HIJACKER、LOGIC BOMB＋SENTINEL、RANSOMWARE＋GLITCH。
+
+## 助け合う敵と数値の見直し（2026-12-24）
+
+新しい敵（絵の指示は `docs/fate-enemy-art.md`）:
+
+| 敵 | 層 | 役割 | 1体になると |
+| --- | --- | --- | --- |
+| PROXY | 1〜3 | いる間、味方が受ける攻撃のダメージを半分にする | 筋力を得ながら毎ターン殴る |
+| CRON | 1〜3 | 味方全員に筋力を2与える | 弱い攻撃だけ |
+| LOADER | 2 | MORTARに砲弾をこめる | 予告してから自爆 |
+| MORTAR | 2 | 砲弾があると26ダメージ、ないと5ダメージ | 弱い攻撃だけ |
+| BACKUP | 2 | 倒れたTRACERを1回だけ呼び戻す | 普通に攻撃する |
+| MIRROR×2 | 3（エリート） | 攻撃で失ったHPの半分を相方も失う | 残りが筋力を6得る |
+
+今いる敵に足した関係: SENTINELは味方をかばう。WORMは倒れると味方のHPを8失わせる。BLOATWAREは4回目の行動でLEECHを食べて強くなる。
+
+数値は、原作より少し控えめを目安にした。第一層の雑魚はほぼ変えず、第二層から後ろとボスを上げた。ボスの行動の作り直しは別に行う。
+
+技の説明は敵データの `desc`（空なら効果から自動で作る）。戦闘中だけ足す文は `live`。
+
+### 第二層のボス メムノーン（2026-12-24）
+
+HP320。トロイアの援軍に来た、暁の女神の息子。問いは「手数で殴ると守りが腐り、手を抜くと天秤が傾く」。
+
+- 腐蝕の血: 攻撃でHPを失うたびに、相手に腐蝕を1与える。腐蝕1につき、得るブロックが5%減る（最大50%、ターン終了時に3減る）。重い一撃が有利
+- 運命の天秤: 1ターンに30以上のHPを失うと、次の行動の間だけ弱体。足りなければ筋力を2得る
+- 勇猛: HPが半分を下回ると、1回だけ攻撃しながら筋力を3得る
+- 行動: 10×2 → 12と弱体2 → 宝具（自分のHPを15失い、16ダメージと腐蝕5） → 25 → 最初に戻る。A10 では 11×2、腐蝕6、28
+
 ## 作りやすさ
 
 | 記号 | 意味 |
