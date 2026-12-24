@@ -4,1035 +4,2310 @@
  "acts": [
   {
    "act": 1,
-   "b0": 79.6685859901726,
+   "b0": 93.12761964133414,
    "w": {
-    "rk_raikiri": 3.9997088621284105,
-    "rk_strike": 3.3243492523314124,
-    "rk_reckless": 8.8033926959188,
-    "rk_kirisute": 12.53686486491391,
-    "rk_odachi": 12.197024615588974,
-    "rk_shitenno": 18.19482687505812,
-    "rk_step_in": 8.41025154320975,
-    "rk_defend": 3.1846746386584464,
-    "rk_cleave": 8.272179363697779,
-    "rk_mugen": 3.9864290337287187,
-    "rk_mana_burst": -6.599185083302062,
-    "rk_mystic_slayer": 9.75648124037106,
-    "rk_reason": 9.138784011483905,
-    "rk_oni_strength": 17.260055291147168,
-    "rk_seimei_charm": 3.916785741719388,
-    "rk_tenmou": 13.878701087885824,
-    "rk_oni_cup": 9.980564176464418,
-    "rk_resolve": 16.846184990303996,
-    "rk_reset": 8.9141966270086,
-    "rk_fangs": 4.599070516202796,
-    "rk_mad_laugh": 13.43811921639514,
-    "rk_human_heart": 6.745213455188734,
-    "rk_monster_cut": 16.344293334582943,
-    "rk_third_eye": -0.7967333235690106,
-    "rk_oni_form": 6.943255118412376,
-    "rk_ooeyama": 14.33334824334039,
-    "rk_thunderclap": 7.7092020272279,
-    "rk_oni_eater": 7.256015491214312,
-    "rk_demonlike": 6.614256392099409,
-    "rk_twin_cut": 8.478689415151138,
-    "rk_raitei": 13.960780126921911,
-    "rk_oni_skin": 1.6292282409910999,
-    "rk_oni_legs": 9.522966070592137,
-    "rk_sync30": 10.610395396730329
+    "rk_raikiri": -1.3494956581080122,
+    "rk_strike": -1.9477424748173604,
+    "rk_kesa": 0.009572721198775301,
+    "rk_oni_cup": 0.8621599042567007,
+    "rk_seimei_charm": 0.16022375590559457,
+    "rk_kiai": 1.2468551806386627,
+    "rk_rapid_cuts": -0.44496075513201433,
+    "rk_defend": -4.894815111007663,
+    "rk_odachi": 3.4672843752355536,
+    "rk_mana_burst": -4.849886637383176,
+    "rk_calm_breath": -1.7586113696313517,
+    "rk_shitenno_bond": -1.8734445174488759,
+    "rk_twin_cut": 0.6726555493061438,
+    "rk_tenmou": 3.2951603617059253,
+    "rk_resolve": 3.8702871124518756,
+    "rk_step_in": 1.0507369983947612,
+    "rk_sync30": 2.5793934312783646,
+    "rk_purify": 0.9930422278000385,
+    "rk_shitenno": 6.323124861366093,
+    "rk_reset": 2.7031098619635885,
+    "rk_monster_cut": 2.668767849980625,
+    "rk_oni_eater": 1.351286779236888,
+    "rk_bloodlust": 3.8986343094989135,
+    "rk_human_heart": 0.15489968517787306,
+    "rk_gorei": 2.551200395461186,
+    "rk_mad_laugh": 2.5106150158598,
+    "rk_reason": -1.1332824802480042,
+    "rk_kamikiri": -0.20065544128378238,
+    "rk_iron_body": -1.8608526788481852,
+    "rk_ooeyama": 3.418754877697986,
+    "rk_thunderclap": 2.122680769043368,
+    "rk_demonlike": 2.924479582083885,
+    "rk_thunder_step": -1.7872051802249675,
+    "rk_cleave": 2.5226455789093136,
+    "rk_oni_strength": 5.242296457183442,
+    "rk_oni_legs": 3.3490303277221893,
+    "rk_mugen": -1.5298540181212235,
+    "rk_reckless": -0.30750778919766364,
+    "rk_oni_form": 2.4373453682672825,
+    "rk_shiden": -0.3554816508218165,
+    "rk_raitei": 7.103743868246161,
+    "rk_ushioni": -2.35426121442125,
+    "rk_kirisute": 3.5256253925988834,
+    "rk_unchained": -2.0439542512635964,
+    "rk_third_eye": -2.458462408587844,
+    "rk_lightning_rod": -2.414188363104847,
+    "rk_hyakki": 1.0015148834999323,
+    "rk_kaeshi": 1.2692453334266054,
+    "rk_bolt_armor": -1.7198300017211534,
+    "rk_raijin": -1.3241037017553967,
+    "rk_mystic_slayer": -1.4936454973871336
    },
    "q": {
-    "rk_reckless": -0.12104944401345778,
-    "rk_kirisute": -0.7116923372962949,
-    "rk_odachi": -0.6015347258692716,
-    "rk_shitenno": 0.4073021567494687,
-    "rk_step_in": 0.003184750536024124,
-    "rk_cleave": -0.2495336321629697,
-    "rk_mugen": -0.3186622263936713,
-    "rk_mana_burst": 2.1950046079505796,
-    "rk_mystic_slayer": 0.20571310838145887,
-    "rk_reason": -0.645447282915743,
-    "rk_oni_strength": -0.5066068376305375,
-    "rk_seimei_charm": -0.09394285154584962,
-    "rk_tenmou": -1.1426771539697855,
-    "rk_oni_cup": -0.12123218342908429,
-    "rk_resolve": -1.7613694961204382,
-    "rk_reset": -0.20511461125977598,
-    "rk_fangs": 1.0003520740542946,
-    "rk_mad_laugh": -0.5270065050617307,
-    "rk_human_heart": 0.02450167755736098,
-    "rk_monster_cut": -1.0348524024632346,
-    "rk_third_eye": -0.7987649219437317,
-    "rk_oni_form": -0.03717398983314714,
-    "rk_ooeyama": -2.7981734096932773,
-    "rk_thunderclap": -0.08369924154339373,
-    "rk_oni_eater": -0.891699313797161,
-    "rk_demonlike": 1.3491462089062438,
-    "rk_twin_cut": 1.0933611468661697,
-    "rk_raitei": -0.7780190280849562,
-    "rk_oni_skin": -0.38910270011082165,
-    "rk_oni_legs": 1.1639324543422704,
-    "rk_sync30": -0.5916205297623599
+    "rk_kesa": 0.28372183831326414,
+    "rk_oni_cup": -0.47634164875281715,
+    "rk_seimei_charm": -2.0346690049834875,
+    "rk_kiai": -1.4513286074609038,
+    "rk_rapid_cuts": 0.006868477218284052,
+    "rk_odachi": 0.24113620357930318,
+    "rk_mana_burst": -1.360375540978238,
+    "rk_calm_breath": -0.6500179244658586,
+    "rk_shitenno_bond": -1.1069972679143718,
+    "rk_twin_cut": 0.09798819441251545,
+    "rk_tenmou": 3.134632359728132,
+    "rk_resolve": -0.16981434279954186,
+    "rk_step_in": -0.14520629996036644,
+    "rk_sync30": -0.3841804709455894,
+    "rk_purify": 0.0643537393283591,
+    "rk_shitenno": -0.4352480307037103,
+    "rk_reset": 0.5951829456137367,
+    "rk_monster_cut": 0.1933780729760665,
+    "rk_oni_eater": -0.7858142653048399,
+    "rk_bloodlust": 1.1572557903526905,
+    "rk_human_heart": -1.4918741962154007,
+    "rk_gorei": 0.20987891464490763,
+    "rk_mad_laugh": 0.017712369589257697,
+    "rk_reason": -0.6764738531632907,
+    "rk_kamikiri": -1.295474349136118,
+    "rk_iron_body": -0.48227774771784115,
+    "rk_ooeyama": -1.5827421852994217,
+    "rk_thunderclap": -0.6214405058637852,
+    "rk_demonlike": -0.3963160120319862,
+    "rk_thunder_step": -0.0585835545958123,
+    "rk_cleave": -0.37853450749177325,
+    "rk_oni_strength": 1.213304972853231,
+    "rk_oni_legs": 0.6245268581436658,
+    "rk_mugen": 0.069955332795465,
+    "rk_reckless": -0.23802414653825155,
+    "rk_oni_form": -0.3422092936879541,
+    "rk_shiden": 0.5584530283970295,
+    "rk_raitei": -0.7002155460519792,
+    "rk_ushioni": -1.1189794193617322,
+    "rk_kirisute": 0.44886942616618075,
+    "rk_unchained": -1.0288448180063052,
+    "rk_third_eye": -1.7434033220861473,
+    "rk_lightning_rod": -1.1466161910626247,
+    "rk_hyakki": -0.5750701174446716,
+    "rk_kaeshi": 0.7668354829264725,
+    "rk_bolt_armor": -2.370764560273237,
+    "rk_raijin": 0.41195077055278523,
+    "rk_mystic_slayer": 0.5109760562188477
    },
    "pairs": [
     [
      "rk_odachi",
      "rk_reason",
-     -0.04029894302153793
+     -0.11055243461997805
     ],
     [
      "rk_odachi",
      "rk_shitenno",
-     -3.8365937289360788
+     -1.0793552127501052
     ],
     [
      "rk_odachi",
      "rk_human_heart",
-     -1.8491591962650251
+     -0.07829829915499831
+    ],
+    [
+     "rk_odachi",
+     "rk_calm_breath",
+     0.4189824504566983
+    ],
+    [
+     "rk_odachi",
+     "rk_kesa",
+     -0.623017121206706
+    ],
+    [
+     "rk_odachi",
+     "rk_purify",
+     -0.7374338930446499
+    ],
+    [
+     "rk_odachi",
+     "rk_kamikiri",
+     -1.357663418003015
+    ],
+    [
+     "rk_mana_burst",
+     "rk_lightning_rod",
+     0.478952520089961
     ],
     [
      "rk_twin_cut",
      "rk_resolve",
-     -2.152678167027614
+     0.9650540861647924
     ],
     [
      "rk_oni_strength",
      "rk_reason",
-     -2.007648623285867
+     -1.7452852559751288
     ],
     [
      "rk_oni_strength",
      "rk_shitenno",
-     -5.155284321847601
+     -0.7563360035900464
     ],
     [
      "rk_oni_strength",
      "rk_human_heart",
-     -1.7316966458586511
+     0.9397936430680108
+    ],
+    [
+     "rk_oni_strength",
+     "rk_calm_breath",
+     0.05106829146974176
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kesa",
+     -2.46113028871857
+    ],
+    [
+     "rk_oni_strength",
+     "rk_purify",
+     -1.0195294051669819
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kamikiri",
+     1.1573847146452418
+    ],
+    [
+     "rk_reason",
+     "rk_reset",
+     -1.0810168410109153
     ],
     [
      "rk_reason",
      "rk_sync30",
-     1.3107205951658545
+     0.9190693525124974
     ],
     [
      "rk_reason",
      "rk_raitei",
-     -1.9390134522187166
+     0.00544095735202001
     ],
     [
      "rk_reason",
      "rk_mad_laugh",
-     -1.3339512383843144
+     -0.4455475996841193
+    ],
+    [
+     "rk_reason",
+     "rk_oni_cup",
+     -0.3060624112096494
     ],
     [
      "rk_reason",
      "rk_kirisute",
-     -1.955275848972714
+     0.24336600072399464
     ],
     [
      "rk_reason",
      "rk_seimei_charm",
-     0.9514157863113554
+     -0.07257549712049777
     ],
     [
      "rk_reason",
      "rk_oni_legs",
-     -1.5745098055178757
+     -1.4409407600965685
     ],
     [
      "rk_reason",
      "rk_demonlike",
-     -0.13919424851782844
+     -0.0570518356012874
+    ],
+    [
+     "rk_reason",
+     "rk_bloodlust",
+     -1.4863764642379231
+    ],
+    [
+     "rk_reason",
+     "rk_kiai",
+     -0.17355021227939238
+    ],
+    [
+     "rk_reason",
+     "rk_hyakki",
+     0.3405019768867551
+    ],
+    [
+     "rk_reset",
+     "rk_shitenno",
+     -0.38156542999262894
+    ],
+    [
+     "rk_reset",
+     "rk_human_heart",
+     -0.9100331989878413
+    ],
+    [
+     "rk_reset",
+     "rk_calm_breath",
+     -1.0953413646573895
+    ],
+    [
+     "rk_reset",
+     "rk_kesa",
+     0.40444212850687555
+    ],
+    [
+     "rk_reset",
+     "rk_purify",
+     -0.5881896728816933
+    ],
+    [
+     "rk_reset",
+     "rk_kamikiri",
+     0.07258600641600835
+    ],
+    [
+     "rk_step_in",
+     "rk_lightning_rod",
+     0.6275981211695678
     ],
     [
      "rk_shitenno",
      "rk_sync30",
-     -1.5356067869818397
+     0.3633733513885342
     ],
     [
      "rk_shitenno",
      "rk_resolve",
-     -2.16866765492374
+     0.8730974794240349
     ],
     [
      "rk_shitenno",
      "rk_raitei",
-     -1.4233610960602434
+     0.4923376699434269
     ],
     [
      "rk_shitenno",
      "rk_mad_laugh",
-     -4.713597931479151
+     0.4880696248781281
+    ],
+    [
+     "rk_shitenno",
+     "rk_oni_cup",
+     0.6353654864805136
     ],
     [
      "rk_shitenno",
      "rk_kirisute",
-     -4.004842821381105
+     1.2390120739226078
     ],
     [
      "rk_shitenno",
      "rk_seimei_charm",
-     1.2901020124612415
+     0.45924014714417266
     ],
     [
      "rk_shitenno",
      "rk_oni_legs",
-     -2.16443215635788
+     -0.2580379088964267
     ],
     [
      "rk_shitenno",
      "rk_demonlike",
-     -0.647711393817007
+     -0.11038704197111879
+    ],
+    [
+     "rk_shitenno",
+     "rk_bloodlust",
+     0.5539691629610128
+    ],
+    [
+     "rk_shitenno",
+     "rk_kiai",
+     -1.9366701287948394
+    ],
+    [
+     "rk_shitenno",
+     "rk_hyakki",
+     0.1483991859882937
     ],
     [
      "rk_sync30",
      "rk_human_heart",
-     -0.5177167635033995
+     -1.262006807569626
+    ],
+    [
+     "rk_sync30",
+     "rk_calm_breath",
+     1.5717159898687207
+    ],
+    [
+     "rk_sync30",
+     "rk_kesa",
+     -0.6099093060921956
+    ],
+    [
+     "rk_sync30",
+     "rk_purify",
+     -0.33128898280033897
+    ],
+    [
+     "rk_sync30",
+     "rk_kamikiri",
+     -0.3446942173869994
     ],
     [
      "rk_resolve",
      "rk_raitei",
-     -3.695386039696341
+     -1.5197613268324806
     ],
     [
      "rk_resolve",
      "rk_oni_legs",
-     -3.7711326942817904
+     -1.6796160937740572
     ],
     [
      "rk_resolve",
      "rk_tenmou",
-     0.11258903242192943
+     0.18926937953744813
+    ],
+    [
+     "rk_resolve",
+     "rk_shiden",
+     1.7377244957892692
+    ],
+    [
+     "rk_resolve",
+     "rk_rapid_cuts",
+     -0.37599880236257677
+    ],
+    [
+     "rk_resolve",
+     "rk_hyakki",
+     -2.1977538723869765
     ],
     [
      "rk_raitei",
      "rk_human_heart",
-     -1.054237452162745
+     0.09356479990870098
+    ],
+    [
+     "rk_raitei",
+     "rk_calm_breath",
+     1.6000420582951465
+    ],
+    [
+     "rk_raitei",
+     "rk_kesa",
+     -0.016270556633445697
+    ],
+    [
+     "rk_raitei",
+     "rk_purify",
+     0.04586058362983039
+    ],
+    [
+     "rk_raitei",
+     "rk_kamikiri",
+     -0.9370768472902739
     ],
     [
      "rk_mad_laugh",
      "rk_human_heart",
-     -2.2139135205557054
+     -1.3430634674368234
     ],
     [
-     "rk_oni_skin",
-     "rk_kirisute",
-     2.851980247924027
+     "rk_mad_laugh",
+     "rk_calm_breath",
+     -1.6666118665425163
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kesa",
+     -1.6579852650473483
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_purify",
+     -0.4122945654415348
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_lightning_rod",
+     0.36304426985216387
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kamikiri",
+     -0.3699504453148788
+    ],
+    [
+     "rk_oni_cup",
+     "rk_human_heart",
+     -1.3224638846503483
+    ],
+    [
+     "rk_oni_cup",
+     "rk_calm_breath",
+     -1.0885074164893433
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kesa",
+     -0.5824871212002176
+    ],
+    [
+     "rk_oni_cup",
+     "rk_purify",
+     0.8187635643537109
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kamikiri",
+     0.2415490018200594
     ],
     [
      "rk_kirisute",
      "rk_human_heart",
-     -1.0000231864828715
+     0.9842418172466806
+    ],
+    [
+     "rk_kirisute",
+     "rk_calm_breath",
+     -0.7695162422202877
+    ],
+    [
+     "rk_kirisute",
+     "rk_kesa",
+     -0.9434204325466946
+    ],
+    [
+     "rk_kirisute",
+     "rk_purify",
+     -1.660492505688439
+    ],
+    [
+     "rk_kirisute",
+     "rk_kamikiri",
+     0.923744901011251
     ],
     [
      "rk_seimei_charm",
      "rk_human_heart",
-     -1.0069970668114527
+     -0.7099767537918165
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_calm_breath",
+     -0.3160087863028542
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_kesa",
+     0.17728745760990255
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_purify",
+     0.28564380916868276
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_kamikiri",
+     -0.011974466269309193
     ],
     [
      "rk_oni_legs",
      "rk_human_heart",
-     -0.3729189919560537
+     -0.31655296224917234
+    ],
+    [
+     "rk_oni_legs",
+     "rk_calm_breath",
+     -2.095350745269894
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kesa",
+     -1.6676649837002029
+    ],
+    [
+     "rk_oni_legs",
+     "rk_purify",
+     -0.18794692164673196
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kamikiri",
+     1.6680467345525491
     ],
     [
      "rk_demonlike",
      "rk_human_heart",
-     0.5603919534251088
+     -0.40441814633480444
+    ],
+    [
+     "rk_demonlike",
+     "rk_calm_breath",
+     -0.34794487308497
+    ],
+    [
+     "rk_demonlike",
+     "rk_kesa",
+     -0.023292749291688807
+    ],
+    [
+     "rk_demonlike",
+     "rk_purify",
+     -1.0655879732676212
+    ],
+    [
+     "rk_demonlike",
+     "rk_kamikiri",
+     0.47175592508731057
+    ],
+    [
+     "rk_human_heart",
+     "rk_bloodlust",
+     1.639930308589666
+    ],
+    [
+     "rk_human_heart",
+     "rk_kiai",
+     0.4491896247136115
+    ],
+    [
+     "rk_human_heart",
+     "rk_hyakki",
+     -0.27393557631043525
+    ],
+    [
+     "rk_iron_body",
+     "rk_lightning_rod",
+     0.5303256854017003
+    ],
+    [
+     "rk_calm_breath",
+     "rk_bloodlust",
+     0.690595183131416
+    ],
+    [
+     "rk_calm_breath",
+     "rk_kiai",
+     -0.7621557298043241
+    ],
+    [
+     "rk_calm_breath",
+     "rk_hyakki",
+     0.8021148131125801
+    ],
+    [
+     "rk_kesa",
+     "rk_bloodlust",
+     -1.220996822244143
+    ],
+    [
+     "rk_kesa",
+     "rk_kiai",
+     -0.2866859411025572
+    ],
+    [
+     "rk_kesa",
+     "rk_hyakki",
+     -0.7451724343235205
+    ],
+    [
+     "rk_bloodlust",
+     "rk_purify",
+     0.3581937135272327
+    ],
+    [
+     "rk_bloodlust",
+     "rk_kamikiri",
+     -1.6872669142669665
+    ],
+    [
+     "rk_thunder_step",
+     "rk_lightning_rod",
+     -1.3886263323648642
+    ],
+    [
+     "rk_kiai",
+     "rk_purify",
+     -0.553318723307568
+    ],
+    [
+     "rk_kiai",
+     "rk_kamikiri",
+     -0.31688301244189154
+    ],
+    [
+     "rk_purify",
+     "rk_hyakki",
+     0.4836414353100754
+    ],
+    [
+     "rk_hyakki",
+     "rk_kamikiri",
+     -1.0997405137760106
     ]
    ],
-   "size2": -0.14967181351105927,
-   "r2": 0.8198906945830071,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.11888212319309023,
+   "r2": 0.7578860899204047,
+   "lambda": 10,
+   "n": 600,
+   "asc": 10
   },
   {
    "act": 2,
-   "b0": 65.01880520779922,
+   "b0": 38.40633098369234,
    "w": {
-    "rk_defend": -0.5167484172696815,
-    "rk_strike": -0.42215859120589255,
-    "rk_seimei_charm": -2.479455581162884,
-    "rk_oni_legs": 6.736539938545438,
-    "rk_human_heart": 0.01637244789427506,
-    "rk_raikiri": 0.3238866186863586,
-    "rk_fangs": 1.8408849388005981,
-    "rk_resolve": 4.19829987454516,
-    "rk_mad_laugh": 0.7480331019335396,
-    "rk_thunderclap": 1.9279205759202225,
-    "rk_reset": 0.6671141237263424,
-    "rk_mana_burst": -9.124985382730753,
-    "rk_raitei": 8.947090928532491,
-    "rk_twin_cut": 2.6395402662307443,
-    "rk_shitenno": 10.483891815586372,
-    "rk_mugen": 0.5433593648860294,
-    "rk_mystic_slayer": 5.290939022974446,
-    "rk_reckless": 0.3068205194867345,
-    "rk_oni_strength": 10.060197055639849,
-    "rk_cleave": 0.6469565173184337,
-    "rk_demonlike": 4.68792580916361,
-    "rk_step_in": -0.36328461950940727,
-    "rk_tenmou": 4.812032777297477,
-    "rk_reason": -0.4635579400635342,
-    "rk_oni_form": 14.42182180001211,
-    "rk_oni_eater": 1.546396516864278,
-    "rk_odachi": 4.26778315859888,
-    "rk_kirisute": 5.878303359483647,
-    "rk_sync30": 5.036163716526961,
-    "rk_monster_cut": 3.044405759348925,
-    "rk_third_eye": -3.9931801462878322,
-    "rk_ooeyama": 1.5044574644520108,
-    "rk_oni_cup": 5.412647775026548,
-    "rk_oni_skin": -1.6390802681677155
+    "rk_defend": -1.8315302760722645,
+    "rk_strike": -1.0552112402029246,
+    "rk_hyakki": -0.0626464898606732,
+    "rk_seimei_charm": -0.5826258501967727,
+    "rk_human_heart": -0.6364630745960819,
+    "rk_raikiri": -0.013794452199379071,
+    "rk_kesa": -0.12350221850528584,
+    "rk_raitei": 1.3000159646817042,
+    "rk_kaeshi": 0.33002372207947195,
+    "rk_thunderclap": -0.08120799567153436,
+    "rk_mana_burst": -1.012755389063985,
+    "rk_step_in": 0.32366980960071884,
+    "rk_lightning_rod": -0.8865038408128476,
+    "rk_unchained": 0.029067315331286904,
+    "rk_oni_legs": 0.6727229655325059,
+    "rk_bloodlust": 1.3513977883660493,
+    "rk_gorei": 0.17403515656870766,
+    "rk_reason": -0.6529120537232087,
+    "rk_kirisute": 0.2458075236565677,
+    "rk_kiai": 0.4136464051232173,
+    "rk_mad_laugh": 0.3925733363725367,
+    "rk_sync30": 1.376603373690203,
+    "rk_twin_cut": 0.3926950036097239,
+    "rk_shitenno": 1.081758997770363,
+    "rk_purify": 0.06949482361862025,
+    "rk_resolve": 0.7164326337995601,
+    "rk_demonlike": 1.0274681850840715,
+    "rk_tenmou": 1.8209703477815868,
+    "rk_iron_body": -0.7387597512902807,
+    "rk_oni_strength": 1.1133565250735808,
+    "rk_oni_form": 0.07318150104943633,
+    "rk_oni_eater": -0.008502603571296197,
+    "rk_cleave": 0.422609361891835,
+    "rk_rapid_cuts": 0.20195577100286968,
+    "rk_shiden": 0.06558626841711088,
+    "rk_shitenno_bond": -0.8412056186808362,
+    "rk_kamikiri": -0.3163131425169795,
+    "rk_mystic_slayer": 0.07842555468036831,
+    "rk_monster_cut": 0.5641962896212624,
+    "rk_raijin": -0.7329788575040503,
+    "rk_reckless": -0.2972473373917725,
+    "rk_odachi": 0.4919294913648825,
+    "rk_ooeyama": 0.15077673414109835,
+    "rk_reset": 0.07241425117606441,
+    "rk_mugen": -0.5479056061162227,
+    "rk_calm_breath": -0.5268936248893646,
+    "rk_third_eye": -0.513056299158614,
+    "rk_bolt_armor": -0.4875366915590636,
+    "rk_thunder_step": -0.6052020396983776,
+    "rk_ushioni": -0.5873254168672041,
+    "rk_oni_cup": 0.6095841414079349
    },
    "q": {
-    "rk_seimei_charm": 0.5106688833923773,
-    "rk_oni_legs": -0.7577219171314346,
-    "rk_human_heart": 0.2613320112089266,
-    "rk_fangs": -0.384452416501229,
-    "rk_resolve": -0.38457784956550256,
-    "rk_mad_laugh": 1.0185112060127024,
-    "rk_thunderclap": -0.3408726045104981,
-    "rk_reset": -0.6355436430709174,
-    "rk_mana_burst": 1.5527432519208801,
-    "rk_raitei": -0.8940904055317446,
-    "rk_twin_cut": -0.13476375569290053,
-    "rk_shitenno": -0.8498969074410538,
-    "rk_mugen": -0.010307525617190706,
-    "rk_mystic_slayer": -0.5740267771968187,
-    "rk_reckless": -0.5080367459565298,
-    "rk_oni_strength": -0.33871171319583987,
-    "rk_cleave": 0.06277956143218892,
-    "rk_demonlike": -0.22582250007797552,
-    "rk_step_in": 0.38922625007012784,
-    "rk_tenmou": -0.41034422931230385,
-    "rk_reason": 0.5987556071259135,
-    "rk_oni_form": -3.1100254672759933,
-    "rk_oni_eater": -0.12867337499475437,
-    "rk_odachi": -0.5390986354448218,
-    "rk_kirisute": -0.7246104639493409,
-    "rk_sync30": -0.21890293609079858,
-    "rk_monster_cut": -0.29812642882841645,
-    "rk_third_eye": 0.48359691987785774,
-    "rk_ooeyama": -0.10035151239504214,
-    "rk_oni_cup": -0.612097755538319,
-    "rk_oni_skin": 0.3337448678966412
+    "rk_hyakki": 0.31013448656268144,
+    "rk_seimei_charm": -0.27683353926163967,
+    "rk_human_heart": -0.4051197500882225,
+    "rk_kesa": -0.16301474470069596,
+    "rk_raitei": 0.46054785245315405,
+    "rk_kaeshi": 0.1941815348735766,
+    "rk_thunderclap": 0.19842890509432728,
+    "rk_mana_burst": -0.7726423879241667,
+    "rk_step_in": -0.1325533056774407,
+    "rk_lightning_rod": -0.6089867372321218,
+    "rk_unchained": -0.3032902664264532,
+    "rk_oni_legs": 0.0113893225584068,
+    "rk_bloodlust": 0.7892787503206123,
+    "rk_gorei": 0.1340690755436472,
+    "rk_reason": -0.4081166391753252,
+    "rk_kirisute": 0.26003168919251396,
+    "rk_kiai": 0.23265439155557394,
+    "rk_mad_laugh": 0.5215865155420468,
+    "rk_sync30": 0.44892108850121326,
+    "rk_twin_cut": 0.18810394886368342,
+    "rk_shitenno": 0.48895771453270553,
+    "rk_purify": -0.10285923269085963,
+    "rk_resolve": 0.1715456080477869,
+    "rk_demonlike": 0.4337939870300382,
+    "rk_tenmou": 2.7206763423908122,
+    "rk_iron_body": -0.5466992014261511,
+    "rk_oni_strength": 0.16468966444439048,
+    "rk_oni_form": -0.10498983617553732,
+    "rk_oni_eater": -0.11035409099997992,
+    "rk_cleave": -0.011830192086783018,
+    "rk_rapid_cuts": -0.12148662860101182,
+    "rk_shiden": -0.12190908164264012,
+    "rk_shitenno_bond": -0.37738501462022384,
+    "rk_kamikiri": -0.26757793249398604,
+    "rk_mystic_slayer": 0.051524482988760376,
+    "rk_monster_cut": 0.3637422252077684,
+    "rk_raijin": -0.7586265311846689,
+    "rk_reckless": 0.004137392604071484,
+    "rk_odachi": -0.009145294323318119,
+    "rk_ooeyama": 0.26168770779641526,
+    "rk_reset": 0.3939163156199667,
+    "rk_mugen": -0.7177357143783812,
+    "rk_calm_breath": -0.577677183915811,
+    "rk_third_eye": -0.6349862306512264,
+    "rk_bolt_armor": -0.738150614237254,
+    "rk_thunder_step": -0.2793854727959306,
+    "rk_ushioni": -0.5470043215092947,
+    "rk_oni_cup": 0.033810133539883436
    },
    "pairs": [
     [
      "rk_odachi",
      "rk_reason",
-     0.15687374421067485
+     0.26127617337468206
     ],
     [
      "rk_odachi",
      "rk_shitenno",
-     -0.6582255316756378
+     -0.30283164795991047
     ],
     [
      "rk_odachi",
      "rk_human_heart",
-     0.5040038730883489
+     0.057795178052902164
+    ],
+    [
+     "rk_odachi",
+     "rk_calm_breath",
+     -0.04032296764396428
+    ],
+    [
+     "rk_odachi",
+     "rk_kesa",
+     0.022623082041641374
+    ],
+    [
+     "rk_odachi",
+     "rk_purify",
+     -0.025183074579660417
+    ],
+    [
+     "rk_odachi",
+     "rk_kamikiri",
+     -0.15165340014475315
+    ],
+    [
+     "rk_mana_burst",
+     "rk_lightning_rod",
+     -0.22733667463591187
     ],
     [
      "rk_twin_cut",
      "rk_resolve",
-     0.09183908776133462
+     0.14428791907023292
     ],
     [
      "rk_oni_strength",
      "rk_reason",
-     -1.0703436692954038
+     0.20396150218384973
     ],
     [
      "rk_oni_strength",
      "rk_shitenno",
-     -1.1966938957852886
+     0.3471546333512764
     ],
     [
      "rk_oni_strength",
      "rk_human_heart",
-     -0.23890257438656617
+     -0.09949841854549155
+    ],
+    [
+     "rk_oni_strength",
+     "rk_calm_breath",
+     0.030811951497807327
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kesa",
+     -0.001088072202121777
+    ],
+    [
+     "rk_oni_strength",
+     "rk_purify",
+     0.023351649944915474
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kamikiri",
+     -0.06734194812982529
+    ],
+    [
+     "rk_reason",
+     "rk_reset",
+     -0.1972799127762175
     ],
     [
      "rk_reason",
      "rk_sync30",
-     -0.16545876008743915
+     0.5455036784271671
     ],
     [
      "rk_reason",
      "rk_raitei",
-     -0.46461335262845377
+     0.023240372346627222
     ],
     [
      "rk_reason",
      "rk_mad_laugh",
-     -0.9386579912917861
+     -0.1399284612295642
+    ],
+    [
+     "rk_reason",
+     "rk_oni_cup",
+     -0.22653249770273676
     ],
     [
      "rk_reason",
      "rk_kirisute",
-     -0.4340686614639411
+     0.22754855499848162
     ],
     [
      "rk_reason",
      "rk_seimei_charm",
-     0.8597359395197335
+     -0.2307158164774602
     ],
     [
      "rk_reason",
      "rk_oni_legs",
-     -0.8938294974792642
+     0.08034448676356545
     ],
     [
      "rk_reason",
      "rk_demonlike",
-     -0.053231050420064915
+     0.35949598650611264
     ],
     [
-     "rk_shitenno",
-     "rk_sync30",
-     -0.6077153865489519
+     "rk_reason",
+     "rk_bloodlust",
+     0.14096833822288124
     ],
     [
-     "rk_shitenno",
-     "rk_resolve",
-     1.097221932934848
+     "rk_reason",
+     "rk_kiai",
+     -0.39231909622914124
     ],
     [
-     "rk_shitenno",
-     "rk_raitei",
-     -0.9569877191584478
-    ],
-    [
-     "rk_shitenno",
-     "rk_mad_laugh",
-     -1.5291815607890897
-    ],
-    [
-     "rk_shitenno",
-     "rk_kirisute",
-     -1.2626293543830474
-    ],
-    [
-     "rk_shitenno",
-     "rk_seimei_charm",
-     0.6048379095856289
-    ],
-    [
-     "rk_shitenno",
-     "rk_oni_legs",
-     -1.7783062083006536
-    ],
-    [
-     "rk_shitenno",
-     "rk_demonlike",
-     0.32511785621977785
-    ],
-    [
-     "rk_sync30",
-     "rk_human_heart",
-     -0.943241896917858
-    ],
-    [
-     "rk_resolve",
-     "rk_raitei",
-     -0.6581700939908822
-    ],
-    [
-     "rk_resolve",
-     "rk_oni_legs",
-     0.357524472066655
-    ],
-    [
-     "rk_resolve",
-     "rk_tenmou",
-     1.1259648524742834
-    ],
-    [
-     "rk_raitei",
-     "rk_human_heart",
-     -0.8377665856572641
-    ],
-    [
-     "rk_mad_laugh",
-     "rk_human_heart",
-     -0.9370295078566513
-    ],
-    [
-     "rk_oni_skin",
-     "rk_kirisute",
-     0.8982662125742338
-    ],
-    [
-     "rk_kirisute",
-     "rk_human_heart",
-     -0.42999362760933457
-    ],
-    [
-     "rk_seimei_charm",
-     "rk_human_heart",
-     0.18478728678751527
-    ],
-    [
-     "rk_oni_legs",
-     "rk_human_heart",
-     -0.8056970841405374
-    ],
-    [
-     "rk_demonlike",
-     "rk_human_heart",
-     -1.2097347693589482
-    ],
-    [
-     "rk_shitenno",
-     "rk_oni_skin",
-     1.7183582832726536
-    ],
-    [
-     "rk_mana_burst",
-     "rk_oni_skin",
-     -1.3267179798091007
-    ],
-    [
-     "rk_mana_burst",
-     "rk_mad_laugh",
-     2.3589641306043627
-    ],
-    [
-     "rk_sync30",
-     "rk_oni_legs",
-     1.7973941813715995
-    ],
-    [
-     "rk_twin_cut",
-     "rk_oni_strength",
-     -0.7799736806627456
-    ],
-    [
-     "rk_mana_burst",
-     "rk_oni_legs",
-     -1.8699225446149734
-    ],
-    [
-     "rk_raitei",
-     "rk_mad_laugh",
-     -1.6891614767465037
-    ],
-    [
-     "rk_thunderclap",
-     "rk_monster_cut",
-     2.3767666380166856
-    ],
-    [
-     "rk_oni_strength",
-     "rk_mad_laugh",
-     -1.1992869422949526
+     "rk_reason",
+     "rk_hyakki",
+     -0.0008490168439310148
     ],
     [
      "rk_reset",
+     "rk_shitenno",
+     0.37090901968095064
+    ],
+    [
+     "rk_reset",
+     "rk_human_heart",
+     -0.4845483797964066
+    ],
+    [
+     "rk_reset",
+     "rk_calm_breath",
+     -0.2693571932962231
+    ],
+    [
+     "rk_reset",
+     "rk_kesa",
+     0.29071580124072793
+    ],
+    [
+     "rk_reset",
+     "rk_purify",
+     0.11599591260614844
+    ],
+    [
+     "rk_reset",
+     "rk_kamikiri",
+     -0.005965802977153951
+    ],
+    [
      "rk_step_in",
-     1.8750674306447168
+     "rk_lightning_rod",
+     -0.3504352005912612
     ],
     [
-     "rk_oni_strength",
+     "rk_shitenno",
+     "rk_sync30",
+     0.10073577649447758
+    ],
+    [
+     "rk_shitenno",
      "rk_resolve",
-     -0.8904751988753884
+     0.4952030371283849
     ],
     [
-     "rk_reset",
-     "rk_oni_skin",
-     0.7478092834386869
+     "rk_shitenno",
+     "rk_raitei",
+     -0.07169799967958038
+    ],
+    [
+     "rk_shitenno",
+     "rk_mad_laugh",
+     0.424038712868324
     ],
     [
      "rk_shitenno",
      "rk_oni_cup",
-     -1.264120033784033
+     0.6151976670772298
     ],
     [
-     "rk_twin_cut",
-     "rk_oni_legs",
-     -0.33652812998116916
-    ],
-    [
-     "rk_cleave",
-     "rk_oni_skin",
-     0.690485748795803
-    ],
-    [
-     "rk_monster_cut",
      "rk_shitenno",
-     -1.133469272214406
-    ],
-    [
-     "rk_oni_legs",
-     "rk_demonlike",
-     2.436356768200538
-    ],
-    [
-     "rk_reset",
-     "rk_oni_legs",
-     0.9762486670873461
-    ],
-    [
-     "rk_oni_strength",
      "rk_kirisute",
-     -0.6125938307314704
+     -0.021783330477039276
     ],
     [
-     "rk_reason",
-     "rk_reset",
-     -0.9102952248023465
+     "rk_shitenno",
+     "rk_seimei_charm",
+     0.12299147778230965
+    ],
+    [
+     "rk_shitenno",
+     "rk_oni_legs",
+     -0.08825078108005302
+    ],
+    [
+     "rk_shitenno",
+     "rk_demonlike",
+     -0.06809457503571205
+    ],
+    [
+     "rk_shitenno",
+     "rk_bloodlust",
+     -0.2257154148360758
+    ],
+    [
+     "rk_shitenno",
+     "rk_kiai",
+     -0.06388623864687143
+    ],
+    [
+     "rk_shitenno",
+     "rk_hyakki",
+     0.035700058897976984
+    ],
+    [
+     "rk_sync30",
+     "rk_human_heart",
+     -0.13253632704156568
+    ],
+    [
+     "rk_sync30",
+     "rk_calm_breath",
+     0.11364502361307427
+    ],
+    [
+     "rk_sync30",
+     "rk_kesa",
+     0.6967182394584721
+    ],
+    [
+     "rk_sync30",
+     "rk_purify",
+     -0.10375004581260983
+    ],
+    [
+     "rk_sync30",
+     "rk_kamikiri",
+     0.04317432814097039
+    ],
+    [
+     "rk_resolve",
+     "rk_raitei",
+     0.40901668884511116
+    ],
+    [
+     "rk_resolve",
+     "rk_oni_legs",
+     -0.2533322126874296
+    ],
+    [
+     "rk_resolve",
+     "rk_tenmou",
+     0.5208682631965158
+    ],
+    [
+     "rk_resolve",
+     "rk_shiden",
+     0.21621584932947527
+    ],
+    [
+     "rk_resolve",
+     "rk_rapid_cuts",
+     -0.07732120174129732
+    ],
+    [
+     "rk_resolve",
+     "rk_hyakki",
+     -0.3552778117062159
+    ],
+    [
+     "rk_raitei",
+     "rk_human_heart",
+     -0.18891891142835146
+    ],
+    [
+     "rk_raitei",
+     "rk_calm_breath",
+     0.13326159020878015
+    ],
+    [
+     "rk_raitei",
+     "rk_kesa",
+     0.2772569398819334
+    ],
+    [
+     "rk_raitei",
+     "rk_purify",
+     0.06336271982517273
+    ],
+    [
+     "rk_raitei",
+     "rk_kamikiri",
+     0.30704930939939884
     ],
     [
      "rk_mad_laugh",
-     "rk_tenmou",
-     0.7973351728146914
+     "rk_human_heart",
+     -0.09936149143111601
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_calm_breath",
+     -0.09644060312447916
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kesa",
+     -0.03530021255295405
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_purify",
+     -0.1397430342090892
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_lightning_rod",
+     0.17191622526247638
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kamikiri",
+     -0.10682019711394067
+    ],
+    [
+     "rk_oni_cup",
+     "rk_human_heart",
+     0.03179282051473014
+    ],
+    [
+     "rk_oni_cup",
+     "rk_calm_breath",
+     0.27919738960686385
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kesa",
+     0.46594681233112356
+    ],
+    [
+     "rk_oni_cup",
+     "rk_purify",
+     0.4017348124256355
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kamikiri",
+     -0.446526443551635
     ],
     [
      "rk_kirisute",
+     "rk_human_heart",
+     -0.1717691945730025
+    ],
+    [
+     "rk_kirisute",
+     "rk_calm_breath",
+     -0.49351048439451306
+    ],
+    [
+     "rk_kirisute",
+     "rk_kesa",
+     0.022455022240179572
+    ],
+    [
+     "rk_kirisute",
+     "rk_purify",
+     -0.02642151400053248
+    ],
+    [
+     "rk_kirisute",
+     "rk_kamikiri",
+     -0.041754397753026015
+    ],
+    [
      "rk_seimei_charm",
-     1.0500884184063557
+     "rk_human_heart",
+     -0.15463143607495622
     ],
     [
-     "rk_mana_burst",
-     "rk_kirisute",
-     -1.0765335976681802
+     "rk_seimei_charm",
+     "rk_calm_breath",
+     -0.28612162430256766
     ],
     [
-     "rk_reason",
-     "rk_mugen",
-     -0.6019673389388845
+     "rk_seimei_charm",
+     "rk_kesa",
+     -0.11242491263408931
     ],
     [
-     "rk_reset",
-     "rk_reckless",
-     0.7922935405979034
+     "rk_seimei_charm",
+     "rk_purify",
+     -0.1896042680430962
     ],
     [
-     "rk_reckless",
-     "rk_oni_skin",
-     0.09831614602564301
-    ],
-    [
-     "rk_oni_strength",
-     "rk_tenmou",
-     -0.7928922475870462
+     "rk_seimei_charm",
+     "rk_kamikiri",
+     -0.11668911154211901
     ],
     [
      "rk_oni_legs",
-     "rk_third_eye",
-     1.3372591665835791
+     "rk_human_heart",
+     -0.04734383496306999
+    ],
+    [
+     "rk_oni_legs",
+     "rk_calm_breath",
+     -0.08794638357401943
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kesa",
+     0.24688194199429095
+    ],
+    [
+     "rk_oni_legs",
+     "rk_purify",
+     0.14571984943951863
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kamikiri",
+     -0.17585889324450146
+    ],
+    [
+     "rk_demonlike",
+     "rk_human_heart",
+     0.16649349510516842
+    ],
+    [
+     "rk_demonlike",
+     "rk_calm_breath",
+     0.42049527483115856
+    ],
+    [
+     "rk_demonlike",
+     "rk_kesa",
+     0.45191492825042817
+    ],
+    [
+     "rk_demonlike",
+     "rk_purify",
+     -0.33135601617050064
+    ],
+    [
+     "rk_demonlike",
+     "rk_kamikiri",
+     0.3758652107465641
+    ],
+    [
+     "rk_human_heart",
+     "rk_bloodlust",
+     -0.6952599027252689
+    ],
+    [
+     "rk_human_heart",
+     "rk_kiai",
+     -0.1026523510399534
+    ],
+    [
+     "rk_human_heart",
+     "rk_hyakki",
+     -0.45648659059833674
+    ],
+    [
+     "rk_iron_body",
+     "rk_lightning_rod",
+     -0.08604302264404864
+    ],
+    [
+     "rk_calm_breath",
+     "rk_bloodlust",
+     0.05484558942674999
+    ],
+    [
+     "rk_calm_breath",
+     "rk_kiai",
+     0.010134895287955905
+    ],
+    [
+     "rk_calm_breath",
+     "rk_hyakki",
+     -0.2745112425307696
+    ],
+    [
+     "rk_kesa",
+     "rk_bloodlust",
+     0.6381700743951491
+    ],
+    [
+     "rk_kesa",
+     "rk_kiai",
+     0.05956344326049508
+    ],
+    [
+     "rk_kesa",
+     "rk_hyakki",
+     -0.6746308499430751
+    ],
+    [
+     "rk_bloodlust",
+     "rk_purify",
+     0.04363430127508203
+    ],
+    [
+     "rk_bloodlust",
+     "rk_kamikiri",
+     0.17640324173422958
+    ],
+    [
+     "rk_thunder_step",
+     "rk_lightning_rod",
+     -0.16319947262166715
+    ],
+    [
+     "rk_kiai",
+     "rk_purify",
+     0.5742486438954425
+    ],
+    [
+     "rk_kiai",
+     "rk_kamikiri",
+     0.04216820935394519
+    ],
+    [
+     "rk_purify",
+     "rk_hyakki",
+     -0.03045685714797409
+    ],
+    [
+     "rk_hyakki",
+     "rk_kamikiri",
+     -0.14994050831248698
+    ],
+    [
+     "rk_oni_legs",
+     "rk_bloodlust",
+     1.0341782776809907
+    ],
+    [
+     "rk_sync30",
+     "rk_oni_legs",
+     0.790268860666336
+    ],
+    [
+     "rk_oni_strength",
+     "rk_raitei",
+     0.9002908550653764
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_oni_legs",
+     0.4245947483697006
+    ],
+    [
+     "rk_oni_legs",
+     "rk_demonlike",
+     0.5922127115926987
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_oni_cup",
+     0.4777159392709281
+    ],
+    [
+     "rk_shitenno",
+     "rk_purify",
+     0.6201193722781694
+    ],
+    [
+     "rk_purify",
+     "rk_lightning_rod",
+     -0.6998996728402226
+    ],
+    [
+     "rk_raitei",
+     "rk_bloodlust",
+     0.5351310288019597
+    ],
+    [
+     "rk_kesa",
+     "rk_lightning_rod",
+     -0.5213428346603113
+    ],
+    [
+     "rk_shitenno",
+     "rk_thunder_step",
+     0.4955335943848679
+    ],
+    [
+     "rk_odachi",
+     "rk_reset",
+     0.5542720328092456
+    ],
+    [
+     "rk_reason",
+     "rk_kamikiri",
+     -0.5161609969342832
+    ],
+    [
+     "rk_reset",
+     "rk_sync30",
+     -0.586404163908737
+    ],
+    [
+     "rk_reset",
+     "rk_demonlike",
+     0.37726725694051594
     ],
     [
      "rk_resolve",
-     "rk_oni_cup",
-     1.0821947795128473
+     "rk_kesa",
+     -0.4415608029418625
     ],
     [
+     "rk_odachi",
+     "rk_resolve",
+     -0.30610408257758753
+    ],
+    [
+     "rk_oni_strength",
+     "rk_sync30",
+     0.47345150309702716
+    ],
+    [
+     "rk_resolve",
+     "rk_bloodlust",
+     -0.4317267974771975
+    ],
+    [
+     "rk_reason",
+     "rk_human_heart",
+     -0.3889638884507366
+    ],
+    [
+     "rk_human_heart",
+     "rk_kesa",
+     -0.37157139772481557
+    ],
+    [
+     "rk_oni_cup",
+     "rk_hyakki",
+     0.43163360730365763
+    ],
+    [
+     "rk_iron_body",
+     "rk_kesa",
+     -0.33589689965003783
+    ],
+    [
+     "rk_odachi",
+     "rk_mad_laugh",
+     0.2848288152284086
+    ],
+    [
+     "rk_odachi",
+     "rk_kirisute",
+     -0.5545994300376222
+    ],
+    [
+     "rk_odachi",
      "rk_reckless",
+     -0.37142474681261994
+    ],
+    [
+     "rk_reset",
+     "rk_oni_cup",
+     -0.3944876079400505
+    ],
+    [
+     "rk_oni_strength",
      "rk_demonlike",
-     1.148423958666664
+     0.3016725770941099
+    ],
+    [
+     "rk_reason",
+     "rk_calm_breath",
+     -0.4044339559587019
+    ],
+    [
+     "rk_reset",
+     "rk_resolve",
+     0.38134414220038804
     ]
    ],
-   "size2": -0.007189023520207288,
-   "r2": 0.7954244333523629,
-   "lambda": 1,
-   "n": 600
+   "size2": 0.03592242332150638,
+   "r2": 0.7407535028800398,
+   "lambda": 100,
+   "n": 600,
+   "asc": 10
   },
   {
    "act": 3,
-   "b0": 57.74164725872996,
+   "b0": 33.31938819354124,
    "w": {
-    "rk_defend": -1.7319253603113924,
-    "rk_strike": -2.1571604120062693,
-    "rk_sync30": 3.802168974769943,
-    "rk_mad_laugh": 1.5927896584910521,
-    "rk_human_heart": -1.9153915135258588,
-    "rk_oni_eater": -0.029639112035211523,
-    "rk_oni_legs": 3.065330428155631,
-    "rk_resolve": 2.8803718470274267,
-    "rk_monster_cut": 1.4116328661684525,
-    "rk_twin_cut": 1.4374362106295344,
-    "rk_thunderclap": -0.19381021668807244,
-    "rk_tenmou": 2.929215402097935,
-    "rk_kirisute": 1.5742974651019308,
-    "rk_raitei": 1.1667124380288172,
-    "rk_shitenno": 2.169532046736549,
-    "rk_reset": -1.4424547208037102,
-    "rk_raikiri": -1.3643081628847527,
-    "rk_oni_skin": -2.523714202780314,
-    "rk_oni_strength": 2.565371523692775,
-    "rk_demonlike": 6.116602990299216,
-    "rk_reckless": -0.5405395704538873,
-    "rk_seimei_charm": -1.0761685350666093,
-    "rk_fangs": -0.4022665585359126,
-    "rk_oni_form": 5.510341819220836,
-    "rk_odachi": 2.8276906385996257,
-    "rk_oni_cup": 2.534410057299314,
-    "rk_reason": -1.9381297989970063,
-    "rk_cleave": -0.7565876390963802,
-    "rk_third_eye": -3.323895142549388,
-    "rk_mana_burst": -6.903439203690674,
-    "rk_mystic_slayer": 3.604912770082949,
-    "rk_mugen": 0.19666926296263285,
-    "rk_ooeyama": 0.7491143398779817,
-    "rk_step_in": -0.880494880076996
+    "rk_defend": -1.9886292706703044,
+    "rk_strike": -1.1531576079709238,
+    "rk_demonlike": 2.695026435169417,
+    "rk_bloodlust": 3.184885856384297,
+    "rk_kiai": 0.3747004995348444,
+    "rk_kamikiri": -0.45578899827140695,
+    "rk_purify": 1.0730033326669903,
+    "rk_human_heart": -1.3432844068365297,
+    "rk_cleave": -0.03326516251596761,
+    "rk_reason": -1.3635791063599814,
+    "rk_mana_burst": -1.8494944062683096,
+    "rk_tenmou": 4.192721702141444,
+    "rk_mad_laugh": 0.8509846646952116,
+    "rk_step_in": -1.1861645208883465,
+    "rk_lightning_rod": -2.270092971813298,
+    "rk_monster_cut": 1.5503817642792632,
+    "rk_shiden": 0.10686557549127243,
+    "rk_calm_breath": -1.4135522398348104,
+    "rk_raikiri": -1.1570040622071556,
+    "rk_bolt_armor": -0.1885924077629399,
+    "rk_reset": 0.7215038730963462,
+    "rk_kesa": -0.05001079219188076,
+    "rk_hyakki": 0.4701851287646858,
+    "rk_shitenno": 3.282722816698439,
+    "rk_oni_cup": 2.2944193382825473,
+    "rk_unchained": 0.9976475211287594,
+    "rk_oni_legs": 1.2816858492849583,
+    "rk_raitei": 1.4575607118996086,
+    "rk_sync30": 1.9557509588122244,
+    "rk_oni_strength": 0.7559923045198678,
+    "rk_oni_eater": 0.77172239043706,
+    "rk_third_eye": -1.6756923777191197,
+    "rk_shitenno_bond": -0.1362679734525467,
+    "rk_twin_cut": 1.6501064157717324,
+    "rk_kaeshi": 0.36531523944435657,
+    "rk_kirisute": 0.4784917752064588,
+    "rk_thunderclap": 0.3119187168977102,
+    "rk_mugen": -0.7379301689374199,
+    "rk_iron_body": -2.1260397658522314,
+    "rk_resolve": 0.2630040612974317,
+    "rk_odachi": 1.4050892101553782,
+    "rk_gorei": 1.113585468803867,
+    "rk_rapid_cuts": 1.3110957357521063,
+    "rk_seimei_charm": -1.8664199851585594,
+    "rk_reckless": -0.09482524183296204,
+    "rk_thunder_step": -2.121875400490159,
+    "rk_ushioni": -1.240743950678707,
+    "rk_raijin": -2.592315557084282,
+    "rk_mystic_slayer": 2.1154166854137526,
+    "rk_ooeyama": 0.3276707841114183,
+    "rk_oni_form": 0.22778931822875023
    },
    "q": {
-    "rk_sync30": -0.11911078265006063,
-    "rk_mad_laugh": 0.2576071289912964,
-    "rk_human_heart": 0.26385680769180087,
-    "rk_oni_eater": -0.06539922767029882,
-    "rk_oni_legs": -0.08121596162605439,
-    "rk_resolve": -0.366290374194792,
-    "rk_monster_cut": -0.20242238075381044,
-    "rk_twin_cut": -0.2864820365921111,
-    "rk_thunderclap": 0.1356585017923428,
-    "rk_tenmou": -0.30586786263282956,
-    "rk_kirisute": -0.5124688752611986,
-    "rk_raitei": 0.19663891082845794,
-    "rk_shitenno": -0.1615121423479006,
-    "rk_reset": -0.06304439203604212,
-    "rk_oni_skin": -0.5300693338973123,
-    "rk_oni_strength": 0.14412529568074509,
-    "rk_demonlike": -0.8408029772185515,
-    "rk_reckless": -0.2939516368264477,
-    "rk_seimei_charm": -0.30202558682300046,
-    "rk_fangs": -0.22632494438920137,
-    "rk_oni_form": -1.3833545272481713,
-    "rk_odachi": -0.24155870690602677,
-    "rk_oni_cup": 0.29582502770293156,
-    "rk_reason": -0.20400410615623485,
-    "rk_cleave": -0.10835222490803113,
-    "rk_third_eye": -0.7580942208902993,
-    "rk_mana_burst": 0.18119821655462923,
-    "rk_mystic_slayer": 0.09641140261138655,
-    "rk_mugen": -0.44496288021129016,
-    "rk_ooeyama": -0.3814051364856484,
-    "rk_step_in": -0.09702402595236757
+    "rk_demonlike": 0.029690360619149023,
+    "rk_bloodlust": 0.21837569924927527,
+    "rk_kiai": 0.46575253879792367,
+    "rk_kamikiri": -0.0006600082262477199,
+    "rk_purify": -0.19852285986607782,
+    "rk_human_heart": -0.18867586082686366,
+    "rk_cleave": 0.22487118367855205,
+    "rk_reason": -0.558851540312713,
+    "rk_mana_burst": -0.20614217419448436,
+    "rk_tenmou": 0.47550954589013683,
+    "rk_mad_laugh": -0.02310521026754892,
+    "rk_step_in": 0.256104171895186,
+    "rk_lightning_rod": -0.053207187759805735,
+    "rk_monster_cut": -0.16644362262577456,
+    "rk_shiden": -0.12906776908018935,
+    "rk_calm_breath": -0.388791356145167,
+    "rk_bolt_armor": -0.46241110306209166,
+    "rk_reset": 0.09344722147944648,
+    "rk_kesa": -0.017673223728293646,
+    "rk_hyakki": -0.33495731727209227,
+    "rk_shitenno": 0.22628237608670615,
+    "rk_oni_cup": 0.6418916558722036,
+    "rk_unchained": -0.461848358471043,
+    "rk_oni_legs": 0.12900935206437691,
+    "rk_raitei": 0.1654959825558027,
+    "rk_sync30": -0.37540861546005927,
+    "rk_oni_strength": 0.19960774454204014,
+    "rk_oni_eater": -0.33404893439626093,
+    "rk_third_eye": 0.016375097854159547,
+    "rk_shitenno_bond": -0.5606321426275891,
+    "rk_twin_cut": -0.19309143902548892,
+    "rk_kaeshi": 0.14255007947851298,
+    "rk_kirisute": -0.10345604956275793,
+    "rk_thunderclap": -0.06382305181828551,
+    "rk_mugen": -0.4488172680535636,
+    "rk_iron_body": 0.0717705735715251,
+    "rk_resolve": -0.06824371566722724,
+    "rk_odachi": 0.023646215577899008,
+    "rk_gorei": -0.06154788792912238,
+    "rk_rapid_cuts": -0.23964541225836528,
+    "rk_seimei_charm": 0.28148310914266056,
+    "rk_reckless": -0.38756002765722464,
+    "rk_thunder_step": 0.01764960892390755,
+    "rk_ushioni": -0.21987672569162814,
+    "rk_raijin": 0.2703203298669151,
+    "rk_mystic_slayer": -0.0413278273312269,
+    "rk_ooeyama": -0.3063370586477728,
+    "rk_oni_form": 0.04811999271737966
    },
    "pairs": [
     [
      "rk_odachi",
      "rk_reason",
-     -0.08596428129585713
+     0.3263541628555304
     ],
     [
      "rk_odachi",
      "rk_shitenno",
-     -0.012628701599187888
+     -0.5569023711317943
     ],
     [
      "rk_odachi",
      "rk_human_heart",
-     -0.15186426277100448
+     -0.7309405108648794
+    ],
+    [
+     "rk_odachi",
+     "rk_calm_breath",
+     0.15889742133484136
+    ],
+    [
+     "rk_odachi",
+     "rk_kesa",
+     -0.019639071853188764
+    ],
+    [
+     "rk_odachi",
+     "rk_purify",
+     -0.5912078920130147
+    ],
+    [
+     "rk_odachi",
+     "rk_kamikiri",
+     -0.574852563191307
+    ],
+    [
+     "rk_mana_burst",
+     "rk_lightning_rod",
+     -0.10919202047858444
     ],
     [
      "rk_twin_cut",
      "rk_resolve",
-     0.4241498180919953
+     0.5586496769048396
     ],
     [
      "rk_oni_strength",
      "rk_reason",
-     0.14258471375602755
+     -0.1771958264373603
     ],
     [
      "rk_oni_strength",
      "rk_shitenno",
-     -0.6697654996376204
+     -0.7385391778996069
     ],
     [
      "rk_oni_strength",
      "rk_human_heart",
-     0.09863964986339949
+     0.1782649603941854
+    ],
+    [
+     "rk_oni_strength",
+     "rk_calm_breath",
+     -0.014168033417123329
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kesa",
+     -0.029704761442401962
+    ],
+    [
+     "rk_oni_strength",
+     "rk_purify",
+     -0.13003175684113227
+    ],
+    [
+     "rk_oni_strength",
+     "rk_kamikiri",
+     0.6710727297277647
+    ],
+    [
+     "rk_reason",
+     "rk_reset",
+     0.03204072649875227
     ],
     [
      "rk_reason",
      "rk_sync30",
-     -0.47125732862224745
+     -0.10485399055779583
     ],
     [
      "rk_reason",
      "rk_raitei",
-     0.29732252238284096
+     1.027445457811002
     ],
     [
      "rk_reason",
      "rk_mad_laugh",
-     -0.28865643982513983
+     0.6845877735223245
+    ],
+    [
+     "rk_reason",
+     "rk_oni_cup",
+     0.15243495912313917
     ],
     [
      "rk_reason",
      "rk_kirisute",
-     0.41316560366896943
+     0.4875871214368945
     ],
     [
      "rk_reason",
      "rk_seimei_charm",
-     -0.13466882277745884
+     -0.48590996198089753
     ],
     [
      "rk_reason",
      "rk_oni_legs",
-     0.2788907384906212
+     0.2319280578541722
     ],
     [
      "rk_reason",
      "rk_demonlike",
-     0.30228318295556933
+     -0.27513188820373163
+    ],
+    [
+     "rk_reason",
+     "rk_bloodlust",
+     -0.30548151563473697
+    ],
+    [
+     "rk_reason",
+     "rk_kiai",
+     0.14590708321168652
+    ],
+    [
+     "rk_reason",
+     "rk_hyakki",
+     -0.3265612071227717
+    ],
+    [
+     "rk_reset",
+     "rk_shitenno",
+     0.009022599163398702
+    ],
+    [
+     "rk_reset",
+     "rk_human_heart",
+     -0.5280008933284323
+    ],
+    [
+     "rk_reset",
+     "rk_calm_breath",
+     0.13799305335733517
+    ],
+    [
+     "rk_reset",
+     "rk_kesa",
+     0.11513204166637005
+    ],
+    [
+     "rk_reset",
+     "rk_purify",
+     -0.462641576705476
+    ],
+    [
+     "rk_reset",
+     "rk_kamikiri",
+     0.16463915672781407
+    ],
+    [
+     "rk_step_in",
+     "rk_lightning_rod",
+     0.3953420741081078
     ],
     [
      "rk_shitenno",
      "rk_sync30",
-     0.9033787214386602
+     0.47500250317811143
     ],
     [
      "rk_shitenno",
      "rk_resolve",
-     1.1934036406861952
+     0.862109433481703
     ],
     [
      "rk_shitenno",
      "rk_raitei",
-     -0.6607323968592038
+     0.014974822402863758
     ],
     [
      "rk_shitenno",
      "rk_mad_laugh",
-     0.3180393948616008
+     -0.09399820399367671
+    ],
+    [
+     "rk_shitenno",
+     "rk_oni_cup",
+     0.47226415655074816
     ],
     [
      "rk_shitenno",
      "rk_kirisute",
-     -0.32723627457880855
+     -0.4050777717656541
     ],
     [
      "rk_shitenno",
      "rk_seimei_charm",
-     0.26950900852458315
+     0.10681847708357066
     ],
     [
      "rk_shitenno",
      "rk_oni_legs",
-     -0.756367227798123
+     -0.673625535811703
     ],
     [
      "rk_shitenno",
      "rk_demonlike",
-     0.5495305329884602
+     0.1696770843434057
+    ],
+    [
+     "rk_shitenno",
+     "rk_bloodlust",
+     -0.12210168555137008
+    ],
+    [
+     "rk_shitenno",
+     "rk_kiai",
+     -0.7638094137656215
+    ],
+    [
+     "rk_shitenno",
+     "rk_hyakki",
+     0.2815345384041531
     ],
     [
      "rk_sync30",
      "rk_human_heart",
-     -0.35717530426700783
+     0.37559703016814294
+    ],
+    [
+     "rk_sync30",
+     "rk_calm_breath",
+     0.2407468319391219
+    ],
+    [
+     "rk_sync30",
+     "rk_kesa",
+     0.24413943138026575
+    ],
+    [
+     "rk_sync30",
+     "rk_purify",
+     0.1685844856757014
+    ],
+    [
+     "rk_sync30",
+     "rk_kamikiri",
+     0.030329163451291354
     ],
     [
      "rk_resolve",
      "rk_raitei",
-     0.058651550987421544
+     -0.6450450480159463
     ],
     [
      "rk_resolve",
      "rk_oni_legs",
-     -0.1902568688254622
+     -0.6838393156001102
     ],
     [
      "rk_resolve",
      "rk_tenmou",
-     0.14421708133848793
+     1.356338325150377
+    ],
+    [
+     "rk_resolve",
+     "rk_shiden",
+     -0.13875469158234938
+    ],
+    [
+     "rk_resolve",
+     "rk_rapid_cuts",
+     -0.3258888081539134
+    ],
+    [
+     "rk_resolve",
+     "rk_hyakki",
+     0.13910603489685056
     ],
     [
      "rk_raitei",
      "rk_human_heart",
-     -0.18802311662293048
+     0.2091802339707329
+    ],
+    [
+     "rk_raitei",
+     "rk_calm_breath",
+     -0.5625205502880559
+    ],
+    [
+     "rk_raitei",
+     "rk_kesa",
+     0.5482384151214815
+    ],
+    [
+     "rk_raitei",
+     "rk_purify",
+     -0.6009433482472317
+    ],
+    [
+     "rk_raitei",
+     "rk_kamikiri",
+     -0.12427510169102095
     ],
     [
      "rk_mad_laugh",
      "rk_human_heart",
-     -0.1987327566103814
+     -0.1628452187993021
     ],
     [
-     "rk_oni_skin",
-     "rk_kirisute",
-     0.9826800673488149
+     "rk_mad_laugh",
+     "rk_calm_breath",
+     0.02921096259056171
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kesa",
+     -0.16403043572546466
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_purify",
+     0.05809174286433494
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_lightning_rod",
+     0.3693154704680564
+    ],
+    [
+     "rk_mad_laugh",
+     "rk_kamikiri",
+     0.15154461098246785
+    ],
+    [
+     "rk_oni_cup",
+     "rk_human_heart",
+     -0.25161830851086747
+    ],
+    [
+     "rk_oni_cup",
+     "rk_calm_breath",
+     -0.7531644481227413
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kesa",
+     -0.7030322921993104
+    ],
+    [
+     "rk_oni_cup",
+     "rk_purify",
+     -0.31482634231507695
+    ],
+    [
+     "rk_oni_cup",
+     "rk_kamikiri",
+     0.20504456007716207
     ],
     [
      "rk_kirisute",
      "rk_human_heart",
-     -0.551967002207384
+     0.3907039112860051
+    ],
+    [
+     "rk_kirisute",
+     "rk_calm_breath",
+     0.006010878394404675
+    ],
+    [
+     "rk_kirisute",
+     "rk_kesa",
+     -0.013511406630489057
+    ],
+    [
+     "rk_kirisute",
+     "rk_purify",
+     -0.6178274706548832
+    ],
+    [
+     "rk_kirisute",
+     "rk_kamikiri",
+     -0.1583771744091283
     ],
     [
      "rk_seimei_charm",
      "rk_human_heart",
-     -0.05831032997226249
+     0.30052208245083656
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_calm_breath",
+     0.06483460614745991
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_kesa",
+     -0.050288083015333364
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_purify",
+     -0.36668353335636744
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_kamikiri",
+     -1.058652087388165
     ],
     [
      "rk_oni_legs",
      "rk_human_heart",
-     -0.6087246707031958
+     -0.3041846768791825
+    ],
+    [
+     "rk_oni_legs",
+     "rk_calm_breath",
+     0.04276697567170975
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kesa",
+     -0.132441601814279
+    ],
+    [
+     "rk_oni_legs",
+     "rk_purify",
+     0.40797582226754825
+    ],
+    [
+     "rk_oni_legs",
+     "rk_kamikiri",
+     0.45233982255420274
     ],
     [
      "rk_demonlike",
      "rk_human_heart",
-     0.008061056959518056
+     0.6089739061207898
     ],
     [
-     "rk_shitenno",
-     "rk_oni_skin",
-     1.921446297682373
+     "rk_demonlike",
+     "rk_calm_breath",
+     0.1340856050620867
     ],
     [
-     "rk_mana_burst",
-     "rk_mad_laugh",
-     1.4319529121515044
+     "rk_demonlike",
+     "rk_kesa",
+     0.11821417441202887
+    ],
+    [
+     "rk_demonlike",
+     "rk_purify",
+     -0.7142179617115488
+    ],
+    [
+     "rk_demonlike",
+     "rk_kamikiri",
+     0.21796291028475095
+    ],
+    [
+     "rk_human_heart",
+     "rk_bloodlust",
+     -0.4806887229897603
+    ],
+    [
+     "rk_human_heart",
+     "rk_kiai",
+     0.7593564996050374
+    ],
+    [
+     "rk_human_heart",
+     "rk_hyakki",
+     0.05936952685540547
+    ],
+    [
+     "rk_iron_body",
+     "rk_lightning_rod",
+     0.15806957492888227
+    ],
+    [
+     "rk_calm_breath",
+     "rk_bloodlust",
+     0.10699381457680998
+    ],
+    [
+     "rk_calm_breath",
+     "rk_kiai",
+     -0.6616329980252088
+    ],
+    [
+     "rk_calm_breath",
+     "rk_hyakki",
+     0.19874917781750276
+    ],
+    [
+     "rk_kesa",
+     "rk_bloodlust",
+     0.07456570407824552
+    ],
+    [
+     "rk_kesa",
+     "rk_kiai",
+     -0.13002725485312683
+    ],
+    [
+     "rk_kesa",
+     "rk_hyakki",
+     -0.07369281092652405
+    ],
+    [
+     "rk_bloodlust",
+     "rk_purify",
+     -0.5795168466350549
+    ],
+    [
+     "rk_bloodlust",
+     "rk_kamikiri",
+     -0.5037283685593593
+    ],
+    [
+     "rk_thunder_step",
+     "rk_lightning_rod",
+     0.3861201424196226
+    ],
+    [
+     "rk_kiai",
+     "rk_purify",
+     0.8249906753267162
+    ],
+    [
+     "rk_kiai",
+     "rk_kamikiri",
+     0.5758722061636753
+    ],
+    [
+     "rk_purify",
+     "rk_hyakki",
+     0.013794667354061384
+    ],
+    [
+     "rk_hyakki",
+     "rk_kamikiri",
+     -0.20256598918286411
+    ],
+    [
+     "rk_demonlike",
+     "rk_hyakki",
+     1.1749751421124857
+    ],
+    [
+     "rk_reset",
+     "rk_mystic_slayer",
+     1.4049449445098188
+    ],
+    [
+     "rk_bloodlust",
+     "rk_kiai",
+     -1.2021489477318674
     ],
     [
      "rk_sync30",
-     "rk_demonlike",
-     -1.1108856753587375
-    ],
-    [
      "rk_oni_legs",
-     "rk_demonlike",
-     1.0861418495415176
+     0.8922044159909458
     ],
     [
-     "rk_mad_laugh",
-     "rk_demonlike",
-     -1.2124611109456132
+     "rk_reason",
+     "rk_reckless",
+     0.4315917607450246
+    ],
+    [
+     "rk_resolve",
+     "rk_third_eye",
+     -0.927348889769484
+    ],
+    [
+     "rk_seimei_charm",
+     "rk_lightning_rod",
+     0.7830501633957376
+    ],
+    [
+     "rk_reset",
+     "rk_oni_eater",
+     0.9884843087356237
+    ],
+    [
+     "rk_twin_cut",
+     "rk_oni_legs",
+     -0.7999628689591949
     ],
     [
      "rk_mana_burst",
+     "rk_hyakki",
+     -0.3698450483264466
+    ],
+    [
+     "rk_mana_burst",
+     "rk_kirisute",
+     -0.6627435264207082
+    ],
+    [
+     "rk_reset",
+     "rk_ooeyama",
+     -0.5943329150861754
+    ],
+    [
+     "rk_sync30",
+     "rk_ushioni",
+     0.47702170610425526
+    ],
+    [
+     "rk_mana_burst",
+     "rk_raitei",
+     -0.7916081775311679
+    ],
+    [
+     "rk_bolt_armor",
+     "rk_kamikiri",
+     -1.2446799597621154
+    ],
+    [
+     "rk_reckless",
+     "rk_sync30",
+     1.038292588782749
+    ],
+    [
+     "rk_mana_burst",
+     "rk_tenmou",
+     -0.9214497836501363
+    ],
+    [
+     "rk_mana_burst",
+     "rk_rapid_cuts",
+     -0.5339349525586162
+    ],
+    [
+     "rk_sync30",
+     "rk_resolve",
+     0.8034289355515695
+    ],
+    [
+     "rk_resolve",
+     "rk_lightning_rod",
+     0.4936815463139639
+    ],
+    [
      "rk_oni_legs",
-     -1.452945078443564
+     "rk_lightning_rod",
+     -0.6493739213715229
     ],
     [
-     "rk_cleave",
-     "rk_seimei_charm",
-     1.2180449436471266
+     "rk_mad_laugh",
+     "rk_kaeshi",
+     0.844635328096712
     ],
     [
-     "rk_oni_cup",
-     "rk_human_heart",
-     1.4331468139273555
+     "rk_mana_burst",
+     "rk_gorei",
+     -0.7849224233157008
     ],
     [
-     "rk_oni_cup",
-     "rk_oni_legs",
-     1.1228125239665376
+     "rk_twin_cut",
+     "rk_shitenno",
+     -0.8359014375729833
     ],
     [
      "rk_reset",
      "rk_oni_legs",
-     1.0254028947918699
+     0.7514246276375474
     ],
     [
-     "rk_resolve",
-     "rk_mad_laugh",
-     -1.1913899214731543
-    ],
-    [
-     "rk_oni_form",
-     "rk_demonlike",
-     -1.462975243175173
-    ],
-    [
-     "rk_mugen",
-     "rk_human_heart",
-     -1.2162405970525907
-    ],
-    [
-     "rk_step_in",
-     "rk_sync30",
-     0.6661558956133187
-    ],
-    [
-     "rk_odachi",
-     "rk_demonlike",
-     0.20722045994504273
-    ],
-    [
-     "rk_mystic_slayer",
-     "rk_oni_legs",
-     -0.1697336780290517
-    ],
-    [
-     "rk_kirisute",
-     "rk_seimei_charm",
-     0.6086186537556957
-    ],
-    [
-     "rk_fangs",
-     "rk_tenmou",
-     1.1067970306939692
-    ],
-    [
-     "rk_reason",
-     "rk_oni_eater",
-     -1.6087678403038226
-    ],
-    [
-     "rk_mystic_slayer",
-     "rk_mad_laugh",
-     -1.0178371135889965
-    ],
-    [
-     "rk_odachi",
-     "rk_resolve",
-     -0.6992784302901174
-    ],
-    [
-     "rk_mana_burst",
-     "rk_step_in",
-     -0.5948992308350766
-    ],
-    [
-     "rk_fangs",
-     "rk_oni_form",
-     1.3842228063786866
-    ],
-    [
-     "rk_cleave",
      "rk_shitenno",
-     -0.37040029192790996
+     "rk_human_heart",
+     -0.898847959372229
     ],
     [
-     "rk_reckless",
-     "rk_oni_skin",
-     0.5413541020582782
-    ],
-    [
-     "rk_mana_burst",
-     "rk_reckless",
-     0.5520459835566737
+     "rk_twin_cut",
+     "rk_hyakki",
+     -0.9586354504345278
     ],
     [
      "rk_resolve",
-     "rk_ooeyama",
-     -0.5648882725020293
+     "rk_demonlike",
+     -0.561799337832139
     ],
     [
-     "rk_step_in",
-     "rk_oni_cup",
-     0.5591340479666885
+     "rk_reckless",
+     "rk_demonlike",
+     0.4268002681624337
     ],
     [
-     "rk_sync30",
-     "rk_oni_legs",
-     0.8978327732767127
-    ],
-    [
-     "rk_monster_cut",
-     "rk_oni_form",
-     1.2631575536180195
+     "rk_seimei_charm",
+     "rk_hyakki",
+     -0.5574962691998
     ]
    ],
-   "size2": 0.019053235637553616,
-   "r2": 0.7936155414319582,
+   "size2": 0.013493889763876945,
+   "r2": 0.7580830250188209,
    "lambda": 10,
-   "n": 600
+   "n": 600,
+   "asc": 10
   }
  ]
 }

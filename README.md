@@ -30,7 +30,9 @@ npm run dev      # ゲーム http://localhost:5173/  エディター http://loca
 npm test         # 戦闘の仕組みの自動テスト
 npm run check    # データの参照切れ・式の誤り・画像の欠け・画面配置の問題を調べる
 npm run sim      # ボットに300ラン遊ばせて勝率などを出す（runs=1000 char=thief bot=greedy|oracle|honest build=auto seed=1000 workers=12 asc=0 origin=kiri で指定。origin はマスターなどの出自。ビルド計画は tools/sim/builds.json）
+npm run sim:ab   # save=<名前> を付けて回した2つのシミュを、同じシードのランどうしで比べる（a=old b=new。勝率と幕ごとの突破率の差と誤差）
 npm run sim:enc  # 決めたデッキで遭遇（ボス等）を何百回も戦わせる（char=connla deck="cn_volley*2,cn_tathlum+" pool=boss bot=honest asc=0）
+npm run sim:ideas  # 完成形デッキの案（tools/sim/ideas.json）を各幕のエリート・ボスと戦わせ、学習モデルが同じ枚数・同じレア度構成で一番高く評価するデッキと比べる（char=connla asc=10）
 npm run sim:ask -- me=1  # 戦闘はボット、道・カード・ショップなどは自分で番号を選んで1ラン遊ぶ（char=ieyasu seed=5001 も指定できる。q で中断、同じ name= で再開）。AIに答えさせるときは tools/sim/ask.ts の冒頭を参照。記録は sim-out/ask/
 npm run sim:relics # レリックの価値を戦闘で測る（char=ieyasu decks=10）。sim の rules=relic が使う
 npm run sim:tier   # カードのTier表。学習で使った良いデッキに1枚足して、戦果の伸びを測る（char=ieyasu decks=16 asc=10）

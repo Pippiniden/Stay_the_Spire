@@ -27,8 +27,8 @@ export function makePolicy(name: string, args: SimArgs): Policy {
   // build=auto|<build id> (tools/sim/builds.json) makes deck building follow a build plan; none = the bot's own picks
   const build = args.build ?? 'none';
   const p = build === 'none' ? f(args) : withBuild(f(args), build);
-  // pick=model: deck building from the trained deck model (tools/sim/models/<char>.json, npm run sim:train)
-  const q = args.pick === 'model' ? withModel(p) : p;
+  // pick=model: deck building from the trained deck model (tools/sim/models/<char>.json, npm run sim:train); model=<file> = another one
+  const q = args.pick === 'model' ? withModel(p, args.model) : p;
   // rules=path,relic: judged instead of random (policy/rules.ts); pw.<node>=n overrides a path weight
   if (!args.rules || args.rules === 'none') return q;
   const w = Object.fromEntries(Object.entries(args).filter(([k]) => k.startsWith('pw.')).map(([k, v]) => [k.slice(3), Number(v)])) as Partial<PathWeights>;

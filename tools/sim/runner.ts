@@ -28,6 +28,8 @@ export interface RunResult {
   spent: number;
   removed: number;
   fights: FightResult[];
+  /** the deck at the end (id, + when upgraded) */
+  deck?: string[];
   /** labels from the policy (Policy.tags), e.g. the build a run followed */
   tags?: Record<string, string | number>;
 }
@@ -140,5 +142,6 @@ export function playRun(c: Content, charId: string, policy: Policy, o: RunOption
   r.tags = policy.tags?.(run, ctx);
   if (r.won) r.actsCleared = (run.act ?? 0) + 1; // a run can be won before the last act (ActDef.when)
   r.floor = (run.floorBase ?? 0) + run.stats.floors;
+  r.deck = run.deck.map(x => x.id + (x.up ? '+' : ''));
   return r;
 }

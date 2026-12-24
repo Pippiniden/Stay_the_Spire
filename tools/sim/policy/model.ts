@@ -1,5 +1,5 @@
 /* Deck building from the deck model (docs/sim-design.md §4.1): pick=model wraps any policy and makes its card
-   rewards, shop, removals and upgrades follow the model trained by train.ts (tools/sim/models/<char>.json).
+   rewards, shop, removals and upgrades follow the model trained by train.ts (tools/sim/models/<char>.json, or model=<file>).
    A deck's worth = the model's prediction for this act, plus the later acts at half and a quarter weight (a card taken
    now is still in the deck then). A card is taken when it raises the worth; combat and everything else stay the
    wrapped policy's. No hand-written build plans: the same rule for every character. */
@@ -11,20 +11,23 @@ import { predict, type DeckModel } from '../deckmodel.ts';
 import type { BotCtx, Policy } from './types.ts';
 
 const cache = new Map<string, DeckModel | null>();
-export function loadModel(char: string): DeckModel | null {
-  if (!cache.has(char)) {
-    const f = new URL(`../models/${char}.json`, import.meta.url);
-    cache.set(char, existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
+/** the character's model, or the model file named by model= (to compare two models on the same cards) */
+export function loadModel(char: string, file = `tools/sim/models/${char}.json`): DeckModel | null {
+  if (!cache.has(file)) {
+    const f = new URL(`../../../${file}`, import.meta.url);
+    const m = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) as DeckModel : null;
+    if (m && m.char !== char) throw new Error(`${file} は ${m.char} のモデルです（char=${char}）`);
+    cache.set(file, m);
   }
-  return cache.get(char)!;
+  return cache.get(file)!;
 }
 
 const LATER = [1, 0.5, 0.25];
 
 /** the deck's worth for the rest of the run (HP-unit scores, weighted toward the current act) */
-function worth(run: RunState, ids: string[]): number {
-  const m = loadModel(run.char);
-  if (!m) throw new Error(`tools/sim/models/${run.char}.json がありません（npm run sim:train -- char=${run.char}）`);
+function worthBy(file: string | undefined, run: RunState, ids: string[]): number {
+  const m = loadModel(run.char, file);
+  if (!m) throw new Error(`${file ?? `tools/sim/models/${run.char}.json`} がありません（npm run sim:train -- char=${run.char}）`);
   const act = (run.act ?? 0) + 1;
   let v = 0, w = 0;
   for (const am of m.acts) {
@@ -38,20 +41,20 @@ function worth(run: RunState, ids: string[]): number {
 
 const ids = (deck: CardInst[]) => deck.map(x => x.id);
 const isBad = (ctx: BotCtx, id: string) => ['curse', 'status'].includes(ctx.c.cards.get(id)?.type ?? '');
-/** worth gained by adding the card (curses: a fixed loss, the model never saw them) */
-const gainOf = (run: RunState, ctx: BotCtx, id: string, now = worth(run, ids(run.deck))) =>
-  isBad(ctx, id) ? -10 : worth(run, [...ids(run.deck), id]) - now;
-/** worth lost by taking the card out (negative = the deck is better without it) */
-function lossOf(run: RunState, ctx: BotCtx, c: CardInst, now = worth(run, ids(run.deck))) {
-  if (isBad(ctx, c.id)) return -10;
-  const rest = run.deck.filter(x => x.uid !== c.uid);
-  return now - worth(run, ids(rest));
-}
-
 /** a card worth taking must add at least this much (HP units) */
 const MIN_GAIN = 0.5;
 
-export function withModel(base: Policy): Policy {
+export function withModel(base: Policy, file?: string): Policy {
+  const worth = (run: RunState, deck: string[]) => worthBy(file, run, deck);
+  /** worth gained by adding the card (curses: a fixed loss, the model never saw them) */
+  const gainOf = (run: RunState, ctx: BotCtx, id: string, now = worth(run, ids(run.deck))) =>
+    isBad(ctx, id) ? -10 : worth(run, [...ids(run.deck), id]) - now;
+  /** worth lost by taking the card out (negative = the deck is better without it) */
+  function lossOf(run: RunState, ctx: BotCtx, c: CardInst, now = worth(run, ids(run.deck))) {
+    if (isBad(ctx, c.id)) return -10;
+    const rest = run.deck.filter(x => x.uid !== c.uid);
+    return now - worth(run, ids(rest));
+  }
   return {
     ...base,
     name: `${base.name}+pick:model`,

@@ -1,4 +1,4 @@
-/* npm run sim:train -- char=connla [acts=1,2,3 decks=600 fights=4 bot=honest refit=1 fresh=1]
+/* npm run sim:train -- char=connla [acts=1,2,3 decks=600 fights=4 bot=honest asc=0 refit=1 fresh=1 name=<char> ideas=id,id|all around=40]
    Trains the deck model (deckmodel.ts) the model pick policy uses (policy/model.ts, pick=model).
    For each act: random decks of a size that act sees (starting deck, a few starters removed, cards added — often
    cards linked to ones already added, so builds and multiple copies show up) fight the act's elites and bosses
@@ -7,21 +7,29 @@
    The raw results are kept in sim-out/train-<char>-act<n>.json with a fingerprint of the content they were fought on.
    The next run fights again only what changed: the decks holding a card whose definition changed (names and
    texts aside), new decks for cards new to the pool, and drops the decks holding cards that are gone. Anything else
-   changed (enemies, statuses, relics, the character, rules, fights=, bot=) fights everything again.
+   changed (enemies, statuses, relics, the character, rules, fights=, bot=, asc=) fights everything again.
+   asc=10 trains on ascension 10 fights; data and models of different ascensions are never mixed.
+   ideas=… adds decks close to the deck ideas of tools/sim/ideas.json: `around` per idea and act, the idea's deck itself and
+   copies with 1–3 of its cards swapped for others. Random decks hold few finished builds, so what a build is worth once it
+   comes together is hard to learn from them alone. Kept in sim-out/train-<char>-ideas-act<n>.json. Leave ideas= out = not used.
+   ideafile=<file> takes them from another file (same form, from the repository root).
    Changes in engine or plugin code cannot be seen: fresh=1 fights everything again. refit=1 only fits again.
-   The model goes to tools/sim/models/<char>.json. */
+   The model goes to tools/sim/models/<char>.json. name=x keeps everything apart (sim-out/train-x-act<n>.json, sim-out/model-x.json):
+   a trial, to compare with the saved model (sim … model=sim-out/model-x.json) before replacing it. */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadNodeContent } from '../node-content.ts';
 import { Rng } from '../../src/engine/rng.ts';
 import { makePolicy, type SimArgs } from './policies.ts';
 import { findLinks } from './links.ts';
+import { loadIdeas } from './ideas.ts';
 import { setupStudy, runDecks, mean } from './study.ts';
 import { counts, cvR2, featureValue, ridge, toActModel, predict, type ActModel, type DeckModel, type Feature } from './deckmodel.ts';
 const args: SimArgs = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
 const { content: c } = await loadNodeContent();
 const acts = (args.acts ?? '1,2,3').split(',').map(Number);
 const DECKS = Number(args.decks ?? 600);
+const ASC = Number(args.asc ?? 0);
 const name = (id: string) => c.cards.get(id)?.name ?? id;
 
 // cards added and starters removed, by act (about what a run has by that act's boss)
@@ -47,10 +55,21 @@ function fingerprint(charId: string, encs: string[], fights: number, bot: string
     [...c.cards].filter(([id]) => !cards[id]).sort(), [...c.statuses].sort(), [...c.relics].sort(), [...c.enemies].sort(),
     encs.map(e => c.encounters.get(e)), c.characters.get(charId), c.rules, [...c.orbs].sort(), c.plugins,
   ]);
-  return { cards, rest, setup: hash({ encs, fights, bot }) };
+  // only what differs from the defaults goes in, so data from before these were tracked stays valid
+  const optional: Record<string, string | number> = ASC ? { asc: ASC } : {};
+  for (const k of ['nodes', 'k', 'chance']) if (args[k]) optional[k] = args[k];
+  return { cards, rest, setup: hash({ encs, fights, bot, ...optional }) };
 }
 
+/** where the model goes (from the repository root) */
+const modelFile = (char: string) => args.name ? `sim-out/model-${args.name}.json` : `tools/sim/models/${char}.json`;
 const models: ActModel[] = [];
+if (args.acts) {
+  // training some acts only keeps the other acts of the saved model: they must be from the same ascension
+  const f = new URL(`../../${modelFile(String(args.char))}`, import.meta.url);
+  const other = existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as DeckModel).acts.find(m => !acts.includes(m.act) && (m.asc ?? 0) !== ASC) : undefined;
+  if (other) throw new Error(`保存済みのモデルの第${other.act}幕はアセンション${other.asc ?? 0}です。acts= を付けずに全部の幕を asc=${ASC} で学習してください`);
+}
 let charId = '', botName = '';
 for (const act of acts) {
   const s = setupStudy(c, { ...args, act: String(act), fights: args.fights ?? '4' });
@@ -58,12 +77,15 @@ for (const act of acts) {
   const pool = s.pool;
   const links = findLinks(c, pool);
   const linked = new Map<string, string[]>(pool.map(id => [id, links.filter(l => l.a === id || l.b === id).map(l => (l.a === id ? l.b : l.a))]));
-  const file = new URL(`../../sim-out/train-${s.charId}-act${act}.json`, import.meta.url);
+  const file = new URL(`../../sim-out/train-${args.name ?? s.charId}-act${act}.json`, import.meta.url);
   const t0 = Date.now();
   const fp = fingerprint(s.charId, s.encs, s.fights, botName, [...new Set([...pool, ...s.ch.deck])]);
   const old: TrainData | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
   let data: TrainData;
-  if (args.refit === '1' && old) data = old;
+  if (args.refit === '1' && old) {
+    if (old.fp && old.fp.setup !== fp.setup) throw new Error(`第${act}幕の学習データは、別のアセンション（または戦闘数・ボット・遭遇）で戦ったものです。同じ指定で refit=1 するか、refit なしで学習し直してください`);
+    data = old;
+  }
   else {
     const byRarity = (r: string) => pool.filter(id => c.cards.get(id)!.rarity === r);
     const genDecks = (n: number, salt: number, must: string[] = []) => {
@@ -132,6 +154,33 @@ for (const act of acts) {
     writeFileSync(file, JSON.stringify(data));
   }
 
+  // decks around the ideas: fought again only when the content or the deck itself changed
+  if (args.ideas) {
+    const rng = new Rng(Number(args.seed ?? 1) * 7919 + act + 15485863);
+    const anyCard = () => { const r = rng.weighted(RARITY, ([, w]) => w)![0]; const of = pool.filter(id => c.cards.get(id)!.rarity === r); return rng.pick(of.length ? of : pool); };
+    const near: string[][] = [];
+    for (const x of loadIdeas(c, s.charId, args.ideas === 'all' ? undefined : args.ideas, args.ideafile).filter(x => x.cards(act).length)) for (let i = 0; i < Number(args.around ?? 40); i++) {
+      const deck = [...s.ch.deck], added = x.cards(act);
+      if (i) {
+        for (let r = rng.int(0, REMOVE[act] ?? 2); r > 0; r--) deck.splice(rng.int(0, deck.length - 1), 1);
+        for (let k = rng.int(1, 3); k > 0; k--) added[rng.int(0, added.length - 1)] = anyCard();
+      }
+      near.push(rng.shuffle([...deck, ...added]));
+    }
+    const nearFile = new URL(`../../sim-out/train-${args.name ?? s.charId}-ideas-act${act}.json`, import.meta.url);
+    const was: TrainData | null = existsSync(nearFile) && args.fresh !== '1' ? JSON.parse(readFileSync(nearFile, 'utf8')) : null;
+    const known = new Map(was && stable(was.fp) === stable(fp) ? was.decks.map((d, i) => [d.join(), was.y[i]]) : []);
+    const y = near.map(d => known.get(d.join()) ?? NaN), redo = near.map((_, i) => i).filter(i => Number.isNaN(y[i]));
+    console.log(`  完成形デッキの案のまわり：${redo.length}／${near.length}デッキを戦わせる`);
+    if (redo.length) {
+      const res = await runDecks(s, redo.map(i => near[i]), redo.map(() => []));
+      redo.forEach((i, k) => (y[i] = mean(s.encs.flatMap(e => res.get(`${k}|${e}`)!.score))));
+    }
+    writeFileSync(nearFile, JSON.stringify({ decks: near, y, fp }));
+    // the cross-validation folds go by index, so every fold gets some of both kinds
+    data = { ...data, decks: [...data.decks, ...near], y: [...data.y, ...y] };
+  }
+
   // features: every card seen (linear + square), linked pairs, size²; then the pairs that best explain what is left
   const seen = [...new Set(data.decks.flat().map(x => x.replace(/\+$/, '')))];
   const N = data.decks.map(counts);
@@ -167,11 +216,11 @@ for (const act of acts) {
   const extra = cand.slice(0, Number(args.extraPairs ?? 30)).map(p => ({ kind: 'p', a: p.a, b: p.b }) as Feature);
   const f2 = fit([...feats, ...extra]);
   if (f2.r2 > f1.r2) { feats = [...feats, ...extra]; f1 = f2; }
-  const m = toActModel(act, feats, f1.beta, f1.r2, f1.lambda, data.decks.length);
+  const m: ActModel = { ...toActModel(act, feats, f1.beta, f1.r2, f1.lambda, data.decks.length), ...(ASC ? { asc: ASC } : {}) };
   models.push(m);
 
   // report: fit quality, the card weights and the strongest pairs
-  console.log(`\n■ 第${act}幕（${s.encs.join(' ')}）· ${data.decks.length}デッキ×${s.encs.length}遭遇×${s.fights}戦 · 交差検証R² ${f1.r2.toFixed(2)}（λ=${f1.lambda}）· ${Math.round((Date.now() - t0) / 1000)}秒`);
+  console.log(`\n■ 第${act}幕（${s.encs.join(' ')}）· ${data.decks.length}デッキ×${s.encs.length}遭遇×${s.fights}戦${ASC ? ` · A${ASC}` : ''} · 交差検証R² ${f1.r2.toFixed(2)}（λ=${f1.lambda}）· ${Math.round((Date.now() - t0) / 1000)}秒`);
   const base = predict(m, s.ch.deck);
   const one = pool.map(id => ({ id, v: predict(m, [...s.ch.deck, id]) - base, two: predict(m, [...s.ch.deck, id, id]) - predict(m, [...s.ch.deck, id]) })).sort((p, q) => q.v - p.v);
   console.log(`  初期デッキの予測 ${base.toFixed(1)}。初期デッキに足したときの伸び（2枚目の伸び）:`);
@@ -180,13 +229,14 @@ for (const act of acts) {
   console.log('  相性の大きい組: ' + strong.map(([a, b, w]) => `${name(a)}＋${name(b)} ${w >= 0 ? '+' : ''}${w.toFixed(1)}`).join('  '));
 }
 
-if (args.acts && existsSync(new URL(`./models/${charId}.json`, import.meta.url))) {
+const target = new URL(`../../${modelFile(charId)}`, import.meta.url);
+if (args.acts && existsSync(target)) {
   // training some acts only: keep the other acts of the saved model
-  const old = JSON.parse(readFileSync(new URL(`./models/${charId}.json`, import.meta.url), 'utf8')) as DeckModel;
+  const old = JSON.parse(readFileSync(target, 'utf8')) as DeckModel;
   for (const m of old.acts) if (!models.some(x => x.act === m.act)) models.push(m);
 }
 models.sort((a, b) => a.act - b.act);
 mkdirSync(new URL('./models/', import.meta.url), { recursive: true });
 const out: DeckModel = { char: charId, bot: botName, acts: models };
-writeFileSync(new URL(`./models/${charId}.json`, import.meta.url), JSON.stringify(out, null, 1));
-console.log(`\n保存: tools/sim/models/${charId}.json`);
+writeFileSync(target, JSON.stringify(out, null, 1));
+console.log(`\n保存: ${modelFile(charId)}`);
