@@ -185,6 +185,9 @@
 /* 一枚絵の上の案内：板は敷かず、白に近い字と細い影だけで、明るい絵でも暗い絵でも読めるようにする */
 #stage [data-bind="result.tap"] { font-family: var(--f-ui); font-size: 15px; font-weight: 600; background: none; color: rgba(255, 255, 255, .88); text-shadow: 0 0 2px rgba(0, 10, 40, .9), 0 0 10px rgba(0, 10, 40, .85); }
 
+/* タイトルへ戻る案内もボタンではなく文字だけ。上の案内と同じ見た目 */
+#stage [data-screen="RESULT"] [data-qid="D"] { justify-content: center; text-align: center; font-family: var(--f-ui); font-size: 15px; font-weight: 600; letter-spacing: .12em; color: rgba(255, 255, 255, .88); text-shadow: 0 0 2px rgba(0, 10, 40, .9), 0 0 10px rgba(0, 10, 40, .85); }
+
 /* 結果画面の顔は四角。マスターの絵と同じ、全体が見える枠にする */
 .result-who .portrait { border-radius: 0; border: 1px solid var(--cy); box-shadow: 0 0 0 2px #041338, 0 0 10px rgba(95, 230, 255, .4); animation: none; }
 

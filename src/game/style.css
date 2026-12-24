@@ -322,7 +322,9 @@ img { display: block; max-width: 100%; }
 .ending-only .ending-veil { opacity: 0; }
 .ending-veil ~ .q-body > .q { animation: ending-in .8s both; }
 @keyframes ending-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ending-veil { transition: none; } .ending-veil ~ .q-body > .q { animation: none; } }
+.ending-wait { opacity: 0; }
+.ending-fade { animation: ending-in 1.6s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .ending-veil { transition: none; } .ending-fade, .ending-veil ~ .q-body > .q { animation: none; } }
 [data-bind="result.stats"] { text-align: center; color: var(--c-ink); }
 [data-bind="result.score"] { justify-content: center; text-align: center; font-size: 13px; color: var(--c-muted); letter-spacing: .04em; }
 
