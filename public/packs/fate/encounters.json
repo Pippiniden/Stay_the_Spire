@@ -43,7 +43,7 @@
   {"id":"n3_bomb_sentinel","pool":"normal","enemies":["logic_bomb","x3_sentinel"],"minFloor":5,"acts":[3]},
   {"id":"n3_ransom_glitch","pool":"normal","enemies":["x3_ransom","x3_glitch"],"minFloor":7,"acts":[3]},
   {"id":"n_proxy_cron","pool":"normal","enemies":["proxy","cron"],"minFloor":6,"acts":[1]},
-  {"id":"e_dormant_guard","pool":"elite","enemies":["slime","dormant","slime"],"acts":[1]},
+  {"id":"e_dormant_guard","pool":"elite","enemies":["slime","dormant"],"acts":[1]},
   {"id":"n2_battery","pool":"normal","enemies":["loader","mortar"],"minFloor":4,"acts":[2]},
   {"id":"n2_backup","pool":"normal","enemies":["backup","bone_archer"],"minFloor":4,"acts":[2]},
   {"id":"n2_proxy_tracer","pool":"normal","enemies":["proxy","bone_archer"],"minFloor":6,"acts":[2]},
