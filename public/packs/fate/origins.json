@@ -6,5 +6,5 @@
   {"id":"mikuri","name":"公輪未来璃","title":"マスター","art":"master.mikuri","intro":"","relics":["master_mikuri","command_seal"]},
   {"id":"rokugiri","name":"霧六岡六霧","title":"マスター","art":"master.rokugiri","intro":"","relics":["master_rokugiri","command_seal"]},
   {"id":"yammy","name":"ヤミィ","title":"マスター","art":"master.yammy","intro":"","relics":["master_yammy","command_seal"]},
-  {"id":"emanon","name":"エマノン・セレカフス","title":"マスター","art":"portrait.undecided","intro":"","relics":["master_emanon","command_seal"]}
+  {"id":"emanon","name":"エマノン・セレカフス","title":"マスター","art":"master.emanon","intro":"","relics":["master_emanon","command_seal"]}
 ]
