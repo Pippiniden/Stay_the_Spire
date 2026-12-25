@@ -9,7 +9,7 @@ export const KEYWORDS: Opt[] = [['exhaust', '廃棄'], ['ethereal', 'エセリ�
 export const RELIC_RARITIES: Opt[] = [['starter', '初期'], ['common', 'コモン'], ['uncommon', 'アンコモン'], ['rare', 'レア'], ['boss', 'ボス'], ['shop', 'ショップ'], ['special', '特殊（出ない）']];
 export const STATUS_KINDS: Opt[] = [['buff', '強化（バフ）'], ['debuff', '弱体（デバフ）']];
 export const STACKING: Opt[] = [['intensity', '強さ（数値がそのまま効く）'], ['duration', 'ターン数（毎ターン減る想定）'], ['counter', '回数・印（1なら数字を出さない）']];
-export const DECAY: Opt[] = [['none', '減らない'], ['turnStart', '持ち主のターン開始時に1減る'], ['turnEnd', '持ち主のターン終了時に1減る'], ['clearTurnStart', 'ターン開始時に消える'], ['clearTurnEnd', 'ターン終了時に消える']];
+export const DECAY: Opt[] = [['none', '減らない'], ['turnStart', '持ち主のターン開始時に1減る'], ['turnEnd', '持ち主のターン終了時に1減る'], ['roundEnd', '敵の行動が終わった時に1減る（敵の行動で新しく受けた分は、そのターンは減らない）'], ['clearTurnStart', 'ターン開始時に消える'], ['clearTurnEnd', 'ターン終了時に消える']];
 export const FLAGS: Opt[] = [
   ['retainBlock', 'ブロックがターン開始時に消えない'],
   ['noDraw', 'カードを引けない'],

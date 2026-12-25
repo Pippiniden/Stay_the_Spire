@@ -1345,7 +1345,7 @@ if (c.characters.has('tiberius')) {
   { const cb = setup(); use(cb, 'ka_strike'); expect('カール: 加速2で6+2、使ったあと加速3', [cb.enemies[0].hp, st(cb, 'ka_accel')], [92, 3]); }
     { const cb = setup({ accel: 7 }); use(cb, 'ka_defend'); expect('カール: 加速7以上でブロック-3', cb.player.block, 2); }
   { const cb = setup({ accel: 6 }); use(cb, 'ka_defend'); expect('カール: 加速6ならブロックは減らない', cb.player.block, 5); }
-  { const cb = setup({ accel: 4 }); cb.endTurn(); expect('カール: アタックなしで急停止（HP8失い、脆弱2で15受ける。次の敵の攻撃前に切れる1が残る）', [cb.player.hp, st(cb, 'ka_accel'), st(cb, 'vulnerable')], [70 - 8 - 15, 0, 1]); }
+  { const cb = setup({ accel: 4 }); cb.endTurn(); expect('カール: アタックなしで急停止（HP8失い、脆弱1で15受ける。敵の行動が終わると切れる）', [cb.player.hp, st(cb, 'ka_accel'), st(cb, 'vulnerable')], [70 - 8 - 15, 0, 0]); }
   { const cb = setup({ accel: 4 }); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: アタックを使えば急停止しない（次のターン開始時に2減る）', [cb.player.hp, st(cb, 'ka_accel')], [60, 3]); }
   { const cb = setup({ accel: 1 }); use(cb, 'ka_slow'); cb.endTurn(); expect('カール: 加速2から2減ると0', st(cb, 'ka_accel'), 0); }
   { const cb = setup({ accel: 4 }); use(cb, 'ka_rein_pull'); expect('カール: 手綱を引く 加速4→2払ってブロック4', [cb.player.block, st(cb, 'ka_accel'), st(cb, 'ka_rein')], [4, 2, 1]); cb.endTurn(); expect('カール: 手綱で急停止しない（加速2は次のターン開始時に2減る）', [cb.player.hp, st(cb, 'ka_accel'), st(cb, 'ka_rein')], [64, 0, 0]); }
@@ -1649,9 +1649,28 @@ if (c.enemies.has('x3_cracker')) {
   { const cb = foe(['shade', 'shade']); expect('捕食: BLOATWAREがいなければ始まらない', cb.enemies[0].statuses.appetite ?? 0, 0); }
   // --- メムノーン ---
   { const cb = foe(['memnon'], ['strike', 'defend']); const e = cb.enemies[0]; const plain = cb.previewBlock(20); cb.play(cb.hand.findIndex(x => x.id === 'strike'), e.uid); expect('腐蝕の血: 攻撃で傷つけると腐蝕1', cb.player.statuses.corrosion, 1); cb.player.statuses.corrosion = 10; expect('腐蝕: 10で得るブロックが半分', [plain, cb.previewBlock(20)], [20, 10]); cb.addStatus(cb.player, 'corrosion', 5); expect('腐蝕: 10より増えない', cb.player.statuses.corrosion, 10); cb.player.statuses.corrosion = 2; cb.endTurn(); expect('腐蝕: ターン終了時に減って消える', cb.player.statuses.corrosion ?? 0, 0); }
-  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 29, cb.player); expect('天秤: 失ったHPを数える', e.statuses.mem_scale, 29); cb.endTurn(); expect('天秤: 30に届かなければ筋力2', [e.statuses.strength, e.statuses.weak ?? 0, e.statuses.mem_scale ?? 0], [2, 0, 0]); cb.player.hp = 200; cb.loseHp(e, 30, cb.player); cb.endTurn(); expect('天秤: 届けば次の行動の間だけ弱体', [e.statuses.strength, e.statuses.weak], [2, 1]); cb.player.hp = 200; cb.loseHp(e, 5, cb.player); cb.endTurn(); expect('天秤: 弱体は次の行動のあと消える', e.statuses.weak ?? 0, 0); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 29, cb.player); expect('天秤: 失ったHPを数える', e.statuses.mem_scale, 29); cb.endTurn(); expect('天秤: 40に届かなければ筋力2', [e.statuses.strength, e.statuses.weak ?? 0, e.statuses.mem_scale ?? 0], [2, 0, 0]); cb.player.hp = 200; cb.loseHp(e, 40, cb.player); cb.endTurn(); expect('天秤: 届けば次の行動の間だけ弱体', [e.statuses.strength, e.statuses.weak], [2, 1]); cb.player.hp = 200; cb.loseHp(e, 5, cb.player); cb.endTurn(); expect('天秤: 弱体は次の行動のあと消える', e.statuses.weak ?? 0, 0); }
   { const cb = foe(['memnon']); const e = cb.enemies[0]; const seen: string[] = []; for (let i = 0; i < 5; i++) { seen.push(e.intent!); cb.player.hp = 200; cb.endTurn(); } expect('メムノーン: 行動の順番', seen, ['thrust', 'halt', 'np', 'crush', 'thrust']); expect('宝具: 自分のHPを15失う', e.maxHp - e.hp, 15); }
   { const cb = foe(['memnon']); const e = cb.enemies[0]; cb.loseHp(e, 200, cb.player); cb.endTurn(); expect('勇猛: 半分を下回ると1回だけ', e.intent, 'valor'); cb.player.hp = 200; cb.endTurn(); expect('勇猛: そのあと元の順番に戻る', [e.intent, e.statuses.mem_valor ?? 0], ['halt', 0]); e.hp = 5; e.intent = 'np'; cb.player.hp = 200; cb.endTurn(); expect('宝具: 自分の血では倒れない', [e.alive, e.hp], [true, 1]); }
+  { const cb = foe(['memnon']); const e = cb.enemies[0]; const seen: number[] = []; for (let i = 0; i < 3; i++) { cb.loseHp(e, 40, cb.player); cb.player.hp = 200; cb.endTurn(); seen.push(e.statuses.weak ?? 0); } cb.player.hp = 200; cb.endTurn(); cb.endTurn(); expect('天秤: 毎ターン40以上でも弱体はたまらず、届かなければ切れる', [seen, e.statuses.weak ?? 0], [[1, 1, 1], 0]); }
+  // --- 状態の減り方（原作と同じ数え方） ---
+  { // 敵の行動で新しく受けた脆弱Nは、続くN回の敵のターンに効く
+    const hits = (n: number) => { const cb = foe(['dummy']); cb.enemies[0].intent = 'hit'; cb.phase = 'enemy'; cb.addStatus(cb.player, 'vulnerable', n, cb.enemies[0]); cb.phase = 'player'; const out: number[] = []; for (let i = 0; i < 3; i++) { cb.enemies[0].intent = 'hit'; const h = cb.player.hp; cb.endTurn(); out.push(h - cb.player.hp); } return out; };
+    expect('脆弱: 1なら次の敵の攻撃1回、2なら2ターン', [hits(1), hits(2)], [[15, 10, 10], [15, 15, 10]]);
+    const cb = foe(['abyss_warden']); cb.endTurn(); expect('脆弱: 敵の行動で受けた分は、そのターンは減らない', cb.player.statuses.vulnerable, 1);
+    const cb2 = foe(['dummy']); cb2.addStatus(cb2.enemies[0], 'vulnerable', 1, cb2.player); cb2.endTurn(); expect('脆弱: 敵に与えた1は、そのターンで切れる', cb2.enemies[0].statuses.vulnerable ?? 0, 0);
+  }
+  { // 結界1つで「このターン筋力を失う」を丸ごと防ぐ（枷だけ・筋力だけが残らない）
+    const cb = foe(['dummy'], ['od_knee_shot']); const e = cb.enemies[0]; e.statuses.artifact = 1; cb.play(0, e.uid); expect('膝を射抜く: 結界1で何も残らない', [e.statuses.strength ?? 0, e.statuses.shackled ?? 0, e.statuses.artifact ?? 0], [0, 0, 0]);
+    const cb2 = foe(['dummy'], ['od_siren']); const e2 = cb2.enemies[0]; e2.statuses.artifact = 2; cb2.play(0); expect('セイレーンの歌: 結界2は1つだけ減り、筋力は残らない', [e2.statuses.strength ?? 0, e2.statuses.shackled ?? 0, e2.statuses.od_lock ?? 0, e2.statuses.artifact ?? 0], [0, 0, 1, 1]);
+  }
+  { const cb = foe(['stack_overflow', 'dummy']); const e = cb.enemies[0]; cb.player.statuses.thorns = 5; e.hp = 5; e.statuses.overflow = 2; e.intent = 'stab'; cb.enemies[1].intent = 'wait'; cb.endTurn(); expect('棘で倒れた敵は、残りの連続攻撃をしない', [e.alive, cb.player.hp], [false, 194]); }
+  { const cb = foe(['lantern_wraith']); const e = cb.enemies[0]; e.hp = 1; cb.attack(cb.player, e, 20); expect('再起動: HPちょうど1からでも立ち上がる', [e.alive, e.hp, e.statuses.strength], [true, 51, 3]); }
+  { const cb = foe(['bastion']); const e = cb.enemies[0]; e.intent = 'bash'; const before = cb.intentInfo(e)?.damage; cb.loseHp(e, 30, cb.player); expect('BASTION: 形態変化すると、予告していた攻撃が0になる', [before, cb.intentInfo(e)?.damage, e.statuses.defense_mode], [32, 0, 2]); cb.endTurn(); expect('BASTION: 次の行動からは攻撃する', [cb.player.hp, e.statuses.recoil ?? 0, e.intent, cb.intentInfo(e)?.damage], [200, 0, 'roll', 9]); }
+  { // 熱暴走はブロックで防げる
+    const burn = (block: number, st: Record<string, number> = {}) => { const cb = foe(['dummy'], ['burn', 'burn']); cb.enemies[0].intent = 'wait'; cb.player.block = block; Object.assign(cb.player.statuses, st); cb.endTurn(); return 200 - cb.player.hp; };
+    expect('熱暴走: 2枚で4ダメージ、ブロックで減り、脆弱と筋力は効かない', [burn(0), burn(3), burn(4), burn(0, { vulnerable: 2, strength: 3 })], [4, 1, 0, 4]);
+  }
   // --- 技の説明 ---
   { const cb = foe(['utixorabbit']); const e = cb.enemies[0], d = cb.content.enemies.get('utixorabbit')!; e.intent = 'np'; e.statuses.uti_doom = 4; expect('兎の宝具: 予告に貫通ダメージも出る', cb.intentInfo(e)?.pierce, 12); expect('兎の宝具: 説明に今の数が出る', describeMove(cb.content, d, 'np', cb, e).includes('今は＋12'), true); expect('図鑑では今の数を出さない', describeMove(cb.content, d, 'np').includes('今は'), false); }
   { const cb = foe(['cron']); const bad: string[] = []; for (const d of cb.content.enemies.values()) for (const k of Object.keys(d.moves)) { const t = describeMove(cb.content, d, k); if (!t || /[{}?]|undefined|NaN/.test(t)) bad.push(`${d.id}.${k}: ${t}`); } expect('すべての敵の技に説明が出る', bad, []); }

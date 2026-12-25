@@ -131,7 +131,9 @@ export interface OrbInst { uid: number; id: string; vars?: Record<string, number
  *  retainHand      the hand is not discarded at the end of the turn (ethereal cards still go)
  */
 export type StatusFlag = string;
-export type Decay = 'none' | 'turnStart' | 'turnEnd' | 'clearTurnStart' | 'clearTurnEnd';
+/** roundEnd: after the enemies have acted. On an enemy that is its own turn end. On the player, stacks first gained
+    while the enemies act are not counted down that same round, so N stacks last through N enemy turns */
+export type Decay = 'none' | 'turnStart' | 'turnEnd' | 'roundEnd' | 'clearTurnStart' | 'clearTurnEnd';
 
 export interface StatusDef {
   id: string;

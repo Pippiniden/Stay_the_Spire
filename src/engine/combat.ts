@@ -350,6 +350,8 @@ export class Combat {
     this.phase = 'enemy';
     this.emit({ t: 'turn', side: 'enemy', turn: this.turn });
     this.checkpoint();
+    // what the player already has when the enemies start acting (roundEnd decay leaves newer statuses alone)
+    const held = Object.keys(this.player.statuses);
     // enemies summoned during this turn wait until the next one
     const acting = [...this.enemies];
     for (const e of acting) {
@@ -375,6 +377,7 @@ export class Combat {
       this.decay(e, 'turnEnd');
     }
     if (!this.over) {
+      for (const id of held) if (this.player.statuses[id] && this.content.statuses.get(id)?.decay === 'roundEnd') this.addStatus(this.player, id, -1);
       this.enemies.filter(e => e.alive).forEach(e => this.chooseIntent(e));
       this.startPlayerTurn();
     }
@@ -994,7 +997,7 @@ export class Combat {
     if (!c.alive) return;
     for (const id of Object.keys(c.statuses)) {
       const d = this.content.statuses.get(id);
-      if (d?.decay === when) this.addStatus(c, id, c.statuses[id] > 0 ? -1 : 1);
+      if (d?.decay === when || (d?.decay === 'roundEnd' && when === 'turnEnd' && c.side === 'enemy')) this.addStatus(c, id, c.statuses[id] > 0 ? -1 : 1);
       else if (d?.decay === (when === 'turnStart' ? 'clearTurnStart' : 'clearTurnEnd')) this.removeStatus(c, id);
     }
   }
