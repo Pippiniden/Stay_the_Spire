@@ -56,7 +56,7 @@ A image 0,0 390x844 "背景" bind="title.bg"
   D label 28,115 200x60 "名前と肩書" bind="originselect.name"
   C image 16,103 358x420 "選んでいる出自" bind="originselect.art" shrink="215" note="マスターの絵は正方形で、全体が見える前提で描かれている。高さを絵の大きさにするので、低くしすぎない（縮めても200px以上）"
   R list 16,531 358x122 "もらえるレリック" bind="originselect.relics" layout="column gap=6" scroll="y" shrink="0" note="アイコン・名前・効果。一番長い説明（4行）が収まる高さ。令呪は全員共通なので出ない"
-  F grid 16,661 358x72 "出自の一覧" bind="originselect.list" layout="grid cols=6 gap=7" scroll="y" shrink="0" note="6人まで1段で収まる。顔が切れないよう、横長の枠にしない。名前は上の絵に出る"
+  F grid 16,661 358x72 "出自の一覧" bind="originselect.list" repeat="6x1" shrink="0" note="1段に6マス。7人以上は端のマスが矢印になり、ページで切り替わる。顔が切れないよう、横長の枠にしない。名前は上の絵に出る"
   G button 16,741 358x56 "次へ" skin="button.primary" on="tap: pickOrigin"
 end
 

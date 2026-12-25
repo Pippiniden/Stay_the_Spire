@@ -532,6 +532,15 @@ function relicRows(n: Node, app: App, ids: string[]) {
     n.el.scrollTop = 0;
   });
 }
+/** split a list into pages of `slots` cells; the arrows to the other pages take a cell each */
+function pagesOf<T>(list: T[], slots: number): T[][] {
+  if (list.length <= slots || slots < 3) return [list];
+  const pages = [list.slice(0, slots - 1)];
+  let i = slots - 1;
+  while (list.length - i > slots - 1) { pages.push(list.slice(i, i + slots - 2)); i += slots - 2; }
+  pages.push(list.slice(i));
+  return pages;
+}
 const pickName = (name: string) => { const s = document.createElement('span'); s.className = 'cs-pick-name'; s.textContent = name; return s; };
 
 /* ----- registry ----- */
@@ -564,9 +573,20 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
   },
   'originselect.list': {
     update(n, app) {
-      const list = app.playableOrigins();
+      const rep = /^(\d+)x(\d+)$/.exec(n.spec.attrs.repeat || '');
+      const pages = pagesOf(app.playableOrigins(), rep ? +rep[1] * +rep[2] : Infinity);
+      const page = app.ui.originPage < 0 ? Math.max(0, pages.findIndex(p => p.some(o => o.id === app.ui.originId))) : Math.min(app.ui.originPage, pages.length - 1);
+      const list = pages[page];
+      const arrow = (to: number) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cs-pick os-pick cs-page'; b.textContent = to < page ? '◀' : '▶';
+        b.setAttribute('aria-label', app.t(to < page ? 'select.prevPage' : 'select.nextPage'));
+        b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.originPage = to; app.sound.se('click'); app.refresh(); });
+        n.el.appendChild(b);
+      };
       paint(n.el, list.map(o => o.id).join(',') + '|' + app.ui.originId, () => {
         n.el.innerHTML = '';
+        if (page > 0) arrow(page - 1);
         for (const o of list) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -577,6 +597,7 @@ const BUILTIN: Record<Exclude<WidgetName, RunWidgetName>, Widget> = {
           b.addEventListener('click', ev => { ev.stopPropagation(); app.ui.originId = o.id; app.sound.se('click'); app.refresh(); });
           n.el.appendChild(b);
         }
+        if (page < pages.length - 1) arrow(page + 1);
       });
     },
   },

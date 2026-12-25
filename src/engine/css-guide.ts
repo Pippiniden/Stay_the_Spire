@@ -93,7 +93,7 @@ export const CSS_PARTS: CssPart[] = [
     desc: '部品 player.relicUses の1つ分。画面配置で高さを 40 以上にすると、親に .big が付いて名前（.relic-use-label b）と残りの印（.pips i、使った分は .used）も出る。色は変数 --relic-use-line（枠）--relic-use-pip（残り）--relic-use-pip-used（使った分）。今は使えない時は .off、使い切ると .spent。',
     example: ['background: linear-gradient(#5a0c18, #2a0610);', '--relic-use-pip: #ff6b7a;'] },
   { group: '主人公選択', title: '一覧の顔', selector: '.cs-pick',
-    desc: '主人公選択と出自選択の一覧の1人分。選んでいる人は .on、クリア済みは .cleared。名前の札 .cs-pick-name は組み込みでは隠してあり、パックで display: block にすると出る。',
+    desc: '主人公選択と出自選択の一覧の1人分。選んでいる人は .on、クリア済みは .cleared。名前の札 .cs-pick-name は組み込みでは隠してあり、パックで display: block にすると出る。一覧のページを切り替える矢印のマスは .cs-page。',
     example: ['border-radius: 8px;', 'opacity: .75;'] },
   { group: '主人公選択', title: '能力値と初期レリックの欄', selector: '.cs-stat, .cs-relic',
     desc: '.cs-stat は部品 charselect.stats の1マス（small が項目名、b が数字）。.cs-relic は charselect.relics と originselect.relics の1行（絵・名前 b・説明 p）。',

@@ -1091,7 +1091,7 @@ orb.<変数名>・orb.index（オーブの効果の中: このオーブの変数
 | `originselect.name` | 出自の名前と肩書 |
 | `originselect.info` | 出自の紹介と、最初にもらえるレリックの説明（全員に共通のものは出さない） |
 | `originselect.relics` | 出自でもらえるレリックを、アイコン・名前・効果の行で並べる（originselect.info の代わりに使う。全員に共通のものは出さない） |
-| `originselect.list` | 出自の一覧（タップで選ぶ。折り返して並ぶ） |
+| `originselect.list` | 出自の一覧（タップで選ぶ。折り返して並ぶ。repeat="6x1" のようにマス数を決めると、入りきらない分は左右の矢印でページを切り替える） |
 | `charselect.title` | 主人公選択の見出し |
 | `charselect.art` | 選んでいる主人公の絵 |
 | `charselect.name` | 名前と肩書 |
