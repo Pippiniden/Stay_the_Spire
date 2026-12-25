@@ -124,7 +124,7 @@
 | `master.mikuri` | 公輪未来璃 | 藍色の髪に花の髪飾り、白い着物。指をさして笑う |
 | `master.rokugiri` | 霧六岡六霧 | 軍帽に黒い長髪、軍服。狂った笑顔 |
 | `master.yammy` | ヤミィ | 黒いリボンで二つに結んだ赤茶の髪、黒いゴシック服。頬に手を当てて笑う |
-| `master.emanon` | エマノン・セレカフス | **未作成**。今は `portrait.undecided` を使っている。絵ができたら `portrait/master_emanon.webp` を置いて `manifest.json` に足し、`origins.json` の `art` を `master.emanon` にする |
+| `master.emanon` | エマノン・セレカフス | 黒い中折れ帽に黒い髪、黒いタートルネックとコート。首に細い鎖。薄く笑う |
 
 マスター選択画面で円形に切り抜いて出すので、512×512 の正方形で、顔を上寄りの真ん中に置く。元の絵（縦長のバストアップ）から切り出した。
 
