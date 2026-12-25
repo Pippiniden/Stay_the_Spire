@@ -123,8 +123,14 @@
 | `master.yafune` | 比良坂夜舟 | 光輪と杖、紫の法衣 |
 | `master.mikuri` | 公輪未来璃 | 藍色の髪に花の髪飾り、白い着物。指をさして笑う |
 | `master.rokugiri` | 霧六岡六霧 | 軍帽に黒い長髪、軍服。狂った笑顔 |
+| `master.yammy` | ヤミィ | 黒いリボンで二つに結んだ赤茶の髪、黒いゴシック服。頬に手を当てて笑う |
+| `master.emanon` | エマノン・セレカフス | **未作成**。今は `portrait.undecided` を使っている。絵ができたら `portrait/master_emanon.webp` を置いて `manifest.json` に足し、`origins.json` の `art` を `master.emanon` にする |
 
 マスター選択画面で円形に切り抜いて出すので、512×512 の正方形で、顔を上寄りの真ん中に置く。元の絵（縦長のバストアップ）から切り出した。
+
+### 絵が未定のキャラ
+
+`portrait.undecided`（`portrait/undecided.webp`、512×512。黒地に赤い目と「SOUND ONLY」）は、キャラの絵が必要だがまだ決まっていないときに当てはめる共通のダミー。マスターなら `origins.json` の `art`、主人公なら `characters.json` の `portrait` などに、このキーを書く。絵ができたら専用のキーに書き換える。
 
 ### レリック
 
@@ -161,7 +167,7 @@
 | `relic.excitation_powder` | 励振火薬（レア） | 共通 | 火花を散らす火薬袋 |
 | `relic.heart_of_foreign_god` | 蛮神の心臓（ボス） | 共通 | 脈打つ禍々しい心臓 |
 | `relic.egg_of_truth` | 真理の卵（ボス） | 共通 | 白く光る卵 |
-| `relic.master` | マスターの礼装（6つ共通） | マスター | 金の地色に星、外側に枠 |
+| `relic.master` | マスターの礼装（8つ共通） | マスター | 金の地色に星、外側に枠 |
 | `relic.regalia_coral` | 珊瑚のレガリア（第四層への証） | 共通 | 青い宝石の銀の指輪 |
 | `relic.regalia_flame` | 焔のレガリア（第四層への証） | 共通 | 炎形の赤い宝石の金の指輪 |
 | `relic.regalia_iron` | 鉄のレガリア（第四層への証） | 共通 | 鋲を打った鉄の指輪 |

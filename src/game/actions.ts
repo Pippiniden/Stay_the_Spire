@@ -52,6 +52,7 @@ const BUILTIN: Record<Exclude<ActionName, 'open' | 'close' | 'openIf' | RunActio
     const origins = app.playableOrigins();
     if (origins.length && app.layout.screens.has('ORIGINSELECT')) {
       if (!origins.some(o => o.id === app.ui.originId)) app.ui.originId = origins[0].id;
+      app.ui.originPage = -1;
       app.go('ORIGINSELECT'); return false;
     }
     app.ui.originId = '';

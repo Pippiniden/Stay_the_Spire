@@ -38,6 +38,8 @@ export interface UiState {
   charId: string;
   /** origin (OriginDef) highlighted on its select screen; '' = none */
   originId: string;
+  /** page of the origin list when it has more than fits (repeat="CxR"); -1 = the page of the highlighted one */
+  originPage: number;
   /** ascension level picked on the select screen */
   asc: number;
   /** cards picked in a choice dialog */
@@ -114,7 +116,7 @@ export class App {
     this.sound = new Sound(content);
     this.sys = new SysUi(this);
     this.playlog = new PlayLogger(content);
-    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, endingArt: false, relicOption: null, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
+    this.ui = { open: new Set(), info: null, banner: '', face: 'normal', selected: null, pile: 'draw', busy: false, restDone: false, charId: this.playableCharacters()[0]?.id ?? '', originId: '', originPage: -1, asc: 0, picked: new Set(), tab: 'cards', shopItem: null, shopSay: '', actBanner: false, endingArt: false, relicOption: null, potion: null, potionTarget: null, relicUse: null, relicPick: false, leaveWarned: false, seed: null };
     // Esc closes the top panel, like the menu and the codex do (choices that must be answered stay open)
     addEventListener('keydown', ev => {
       if (ev.key !== 'Escape' || this.sys.open) return;

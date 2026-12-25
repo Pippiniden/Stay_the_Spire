@@ -77,6 +77,8 @@
 .cs-pick.on img { filter: none; }
 .cs-pick.cleared { background: rgba(255, 212, 90, .75); }
 .cs-pick.cleared.on { background: linear-gradient(180deg, #fff6d0, #ffd45a); }
+/* ページ送りの矢印：難易度の矢印と同じ色 */
+.cs-pick.cs-page { font-size: 18px; color: var(--cy2); background: linear-gradient(180deg, #1a4a9a, #0a2460); }
 [data-bind="charselect.list"], [data-bind="originselect.list"] { padding: 0; }
 [data-bind="charselect.list"] .cs-pick { width: 100%; height: 60px; aspect-ratio: auto; }
 [data-bind="originselect.list"] .cs-pick { width: 100%; height: 72px; aspect-ratio: auto; }
