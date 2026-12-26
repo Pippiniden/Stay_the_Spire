@@ -470,6 +470,7 @@ export class Combat {
         else if (this.content.statuses.get(k)?.kind === 'buff' && !this.content.statuses.get(k)?.flags?.includes('hidden')) buffs++;
       }
       v[`${prefix}.buffs`] = buffs; v[`${prefix}.debuffs`] = debuffs;
+      if (c.side === 'enemy') v[`${prefix}.boss`] = this.content.enemies.get(c.def)?.tags?.includes('boss') ? 1 : 0;
       if (c.side === 'enemy') v[`${prefix}.intentAttack`] = this.content.enemies.get(c.def)?.moves[c.intent ?? '']?.intent.startsWith('attack') ? 1 : 0;
     };
     put('self', ctx.source); put('target', ctx.target); put('player', this.player);
