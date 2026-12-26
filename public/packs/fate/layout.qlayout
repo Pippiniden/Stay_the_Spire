@@ -72,7 +72,7 @@ A image 0,0 390x844 "背景" bind="title.bg"
   C image 16,103 358x274 "選んでいる主人公" bind="charselect.art" shrink="110"
   E text 16,385 358x86 "紹介" bind="charselect.intro" scroll="y" shrink="0" note="紹介とセリフで合わせて4行まで収まる。それより長いと中でスクロール"
   R list 16,479 358x106 "最初のレリック" bind="charselect.relics" layout="column gap=6" scroll="y" shrink="0" note="アイコン・名前・効果。説明4行まで収まる"
-  F grid 16,593 358x60 "主人公の一覧" bind="charselect.list" layout="grid cols=7 gap=6" scroll="y" shrink="0" note="7人まで1段で収まる。8人目からは2段目に折り返すので、増やす時は一覧を高くして上の絵を縮める"
+  F grid 16,593 358x60 "主人公の一覧" bind="charselect.list" layout="grid cols=8 gap=4" scroll="y" shrink="0" note="8人まで1段で収まる。9人目からは2段目に折り返すので、増やす時は一覧を高くして上の絵を縮める"
   K frame 16,661 358x72 "アセンション" bind="charselect.ascension" note="◀▶で難易度を選ぶ。クリアで次のレベルが解放。rules.json → ascension が無ければ隠れる"
   G button 16,741 358x56 "出発する" skin="button.primary" on="tap: startRun → MAP"
 end
