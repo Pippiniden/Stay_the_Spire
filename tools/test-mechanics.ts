@@ -1363,6 +1363,47 @@ if (c.characters.has('tiberius')) {
   }
 }
 
+/* ----- Vuk (fate): 報酬カード ----- */
+{
+  const setup = (enemy = 'dummy') => {
+    const deck: CardInst[] = Array.from({ length: 20 }, () => ({ uid: uid++, id: 'vk_defend', up: false }));
+    const cb = new Combat(c, { charId: 'vuk', hp: 500, maxHp: 700, deck, relics: ['vk_arm'], enemies: [enemy], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    for (const e of cb.enemies) e.hp = e.maxHp = 2000;
+    return cb;
+  };
+  const use = (cb: Combat, id: string, up = false) => { cb.energy = 9; const inst = { uid: uid++, id, up }; cb.hand.push(inst); return cb.play(cb.hand.indexOf(inst), cb.enemies[0].uid); };
+  const st = (cb: Combat, id: string) => cb.player.statuses[id] ?? 0;
+  const night = (cb: Combat) => { for (let i = 0; i < 3; i++) use(cb, 'vk_conjuration'); };
+  const lost = (cb: Combat, f: () => void) => { const h = cb.enemies[0].hp; f(); return h - cb.enemies[0].hp; };
+
+  const ids = [...c.cards.values()].filter(d => d.pools?.includes('vuk') && d.rarity !== 'starter').map(d => d.id);
+  expect('ヴク: 報酬カードは36枚', ids.length, 36);
+  const stuck: string[] = [];
+  for (const id of ids) for (const up of [false, true]) for (const wolf of [false, true]) {
+    if ((id === 'vk_beacon' && wolf) || (id === 'vk_catastrophe' && !wolf)) continue;
+    const cb = setup(); if (wolf) night(cb);
+    const n = cb.hand.length; use(cb, id, up);
+    if (cb.hand.some(x => x.id === id) && cb.hand.length > n) stuck.push(id);
+  }
+  expect('ヴク: 全カードを昼夜・強化の有無で使える', stuck, []);
+
+  { const cb = setup(); expect('ヴク: 双狼牙は昼に2回', lost(cb, () => use(cb, 'vk_twin_fang')), 8); night(cb); expect('ヴク: 双狼牙は夜に3回', lost(cb, () => use(cb, 'vk_twin_fang')), 21); }
+  { const cb = setup(); use(cb, 'vk_sin_brand'); expect('ヴク: 断罪ぶんダメージが増える', lost(cb, () => use(cb, 'vk_blitz')), 12); use(cb, 'vk_karma'); expect('ヴク: 罪過連鎖で断罪が2倍', cb.enemies[0].statuses.vk_sin, 6); cb.endTurn(); expect('ヴク: 断罪は敵の番の終わりに1減る', cb.enemies[0].statuses.vk_sin, 5); }
+  { const cb = setup(); use(cb, 'vk_scale'); night(cb); cb.player.block = 0; use(cb, 'vk_mantle'); expect('ヴク: 竜鱗重装は夜でもブロックが減らない', cb.player.block, 8); }
+  { const cb = setup(); use(cb, 'vk_lycan'); use(cb, 'vk_eclipse'); use(cb, 'vk_obsidian'); use(cb, 'vk_fate');
+    const h = cb.player.hp; use(cb, 'vk_conjuration'); use(cb, 'vk_conjuration'); const n = cb.hand.length; cb.energy = 9;
+    use(cb, 'vk_ragna'); expect('ヴク: 変身で2枚引き、エネルギーと筋力を得て回復する', [cb.hand.length - n, cb.energy, st(cb, 'strength'), cb.player.hp - h], [2, 9, 1, 4]); }
+  { const cb = setup(); use(cb, 'vk_fornax'); use(cb, 'vk_blood_eater'); use(cb, 'vk_blood_eater'); expect('ヴク: 赫焉炉心は各ターン1回', st(cb, 'vk_toki'), 1); cb.endTurn(); use(cb, 'vk_blood_eater'); expect('ヴク: 次のターンはまた働く', st(cb, 'vk_wolf'), 1); }
+  { const cb = setup(); const h = cb.player.hp; use(cb, 'vk_crimson'); expect('ヴク: 渇血葬送は半分回復', cb.player.hp - h, 7); }
+  { const cb = setup(); use(cb, 'vk_scarlet'); night(cb); cb.player.block = 0; use(cb, 'vk_drag_drive'); expect('ヴク: 鮮血呪装は夜でも3', cb.player.block, 3); }
+  { const cb = setup(); expect('ヴク: 悪滅天命は雑魚に18', lost(cb, () => use(cb, 'vk_executioner')), 18);
+    const b = setup('wraith_king'); b.enemies[0].block = 0; expect('ヴク: ボスには30', lost(b, () => use(b, 'vk_executioner')), 30); }
+  { const cb = setup(); cb.enemies[0].statuses.strength = 3; expect('ヴク: 烽火は変身4のあと17', lost(cb, () => use(cb, 'vk_beacon')), 21); expect('ヴク: 烽火で筋力が消える', [st(cb, 'vk_wolf'), cb.enemies[0].statuses.strength ?? 0], [1, 0]); }
+  { const cb = setup(); night(cb); expect('ヴク: 双貌覚醒の夜は補正なし5', lost(cb, () => use(cb, 'vk_janus')), 5); }
+  { const cb = setup(); expect('ヴク: 万魔夜行は3枚目で刻2', (use(cb, 'vk_mantle'), use(cb, 'vk_mantle'), use(cb, 'vk_walpurgis'), st(cb, 'vk_toki')), 2); }
+}
+
 /* ----- Karl XII (fate): 加速・急停止・軍勢 ----- */
 {
   const setup = (o: { accel?: number; army?: number; hp?: number } = {}) => {
