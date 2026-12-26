@@ -1327,6 +1327,42 @@ if (c.characters.has('tiberius')) {
   { const cb = ie(['ie_onri']); cb.player.statuses.ie_tenka = 9; playOn(cb, 'ie_onri'); expect('家康: 厭離穢土は天下の半分×4（天下9→4払って16、天下補正なし）', [cb.enemies[0].hp, cb.player.statuses.ie_tenka], [100 - 16, 5]); }
 }
 
+/* ----- Vuk (fate): 昼と夜の3ターン周期 ----- */
+{
+  const setup = () => {
+    const deck: CardInst[] = Array.from({ length: 10 }, () => ({ uid: uid++, id: 'vk_defend', up: false }));
+    const cb = new Combat(c, { charId: 'vuk', hp: 700, maxHp: 700, deck, relics: ['vk_arm'], enemies: ['dummy'], seeds: { battle: 1, ai: 1 } });
+    cb.start();
+    return cb;
+  };
+  const use = (cb: Combat, id: string) => { cb.energy = 9; const inst = { uid: uid++, id, up: false }; cb.hand.push(inst); cb.play(cb.hand.indexOf(inst), cb.enemies[0].uid); };
+  const st = (cb: Combat, id: string) => cb.player.statuses[id] ?? 0;
+  const stance = (cb: Combat) => [st(cb, 'vk_knight'), st(cb, 'vk_wolf'), st(cb, 'vk_toki')];
+  {
+    const cb = setup();
+    const seen: string[] = [];
+    for (let i = 0; i < 8; i++) { seen.push(st(cb, 'vk_wolf') ? '夜' : '昼'); cb.endTurn(); }
+    expect('ヴク: 昼3ターン・夜3ターンで入れ替わる', seen.join(''), '昼昼昼夜夜夜昼昼');
+  }
+  {
+    const cb = setup(); cb.endTurn(); cb.endTurn(); const before = cb.enemies[0].hp; cb.endTurn();
+    expect('ヴク: 変身で補正なしの4ダメージ', before - cb.enemies[0].hp, 4);
+    const hp = cb.enemies[0].hp; use(cb, 'vk_strike'); expect('ヴク: 烈狼竜は攻撃+3', hp - cb.enemies[0].hp, 9);
+    cb.player.block = 0; use(cb, 'vk_defend'); expect('ヴク: 烈狼竜はブロック-3', cb.player.block, 2);
+    cb.endTurn(); cb.endTurn(); const n = cb.hand.length; cb.endTurn();
+    expect('ヴク: 夜明けで黒騎士に戻り、1枚多く引く', [...stance(cb), cb.hand.length], [1, 0, 0, 6]);
+  }
+  { const cb = setup(); use(cb, 'vk_defend'); expect('ヴク: 黒騎士はブロック+2', cb.player.block, 7); }
+  {
+    const cb = setup(); use(cb, 'vk_conjuration'); use(cb, 'vk_conjuration'); expect('ヴク: 呪言2回で刻2', stance(cb), [1, 0, 2]);
+    use(cb, 'vk_conjuration'); expect('ヴク: 3回目でターン中に変身', stance(cb), [0, 1, 0]);
+    for (let i = 0; i < 3; i++) use(cb, 'vk_conjuration');
+    expect('ヴク: さらに3回で昼に戻る', stance(cb), [1, 0, 0]);
+    const hp = cb.enemies[0].hp; for (let i = 0; i < 3; i++) use(cb, 'vk_conjuration');
+    expect('ヴク: 同じターンの再変身は、できるがダメージは出ない', [...stance(cb), hp - cb.enemies[0].hp], [0, 1, 0, 0]);
+  }
+}
+
 /* ----- Karl XII (fate): 加速・急停止・軍勢 ----- */
 {
   const setup = (o: { accel?: number; army?: number; hp?: number } = {}) => {

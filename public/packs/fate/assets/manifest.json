@@ -500,5 +500,20 @@
   "enemy.mortar": "enemy/mortar.webp",
   "enemy.backup": "enemy/backup.webp",
   "enemy.mirror": "enemy/mirror.webp",
-  "enemy.memnon": "enemy/memnon.webp"
+  "enemy.memnon": "enemy/memnon.webp",
+  "portrait.vuk.normal": "portrait/vuk_normal.webp",
+  "portrait.vuk.wolf": "portrait/vuk_wolf.webp",
+  "portrait.vuk.hurt": "portrait/vuk_hurt.webp",
+  "portrait.vuk.wolf_hurt": "portrait/vuk_wolf_hurt.webp",
+  "portrait.vuk.pinch": "portrait/vuk_pinch.webp",
+  "portrait.vuk.wolf_pinch": "portrait/vuk_wolf_pinch.webp",
+  "portrait.vuk.happy": "portrait/vuk_happy.webp",
+  "portrait.vuk.wolf_happy": "portrait/vuk_wolf_happy.webp",
+  "select.vuk": "portrait/vuk_select.webp",
+  "list.vuk": "portrait/vuk_list.webp",
+  "ending.vuk": "ending/vuk.webp",
+  "status.vk_knight": "icon/status_vk_knight.svg",
+  "status.vk_wolf": "icon/status_vk_wolf.svg",
+  "status.vk_toki": "icon/status_vk_toki.svg",
+  "relic.vk_arm": "icon/relic_vk_arm.svg"
 }
