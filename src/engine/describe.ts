@@ -41,7 +41,7 @@ function fmtNum(e: Effect, key: string, kind: 'attack' | 'block' | 'plain', cb?:
       ? Math.floor(evalNum(raw as never, cb.exprVars({ source: cb.player, target, vars: {}, card: described.inst, cardDef: described.inst ? described.def : undefined })))
       : Math.floor(evalNum(raw as never, {}));
     if (kind === 'plain') return { t: String(abs ? Math.abs(base) : base), k: 'num' };
-    const v = kind === 'attack' ? cb.previewAttack(base, target, evalNum(e.strengthMul as never, {}, 1)) : cb.previewBlock(base);
+    const v = kind === 'attack' ? cb.previewAttack(base, target, evalNum(e.strengthMul as never, {}, 1), e.times === undefined || e.times === 1 ? described?.def : undefined) : cb.previewBlock(base);
     return { t: String(v), k: v > base ? 'up' : v < base ? 'down' : 'num' };
   });
 }

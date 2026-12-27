@@ -423,7 +423,9 @@ export class Combat {
     return x.op === 'block' && !x.raw ? this.calcBlock(e, n) : n;
   }
 
-  previewAttack(base: number, target?: Combatant, strengthMul = 1): number { return this.calcAttack(this.player, target, base, strengthMul); }
+  previewAttack(base: number, target?: Combatant, strengthMul = 1, card?: CardDef): number {
+    return this.calcAttack(this.player, target, base, strengthMul, target ? this.spendable(target, card) : []);
+  }
   previewBlock(base: number): number { return this.calcBlock(this.player, base); }
   /** run `fn` with the play counters (cardsThisTurn…) as if `inst` were being played: a hand card shows what it would do now */
   asIfPlayed<T>(inst: CardInst | undefined, fn: () => T): T {
@@ -587,10 +589,21 @@ export class Combat {
     }
   }
 
-  attack(src: Combatant, t: Combatant, base: number, o: { kind?: 'attack' | 'raw'; strengthMul?: number } = {}) {
+  /** statuses with the flag spentByAttack on `t` that a hit of `card` would use up: only attack cards spend them, and never a card that gives that status itself */
+  private spendable(t: Combatant, card?: CardDef): string[] {
+    if (card?.type !== 'attack') return [];
+    const gives = (list: Effect[], id: string): boolean => list.some(e => ((e.op === 'applyStatus' || e.op === 'multiplyStatus') && e.status === id)
+      || gives((e.then as Effect[] | undefined) ?? [], id) || gives((e.else as Effect[] | undefined) ?? [], id));
+    return Object.keys(t.statuses).filter(id => this.content.statuses.get(id)?.flags?.includes('spentByAttack') && !gives(card.effects, id));
+  }
+
+  attack(src: Combatant, t: Combatant, base: number, o: { kind?: 'attack' | 'raw'; strengthMul?: number; card?: CardDef } = {}) {
     if (!t.alive || this.over) return;
     const kind = o.kind ?? 'attack';
-    const dmg = kind === 'attack' ? this.calcAttack(src, t, base, o.strengthMul ?? 1) : Math.max(0, Math.floor(base));
+    const spent = kind === 'attack' && src === this.player ? this.spendable(t, o.card) : [];
+    const dmg = kind === 'attack' ? this.calcAttack(src, t, base, o.strengthMul ?? 1, spent) : Math.max(0, Math.floor(base));
+    // used up by this hit, so later hits of the same card do not get the bonus
+    for (const id of spent) this.removeStatus(t, id);
     const blocked = Math.min(t.block, dmg);
     t.block -= blocked;
     const lost = this.hpLoss(t, dmg - blocked);
@@ -860,7 +873,7 @@ export class Combat {
   }
 
   /** apply every modifier for `stat` on c (statuses, and relics for the player): adds, then muls, then caps */
-  private applyMods(c: Combatant, stat: StatName, base: number, other?: Combatant): number {
+  private applyMods(c: Combatant, stat: StatName, base: number, other?: Combatant, spent: string[] = []): number {
     let add = 0, mul = 1, cap = Infinity;
     // the expression variables are built only when a modifier for this stat exists (most calls have none)
     let common: Record<string, number> | undefined;
@@ -872,7 +885,11 @@ export class Combat {
       const v = evalNum(m.value as never, vs);
       if (m.op === 'add') add += v; else if (m.op === 'mul') mul *= v; else if (m.op === 'cap') cap = Math.min(cap, v);
     };
-    for (const [id, stacks] of Object.entries(c.statuses)) this.content.statuses.get(id)?.modifiers?.forEach(m => apply(m, stacks));
+    for (const [id, stacks] of Object.entries(c.statuses)) {
+      const d = this.content.statuses.get(id);
+      if (d?.flags?.includes('spentByAttack') && !spent.includes(id)) continue;
+      d?.modifiers?.forEach(m => apply(m, stacks));
+    }
     if (c.side === 'player') {
       for (const r of this.relics) this.content.relics.get(r)?.modifiers?.forEach(m => apply(m));
       for (const m of this.handModifiers()) apply(m);
@@ -886,7 +903,7 @@ export class Combat {
     for (const c of this.hand) { const m = this.view(c).handModifiers; if (m) out.push(...m); }
     return out;
   }
-  private calcAttack(src: Combatant, t: Combatant | undefined, base: number, strengthMul = 1): number {
+  private calcAttack(src: Combatant, t: Combatant | undefined, base: number, strengthMul = 1, spent: string[] = []): number {
     // ascension: enemy attacks hit harder (before strength)
     if (src.side === 'enemy' && this.enemyDamageMul !== 1) base = Math.round(base * this.enemyDamageMul);
     // strength-like additive modifiers can be scaled per card (Heavy Blade)
@@ -912,7 +929,7 @@ export class Combat {
       if (this.handMods) for (const m of this.handModifiers()) other(m);
     }
     let v = Math.min(cap, (base + add) * mul);
-    if (t) v = this.applyMods(t, 'attackTaken', v, src);
+    if (t) v = this.applyMods(t, 'attackTaken', v, src, spent);
     return Math.max(0, Math.floor(v));
   }
   private calcBlock(t: Combatant, base: number): number { return Math.max(0, this.applyMods(t, 'blockGained', base)); }
