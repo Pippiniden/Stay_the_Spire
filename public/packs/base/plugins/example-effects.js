@@ -21,7 +21,7 @@ export default function (api) {
       let total = 0;
       for (const t of who) {
         const before = t.hp;
-        cb.attack(ctx.source, t, amount);
+        cb.attack(ctx.source, t, amount, { card: ctx.cardDef });
         total += before - t.hp;
       }
       cb.heal(ctx.source, Math.floor(total * ratio));
@@ -42,7 +42,7 @@ export default function (api) {
       const th = api.evalNum(e.threshold, ctx.vars, 25);
       for (const t of who) {
         if (t.hp / t.maxHp * 100 <= th) cb.loseHp(t, t.hp, ctx.source);
-        else cb.attack(ctx.source, t, Math.floor(api.evalNum(e.amount, ctx.vars)));
+        else cb.attack(ctx.source, t, Math.floor(api.evalNum(e.amount, ctx.vars)), { card: ctx.cardDef });
       }
     },
   });

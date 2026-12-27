@@ -1389,13 +1389,20 @@ if (c.characters.has('tiberius')) {
   expect('ヴク: 全カードを昼夜・強化の有無で使える', stuck, []);
 
   { const cb = setup(); expect('ヴク: 双狼牙は昼に2回', lost(cb, () => use(cb, 'vk_twin_fang')), 8); night(cb); expect('ヴク: 双狼牙は夜に3回', lost(cb, () => use(cb, 'vk_twin_fang')), 21); }
-  { const cb = setup(); use(cb, 'vk_sin_brand'); expect('ヴク: 断罪ぶんダメージが増える', lost(cb, () => use(cb, 'vk_blitz')), 12); use(cb, 'vk_karma'); expect('ヴク: 罪過連鎖で断罪が2倍', cb.enemies[0].statuses.vk_sin, 6); cb.endTurn(); expect('ヴク: 断罪は敵の番の終わりに1減る', cb.enemies[0].statuses.vk_sin, 5); }
+  { const cb = setup(); const sin = () => cb.enemies[0].statuses.vk_sin ?? 0;
+    use(cb, 'vk_sin_brand'); expect('ヴク: 断罪を与えるアタックは上乗せも消費もしない', [lost(cb, () => use(cb, 'vk_sin_brand')), sin()], [6, 6]);
+    cb.endTurn(); expect('ヴク: 断罪はターンをまたいで残る', sin(), 6);
+    expect('ヴク: 次のアタックで一気に使い切る', [lost(cb, () => use(cb, 'vk_blitz')), sin()], [15, 0]);
+    use(cb, 'vk_judgement'); expect('ヴク: 連続攻撃は最初の1回だけ増える', [lost(cb, () => use(cb, 'vk_rondo')), sin()], [15, 0]);
+    use(cb, 'vk_judgement'); const n = cb.hand.length; use(cb, 'vk_karma'); expect('ヴク: 罪過連鎖は引いてから使い切る', [cb.hand.length - n, sin()], [1, 0]);
+    use(cb, 'vk_judgement'); night(cb); expect('ヴク: 双貌覚醒は断罪を使わない', [lost(cb, () => use(cb, 'vk_janus')), sin()], [5, 3]); }
+  { const cb = setup(); use(cb, 'vk_abyss'); for (let i = 0; i < 3; i++) cb.endTurn(); expect('ヴク: 深淵邪眼の断罪は溜まる', cb.enemies[0].statuses.vk_sin, 3); }
   { const cb = setup(); use(cb, 'vk_scale'); night(cb); cb.player.block = 0; use(cb, 'vk_mantle'); expect('ヴク: 竜鱗重装は夜でもブロックが減らない', cb.player.block, 8); }
   { const cb = setup(); use(cb, 'vk_lycan'); use(cb, 'vk_eclipse'); use(cb, 'vk_obsidian'); use(cb, 'vk_fate');
     const h = cb.player.hp; use(cb, 'vk_conjuration'); use(cb, 'vk_conjuration'); const n = cb.hand.length; cb.energy = 9;
     use(cb, 'vk_ragna'); expect('ヴク: 変身で2枚引き、エネルギーと筋力を得て回復する', [cb.hand.length - n, cb.energy, st(cb, 'strength'), cb.player.hp - h], [2, 9, 1, 4]); }
   { const cb = setup(); use(cb, 'vk_fornax'); use(cb, 'vk_blood_eater'); use(cb, 'vk_blood_eater'); expect('ヴク: 赫焉炉心は各ターン1回', st(cb, 'vk_toki'), 1); cb.endTurn(); use(cb, 'vk_blood_eater'); expect('ヴク: 次のターンはまた働く', st(cb, 'vk_wolf'), 1); }
-  { const cb = setup(); const h = cb.player.hp; use(cb, 'vk_crimson'); expect('ヴク: 渇血葬送は半分回復', cb.player.hp - h, 7); }
+  { const cb = setup(); const h = cb.player.hp; use(cb, 'vk_crimson'); expect('ヴク: 渇血葬送の回復は固定', cb.player.hp - h, 4); }
   { const cb = setup(); use(cb, 'vk_scarlet'); night(cb); cb.player.block = 0; use(cb, 'vk_drag_drive'); expect('ヴク: 鮮血呪装は夜でも3', cb.player.block, 3); }
   { const cb = setup(); expect('ヴク: 悪滅天命は雑魚に18', lost(cb, () => use(cb, 'vk_executioner')), 18);
     const b = setup('wraith_king'); b.enemies[0].block = 0; expect('ヴク: ボスには30', lost(b, () => use(b, 'vk_executioner')), 30); }

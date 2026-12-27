@@ -95,7 +95,7 @@ export const EFFECTS: Record<string, EffectOp> = {
         // an enemy that dies to Thorns and the like mid-combo stops attacking
         if (i > 0 && kind === 'attack' && ctx.source.side === 'enemy' && !ctx.source.alive) return;
         if (e.to === 'randomEnemy' && i > 0) who = cb.resolveTargets('randomEnemy', ctx);
-        for (const t of who) if (t.alive) cb.attack(ctx.source, t, num(e, 'amount', ctx), { kind, strengthMul: mul });
+        for (const t of who) if (t.alive) cb.attack(ctx.source, t, num(e, 'amount', ctx), { kind, strengthMul: mul, card: ctx.cardDef });
         if (cb.over) return;
       }
     },
